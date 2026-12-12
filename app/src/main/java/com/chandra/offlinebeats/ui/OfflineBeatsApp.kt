@@ -1,0 +1,402 @@
+package com.chandra.offlinebeats.ui
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.chandra.offlinebeats.data.SongGroup
+
+private val audioPermission =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
+    else Manifest.permission.READ_EXTERNAL_STORAGE
+
+private val requestedPermissions =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        arrayOf(Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
+    } else {
+        arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+
+private enum class Stage { Splash, Welcome, GetIn, Profile, Main }
+
+@Composable
+fun OfflineBeatsApp(vm: MusicViewModel = viewModel()) {
+    val onboarded by vm.onboarded.collectAsStateWithLifecycle()
+    var stage by rememberSaveable { mutableStateOf(Stage.Splash) }
+
+    when (stage) {
+        Stage.Splash -> SplashScreen { stage = if (onboarded) Stage.Main else Stage.Welcome }
+        Stage.Welcome -> WelcomeScreen { stage = Stage.GetIn }
+        Stage.GetIn -> {
+            BackHandler { stage = Stage.Welcome }
+            GetInScreen(
+                onBack = { stage = Stage.Welcome },
+                onGuest = { vm.finishOnboarding(""); stage = Stage.Main },
+                onCreateProfile = { stage = Stage.Profile },
+            )
+        }
+        Stage.Profile -> {
+            BackHandler { stage = Stage.GetIn }
+            ProfileSetupScreen(
+                onBack = { stage = Stage.GetIn },
+                onDone = { vm.finishOnboarding(it); stage = Stage.Main },
+            )
+        }
+        Stage.Main -> PermissionGate(vm)
+    }
+}
+
+@Composable
+private fun PermissionGate(vm: MusicViewModel) {
+    val context = LocalContext.current
+    var granted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, audioPermission) == PackageManager.PERMISSION_GRANTED)
+    }
+    var denials by remember { mutableIntStateOf(0) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        granted = result[audioPermission] == true
+        if (!granted) denials++
+    }
+    val hasScanned by vm.hasScanned.collectAsStateWithLifecycle()
+
+    LaunchedEffect(granted) {
+        if (granted && !hasScanned) vm.scanLibrary()
+    }
+
+    if (granted) {
+        MainScreen(vm)
+    } else {
+        PermissionScreen(
+            showSettings = denials >= 2,
+            onGrant = { launcher.launch(requestedPermissions) },
+            onOpenSettings = {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                )
+            },
+        )
+    }
+}
+
+private val Tab.label: String get() = name
+private val Tab.icon: ImageVector
+    get() = when (this) {
+        Tab.Home -> Icons.Outlined.Home
+        Tab.Explore -> Icons.Outlined.Search
+        Tab.Library -> Icons.Outlined.Folder
+    }
+
+@Composable
+private fun MainScreen(vm: MusicViewModel) {
+    val player by vm.player.collectAsStateWithLifecycle()
+    val songs by vm.songs.collectAsStateWithLifecycle()
+    val shows by vm.shows.collectAsStateWithLifecycle()
+    val liked by vm.liked.collectAsStateWithLifecycle()
+    val hasScanned by vm.hasScanned.collectAsStateWithLifecycle()
+    val scanning by vm.isScanning.collectAsStateWithLifecycle()
+    val current = remember(player.currentSongId, songs, shows) { vm.songById(player.currentSongId) }
+
+    var tab by rememberSaveable { mutableStateOf(Tab.Home) }
+    val selectTab: (Tab) -> Unit = { tab = it }
+    val stack = remember { mutableStateListOf<Route>() }
+    val nav = remember {
+        object : Navigator {
+            override fun push(route: Route) {
+                stack.add(route)
+            }
+
+            override fun back() {
+                if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex)
+            }
+
+            override fun openInShell(route: Route) {
+                stack.removeAll { it.fullScreen }
+                stack.add(route)
+            }
+
+            override fun switchTab(tab: Tab) {
+                stack.clear()
+                selectTab(tab)
+            }
+        }
+    }
+
+    BackHandler(enabled = stack.isNotEmpty()) { nav.back() }
+    BackHandler(enabled = stack.isEmpty() && tab != Tab.Home) { tab = Tab.Home }
+
+    val shellRoute = stack.lastOrNull { !it.fullScreen }
+    val overlay = stack.lastOrNull()?.takeIf { it.fullScreen }
+
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                Column {
+                    if (current != null) {
+                        MiniPlayer(
+                            song = current,
+                            state = player,
+                            liked = current.id in liked,
+                            onOpen = { nav.push(Route.NowPlaying) },
+                            onPlayPause = vm::togglePlayPause,
+                            onToggleLike = { vm.toggleLike(current) },
+                        )
+                    }
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                        Tab.entries.forEach { t ->
+                            NavigationBarItem(
+                                selected = tab == t && shellRoute == null,
+                                onClick = { nav.switchTab(t) },
+                                icon = { Icon(t.icon, contentDescription = null) },
+                                label = { Text(t.label) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = Color.Transparent,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurface,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                ),
+                            )
+                        }
+                    }
+                }
+            },
+        ) { padding ->
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                when {
+                    !hasScanned || (scanning && songs.isEmpty() && shows.isEmpty()) -> CenterMessage {
+                        CircularProgressIndicator()
+                        Spacer(Modifier.height(16.dp))
+                        Text("Scanning your device for music…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+
+                    songs.isEmpty() && shows.isEmpty() && shellRoute == null -> EmptyLibrary(onRescan = vm::scanLibrary)
+
+                    shellRoute != null -> ShellRoute(vm, nav, shellRoute, player)
+
+                    tab == Tab.Home -> HomeScreen(vm, nav)
+                    tab == Tab.Explore -> ExploreScreen(vm, nav)
+                    else -> LibraryScreen(vm, nav, player.currentSongId, player.isPlaying)
+                }
+            }
+        }
+
+        AnimatedContent(
+            targetState = overlay,
+            transitionSpec = { slideInVertically { it } togetherWith slideOutVertically { it } },
+            label = "overlay",
+        ) { route ->
+            if (route != null) {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    Overlay(vm, nav, route, player, current, current != null && current.id in liked)
+                }
+            }
+        }
+    }
+}
+
+/** Screens shown inside the shell (bottom bar and mini player stay visible). */
+@Composable
+private fun ShellRoute(vm: MusicViewModel, nav: Navigator, route: Route, player: PlayerUiState) {
+    when (route) {
+        is Route.Group -> {
+            val group = liveGroup(vm, route.group)
+            GroupDetailScreen(
+                group = group,
+                nav = nav,
+                currentSongId = player.currentSongId,
+                isPlaying = player.isPlaying,
+                onPlay = vm::playGroup,
+                onShuffle = { vm.shuffle(it.songs, it) },
+                emptyText = if (group.key == "liked") "Tap ♡ on any song to add it to your Liked Songs." else "Nothing here yet.",
+            )
+        }
+        is Route.PlaylistDetail -> PlaylistDetailScreen(vm, nav, route.id, player.currentSongId, player.isPlaying)
+        is Route.FolderDetail -> FolderDetailScreen(vm, nav, route.id)
+        Route.Search -> SearchScreen(vm, nav, player.currentSongId, player.isPlaying)
+        Route.DeviceFolders -> {
+            val folders by vm.deviceFolders.collectAsStateWithLifecycle()
+            GroupListScreen("Device Folders", folders, folderStyle = true, nav = nav, empty = "No folders with music found.")
+        }
+        Route.Podcasts -> {
+            val shows by vm.shows.collectAsStateWithLifecycle()
+            GroupListScreen(
+                "Podcasts & Shows", shows, folderStyle = false, nav = nav,
+                empty = "No podcasts found. Episodes saved in your phone's Podcasts folder show up here.",
+            )
+        }
+        else -> Unit
+    }
+}
+
+/** Keeps a pushed group in sync with the library (e.g. liking songs updates "Liked Songs"). */
+@Composable
+private fun liveGroup(vm: MusicViewModel, group: SongGroup): SongGroup {
+    val liked by vm.likedGroup.collectAsStateWithLifecycle()
+    val albums by vm.albums.collectAsStateWithLifecycle()
+    val artists by vm.artists.collectAsStateWithLifecycle()
+    val genres by vm.genres.collectAsStateWithLifecycle()
+    val shows by vm.shows.collectAsStateWithLifecycle()
+    val folders by vm.deviceFolders.collectAsStateWithLifecycle()
+    val most by vm.mostPlayed.collectAsStateWithLifecycle()
+    val key = group.key
+    return when {
+        key == "liked" -> liked
+        key == "most" -> most
+        key.startsWith("album:") -> albums.firstOrNull { it.key == key }
+        key.startsWith("artist:") -> artists.firstOrNull { it.key == key }
+        key.startsWith("genre:") -> genres.firstOrNull { it.key == key }
+        key.startsWith("show:") -> shows.firstOrNull { it.key == key }
+        key.startsWith("folder:") -> folders.firstOrNull { it.key == key }
+        else -> null
+    } ?: group
+}
+
+/** Full-screen pages that cover the bottom bar. */
+@Composable
+private fun Overlay(
+    vm: MusicViewModel,
+    nav: Navigator,
+    route: Route,
+    player: PlayerUiState,
+    current: com.chandra.offlinebeats.data.Song?,
+    currentLiked: Boolean,
+) {
+    when (route) {
+        Route.NowPlaying -> {
+            if (current != null) NowPlayingScreen(vm, nav, current, player, currentLiked)
+            else LaunchedEffect(Unit) { nav.back() }
+        }
+        Route.Queue -> QueueScreen(vm, nav)
+        is Route.SongMenu -> SongMenuScreen(vm, nav, route.songId, route.playlistId)
+        is Route.SongInfo -> SongInfoScreen(vm, nav, route.songId)
+        Route.SleepTimer -> SleepTimerScreen(vm, nav)
+        is Route.AddToPlaylist -> AddToPlaylistScreen(vm, nav, route.songIds)
+        is Route.PickSongs -> PickSongsScreen(vm, nav, route.playlistId)
+        Route.Stats -> StatsScreen(vm, nav)
+        Route.Equalizer -> EqualizerScreen(nav)
+        Route.Settings -> SettingsScreen(vm, nav)
+        Route.HiddenSongs -> HiddenSongsScreen(vm, nav)
+        else -> Unit
+    }
+}
+
+@Composable
+private fun EmptyLibrary(onRescan: () -> Unit) {
+    CenterMessage {
+        Icon(Icons.Rounded.LibraryMusic, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.height(16.dp))
+        Text("No music on this device yet", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Copy MP3, FLAC, M4A or OGG files into your phone's Music or Download folder, then rescan.",
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onRescan) { Text("Rescan device") }
+    }
+}
+
+@Composable
+private fun PermissionScreen(showSettings: Boolean, onGrant: () -> Unit, onOpenSettings: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(Modifier.fillMaxSize(), color = scheme.background) {
+        Column(
+            Modifier
+                .safeDrawingPadding()
+                .padding(horizontal = 28.dp, vertical = 32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier
+                    .size(140.dp)
+                    .background(Color.Black, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center,
+            ) { LogoMark(Modifier.size(110.dp)) }
+            Spacer(Modifier.height(28.dp))
+            Text("Let's find your music", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "OfflineBeats plays the songs already on your phone.\nNo account. No internet. No data used.",
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                color = scheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(36.dp))
+            if (showSettings) {
+                TealButton("Open app settings", onOpenSettings)
+                TextButton(onClick = onGrant) { Text("Try again") }
+            } else {
+                TealButton("Allow access to my music", onGrant)
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "Needed only to read audio files stored on this device.",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
