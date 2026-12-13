@@ -87,6 +87,8 @@ data class ImportOutcome(
     val insertedIds: List<Long>,
     val failed: List<Pair<String, String>>,
     val likedIds: Set<Long>,
+    /** Lyrics that came in the pack, by the song id they now belong to. */
+    val lyricsBySongId: Map<Long, Map<String, String>>,
     val playlistPlans: List<PlaylistPlan>,
     val skippedPlaylists: Int,
 )
@@ -193,7 +195,8 @@ class SongPackImporter(private val context: Context) {
                 createdAt = p.createdAt,
             )
         }
-        return ImportOutcome(imported, reused, replacements, inserted, failed, liked, plans, skipped)
+        val lyrics = songs.mapNotNull { s -> idOf[s.key]?.takeIf { s.lyrics.isNotEmpty() }?.let { it to s.lyrics } }.toMap()
+        return ImportOutcome(imported, reused, replacements, inserted, failed, liked, lyrics, plans, skipped)
     }
 
     /** Inserts one song into MediaStore (Music/OfflineBeats) and returns its new id. */

@@ -41,6 +41,23 @@ class LocalStore(context: Context) {
         get() = prefs.getInt(KEY_THEME, 2)
         set(value) = prefs.edit { putInt(KEY_THEME, value) }
 
+    var accent: Int
+        get() = prefs.getInt("accent", 0)
+        set(value) = prefs.edit { putInt("accent", value) }
+
+    var font: Int
+        get() = prefs.getInt("font", 0)
+        set(value) = prefs.edit { putInt("font", value) }
+
+    var textSize: Int
+        get() = prefs.getInt("text_size", 1)
+        set(value) = prefs.edit { putInt("text_size", value) }
+
+    /** App language tag ("" = follow the phone). */
+    var language: String
+        get() = prefs.getString("language", "").orEmpty()
+        set(value) = prefs.edit { putString("language", value) }
+
     // Equalizer
     var eqEnabled: Boolean
         get() = prefs.getBoolean(KEY_EQ_ON, false)

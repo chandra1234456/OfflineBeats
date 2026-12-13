@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.sp
  *  • Body: Regular with generous line height for lists and lyrics.
  *  • Labels: Medium/SemiBold with open tracking — small caps-style captions ("PLAYING FROM").
  */
-private val Sans = FontFamily.SansSerif
 
 // Trims the extra space above the first line and below the last, so text sits evenly in rows.
 private val Trimmed = LineHeightStyle(
@@ -26,39 +25,51 @@ private val Trimmed = LineHeightStyle(
     trim = LineHeightStyle.Trim.Both,
 )
 
+/** Telugu, Hindi, Tamil and Kannada need taller lines and no letter tracking. */
+private var roomy = false
+
 private fun style(
+    family: FontFamily,
     size: Int,
     line: Int,
     weight: FontWeight,
     tracking: TextUnit,
 ) = TextStyle(
-    fontFamily = Sans,
+    fontFamily = family,
     fontWeight = weight,
     fontSize = size.sp,
-    lineHeight = line.sp,
-    letterSpacing = tracking,
-    lineHeightStyle = Trimmed,
+    lineHeight = if (roomy) (line * 1.3f).sp else line.sp,
+    letterSpacing = if (roomy) 0.em else tracking,
+    lineHeightStyle = if (roomy) LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None) else Trimmed,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )
 
-val Typography = Typography(
-    displayLarge = style(52, 58, FontWeight.ExtraBold, (-0.03).em),
-    displayMedium = style(44, 50, FontWeight.ExtraBold, (-0.025).em),
-    displaySmall = style(36, 42, FontWeight.Bold, (-0.02).em),
+/** The type scale for a font family; see [AppFont]. */
+fun appTypography(family: FontFamily, roomyText: Boolean = false): Typography {
+    roomy = roomyText
+    return buildTypography(family)
+}
 
-    headlineLarge = style(32, 38, FontWeight.ExtraBold, (-0.02).em),
-    headlineMedium = style(27, 33, FontWeight.Bold, (-0.015).em),
-    headlineSmall = style(23, 29, FontWeight.Bold, (-0.01).em),
+private fun buildTypography(family: FontFamily) = Typography(
+    displayLarge = style(family, 52, 58, FontWeight.ExtraBold, (-0.03).em),
+    displayMedium = style(family, 44, 50, FontWeight.ExtraBold, (-0.025).em),
+    displaySmall = style(family, 36, 42, FontWeight.Bold, (-0.02).em),
 
-    titleLarge = style(20, 26, FontWeight.Bold, (-0.005).em),
-    titleMedium = style(16, 22, FontWeight.SemiBold, 0.em),
-    titleSmall = style(14, 19, FontWeight.SemiBold, 0.005.em),
+    headlineLarge = style(family, 32, 38, FontWeight.ExtraBold, (-0.02).em),
+    headlineMedium = style(family, 27, 33, FontWeight.Bold, (-0.015).em),
+    headlineSmall = style(family, 23, 29, FontWeight.Bold, (-0.01).em),
 
-    bodyLarge = style(16, 24, FontWeight.Normal, 0.01.em),
-    bodyMedium = style(14, 20, FontWeight.Normal, 0.012.em),
-    bodySmall = style(12, 17, FontWeight.Normal, 0.02.em),
+    titleLarge = style(family, 20, 26, FontWeight.Bold, (-0.005).em),
+    titleMedium = style(family, 16, 22, FontWeight.SemiBold, 0.em),
+    titleSmall = style(family, 14, 19, FontWeight.SemiBold, 0.005.em),
 
-    labelLarge = style(14, 18, FontWeight.SemiBold, 0.02.em),
-    labelMedium = style(12, 16, FontWeight.SemiBold, 0.06.em),
-    labelSmall = style(11, 14, FontWeight.Medium, 0.09.em),
+    bodyLarge = style(family, 16, 24, FontWeight.Normal, 0.01.em),
+    bodyMedium = style(family, 14, 20, FontWeight.Normal, 0.012.em),
+    bodySmall = style(family, 12, 17, FontWeight.Normal, 0.02.em),
+
+    labelLarge = style(family, 14, 18, FontWeight.SemiBold, 0.02.em),
+    labelMedium = style(family, 12, 16, FontWeight.SemiBold, 0.06.em),
+    labelSmall = style(family, 11, 14, FontWeight.Medium, 0.09.em),
 )
+
+val Typography = appTypography(FontFamily.SansSerif)

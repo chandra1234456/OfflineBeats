@@ -1,5 +1,7 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.foundation.Canvas
@@ -151,6 +153,8 @@ fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId:
                     toast = "Removed from “${playlist.name}”"
                 }
             }
+            MenuItem(Icons.Rounded.Lyrics, "Add or edit lyrics") { nav.push(Route.EditLyrics(song.id)) }
+            MenuItem(Icons.Rounded.Image, "Share lyrics as image") { nav.push(Route.LyricImage(song.id)) }
             MenuItem(Icons.Rounded.Info, "Show credits & file info") { nav.push(Route.SongInfo(song.id)) }
             MenuItem(Icons.Rounded.Person, "View Artist") {
                 artists.firstOrNull { it.key == "artist:${song.artist}" }?.let { nav.openInShell(Route.Group(it)) }

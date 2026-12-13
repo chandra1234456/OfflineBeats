@@ -1,5 +1,12 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.data.AppLanguage
+import com.chandra.offlinebeats.data.SongLyrics
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.foundation.horizontalScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.chandra.offlinebeats.ui.theme.Brand
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -163,8 +170,10 @@ fun MiniPlayer(
 fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: PlayerUiState, liked: Boolean) {
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
-    val lyrics by produceState<String?>(null, song.id) {
-        value = withContext(Dispatchers.IO) { LyricsReader.read(context.applicationContext, song) }
+    val langTag by vm.languageTag.collectAsStateWithLifecycle()
+    val lyricsVersion by vm.lyricsVersion.collectAsStateWithLifecycle()
+    val lyrics by produceState<SongLyrics?>(null, song.id, langTag, lyricsVersion) {
+        value = vm.lyricsFor(song, AppLanguage.resolve(langTag))
     }
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
@@ -300,7 +309,11 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                     SleepCountdown(state) { nav.push(Route.SleepTimer) }
                 }
 
-                lyrics?.let { LyricsCard(it) }
+                LyricsCard(
+                    lyrics = lyrics,
+                    onEdit = { nav.push(Route.EditLyrics(song.id)) },
+                    onImage = { nav.push(Route.LyricImage(song.id)) },
+                )
 
                 Spacer(Modifier.height(16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -315,16 +328,55 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
 }
 
 @Composable
-private fun LyricsCard(text: String) {
+private fun LyricsCard(lyrics: SongLyrics?, onEdit: () -> Unit, onImage: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    // Saved versions by language, plus the file's own lyrics; the user can switch between them.
+    var picked by remember(lyrics) { mutableStateOf<AppLanguage?>(null) }
+    var showOriginal by remember(lyrics) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Text("LYRICS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("LYRICS", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            if (lyrics != null) {
+                IconButton(onClick = onImage) { Icon(Icons.Rounded.Image, contentDescription = "Share lyrics as image", tint = scheme.onSurfaceVariant) }
+            }
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Rounded.Edit, contentDescription = if (lyrics == null) "Add lyrics" else "Edit lyrics", tint = scheme.onSurfaceVariant)
+            }
+        }
+        if (lyrics == null) {
+            Text(
+                "No lyrics yet. Tap the pencil to add them in any language.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+            )
+            return@Column
+        }
+        val versions = lyrics.saved.keys.toList()
+        if (versions.size + (if (lyrics.embedded != null) 1 else 0) > 1) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val current = if (showOriginal) null else picked ?: lyrics.language
+                versions.forEach { l -> Pill(l.nativeName, current == l && !(showOriginal)) { picked = l; showOriginal = false } }
+                if (lyrics.embedded != null) Pill("From file", showOriginal || current == null) { showOriginal = true }
+            }
+        }
+        val text = when {
+            showOriginal -> lyrics.embedded ?: lyrics.text
+            picked != null -> lyrics.saved[picked] ?: lyrics.text
+            else -> lyrics.text
+        }
+        Spacer(Modifier.height(4.dp))
         Box(
             Modifier
                 .fillMaxWidth()
                 .heightIn(max = 320.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Brush.verticalGradient(listOf(Color(0xFF4FD1D9), Color(0xFF06A0B5))))
+                .background(Brush.verticalGradient(Brand.colors.accentGradient))
                 .verticalScroll(rememberScrollState())
                 .padding(18.dp)
         ) {

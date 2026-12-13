@@ -346,6 +346,9 @@ private fun Overlay(
         Route.Import -> ImportScreen(vm, nav)
         is Route.QrShare -> QrShareScreen(vm, nav, route.songId, route.playlistId)
         Route.QrScan -> QrScanScreen(vm, nav)
+        is Route.EditLyrics -> EditLyricsScreen(vm, nav, route.songId)
+        is Route.LyricImage -> LyricImageScreen(vm, nav, route.songId)
+        Route.Language -> LanguageScreen(vm, nav)
         Route.HiddenSongs -> HiddenSongsScreen(vm, nav)
         else -> Unit
     }

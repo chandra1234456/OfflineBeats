@@ -23,6 +23,8 @@ data class ImportJournal(
     val likedAdded: Set<Long>,
     /** Old versions hidden because a new version replaced them. */
     val hiddenAdded: Set<Long>,
+    /** Lyrics the import added, as song id → language tags. */
+    val lyricsAdded: Map<Long, List<String>> = emptyMap(),
 )
 
 class ImportJournalStore(private val context: Context) {
@@ -41,6 +43,9 @@ class ImportJournalStore(private val context: Context) {
             previousPlaylistSongs = prev.keys().asSequence().associate { it.toLong() to prev.getJSONArray(it).longs() },
             likedAdded = o.getJSONArray("likedAdded").longs().toSet(),
             hiddenAdded = o.getJSONArray("hiddenAdded").longs().toSet(),
+            lyricsAdded = o.optJSONObject("lyricsAdded")?.let { l ->
+                l.keys().asSequence().associate { k -> k.toLong() to l.getJSONArray(k).let { a -> (0 until a.length()).map(a::getString) } }
+            }.orEmpty(),
         )
     }.getOrNull()
 
@@ -56,6 +61,7 @@ class ImportJournalStore(private val context: Context) {
             })
             put("likedAdded", JSONArray(j.likedAdded.toList()))
             put("hiddenAdded", JSONArray(j.hiddenAdded.toList()))
+            put("lyricsAdded", JSONObject().apply { j.lyricsAdded.forEach { (id, tags) -> put(id.toString(), JSONArray(tags)) } })
         }
         val tmp = File(file.parentFile, "${file.name}.tmp")
         tmp.writeText(o.toString())

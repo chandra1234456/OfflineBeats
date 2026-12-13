@@ -78,6 +78,8 @@ data class PackSong(
     val isPodcast: Boolean,
     val liked: Boolean,
     val fingerprint: String,
+    /** Saved lyrics by language tag ("en", "te", …). */
+    val lyrics: Map<String, String> = emptyMap(),
 )
 
 data class PackPlaylist(
@@ -159,6 +161,7 @@ object SongPackWriter {
         liked: Set<Long>,
         playlists: List<Playlist>,
         folders: List<PlaylistFolder>,
+        lyricsOf: (Long) -> Map<AppLanguage, String> = { emptyMap() },
         onProgress: (done: Int, total: Int) -> Unit,
     ) {
         val keyOf = HashMap<Long, String>()
@@ -192,6 +195,8 @@ object SongPackWriter {
                     put("isPodcast", song.isPodcast)
                     put("liked", song.id in liked)
                     put("fingerprint", fingerprint)
+                    val lyrics = lyricsOf(song.id)
+                    if (lyrics.isNotEmpty()) put("lyrics", JSONObject().apply { lyrics.forEach { (l, t) -> put(l.tag, t) } })
                 })
                 onProgress(i + 1, songs.size)
             }
@@ -338,6 +343,10 @@ object SongPackReader {
                 isPodcast = o.optBoolean("isPodcast"),
                 liked = o.optBoolean("liked"),
                 fingerprint = o.optString("fingerprint"),
+                lyrics = o.optJSONObject("lyrics")?.let { l ->
+                    l.keys().asSequence().filter { AppLanguage.of(it) != null }.associateWith { l.optString(it) }
+                        .filterValues { it.isNotBlank() }
+                }.orEmpty(),
             )
         }.distinctBy { it.key }
         val keys = songs.map { it.key }.toSet()

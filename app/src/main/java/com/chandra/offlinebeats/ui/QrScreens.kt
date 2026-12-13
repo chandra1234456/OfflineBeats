@@ -340,6 +340,8 @@ private fun QrResult(vm: MusicViewModel, nav: Navigator, payload: QrPayload) {
     val device by vm.deviceSongs.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
     var created by remember { mutableStateOf(false) }
+    // A received songpack opens the import screen; this list refreshes when it finishes.
+    val pickPack = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.openPack(uri) }
     val matches by produceState<List<QrMatch>?>(null, payload, device) {
         value = withContext(Dispatchers.IO) { QrShare.match(context, payload.items, device) }
     }
@@ -363,7 +365,7 @@ private fun QrResult(vm: MusicViewModel, nav: Navigator, payload: QrPayload) {
             ) {
                 Column(Modifier.padding(18.dp)) {
                     Text(if (payload.isPlaylist) "Playlist" else "Song", style = MaterialTheme.typography.labelMedium, color = scheme.primary)
-                    Text(payload.name, style = MaterialTheme.typography.titleLarge)
+                    Text(payload.name, style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "${found.size} of ${list.size} on this phone" + if (missing > 0) " · $missing missing" else "",
@@ -383,16 +385,11 @@ private fun QrResult(vm: MusicViewModel, nav: Navigator, payload: QrPayload) {
                         )
                         found.isNotEmpty() -> TealButton("Play", { vm.play(found, 0); nav.push(Route.NowPlaying) })
                     }
-                    if (missing > 0) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            "Missing songs aren't on this phone. Ask for a songpack to get the audio.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                        )
-                    }
                 }
             }
+        }
+        if (missing > 0) {
+            item { GetAudioCard(missing, onOpenPack = { pickPack.launch(arrayOf("*/*")) }) }
         }
         items(list) { m ->
             QrMatchRow(m)
@@ -421,5 +418,49 @@ private fun QrMatchRow(m: QrMatch) {
             Text(m.song?.artist ?: m.item.artist, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
         }
         Text(label, style = MaterialTheme.typography.labelSmall, color = tint)
+    }
+}
+
+/**
+ * A QR code carries song details only — never the audio (a QR code holds about 3 KB; a song is
+ * megabytes, and OfflineBeats has no internet access). This explains how to get the missing files.
+ */
+@Composable
+private fun GetAudioCard(missing: Int, onOpenPack: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = scheme.primary.copy(alpha = 0.10f),
+        border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.4f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            Text(
+                if (missing == 1) "This song isn't on your phone yet" else "$missing songs aren't on your phone yet",
+                style = MaterialTheme.typography.titleMedium,
+                color = scheme.onSurface,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "A QR code only shares the song details, not the music file. To get the audio:",
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(10.dp))
+            listOf(
+                "On the other phone, open the same QR code and tap “Send as songpack”.",
+                "Send it by Bluetooth, Nearby Share, WhatsApp or Telegram.",
+                "Open the received file here — or tap the button below.",
+            ).forEachIndexed { i, step ->
+                Row(Modifier.padding(vertical = 4.dp)) {
+                    Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = scheme.primary, modifier = Modifier.width(22.dp))
+                    Text(step, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            TealButton("Open a received songpack", onOpenPack)
+        }
     }
 }

@@ -20,7 +20,10 @@ import com.chandra.offlinebeats.data.PlaylistFolder
 import com.chandra.offlinebeats.data.PlaylistStore
 import com.chandra.offlinebeats.data.Song
 import com.chandra.offlinebeats.data.SongGroup
+import com.chandra.offlinebeats.data.AppLanguage
 import com.chandra.offlinebeats.data.ImportJournal
+import com.chandra.offlinebeats.data.LyricsStore
+import com.chandra.offlinebeats.data.SongLyrics
 import com.chandra.offlinebeats.data.ImportJournalStore
 import com.chandra.offlinebeats.data.ImportRequest
 import com.chandra.offlinebeats.data.PackType
@@ -31,6 +34,10 @@ import com.chandra.offlinebeats.data.SongPackImporter
 import com.chandra.offlinebeats.data.SongPackReader
 import com.chandra.offlinebeats.data.SongPackWriter
 import com.chandra.offlinebeats.playback.PlaybackService
+import com.chandra.offlinebeats.ui.theme.AccentPalette
+import com.chandra.offlinebeats.ui.theme.AppFont
+import com.chandra.offlinebeats.ui.theme.Appearance
+import com.chandra.offlinebeats.ui.theme.TextSize
 import com.chandra.offlinebeats.ui.theme.ThemeMode
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Dispatchers
@@ -107,12 +114,68 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         _profileName.value = clean
     }
 
-    private val _themeMode = MutableStateFlow(ThemeMode.entries.getOrElse(store.themeMode) { ThemeMode.Dark })
-    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+    private val _appearance = MutableStateFlow(
+        Appearance(
+            mode = ThemeMode.entries.getOrElse(store.themeMode) { ThemeMode.Dark },
+            accent = AccentPalette.entries.getOrElse(store.accent) { AccentPalette.Teal },
+            font = AppFont.entries.getOrElse(store.font) { AppFont.Modern },
+            textSize = TextSize.entries.getOrElse(store.textSize) { TextSize.Default },
+        )
+    )
+    val appearance: StateFlow<Appearance> = _appearance.asStateFlow()
 
     fun setThemeMode(mode: ThemeMode) {
         store.themeMode = mode.ordinal
-        _themeMode.value = mode
+        _appearance.update { it.copy(mode = mode) }
+    }
+
+    fun setAccent(accent: AccentPalette) {
+        store.accent = accent.ordinal
+        _appearance.update { it.copy(accent = accent) }
+    }
+
+    fun setFont(font: AppFont) {
+        store.font = font.ordinal
+        _appearance.update { it.copy(font = font) }
+    }
+
+    fun setTextSize(size: TextSize) {
+        store.textSize = size.ordinal
+        _appearance.update { it.copy(textSize = size) }
+    }
+
+    // ---- Language & lyrics -------------------------------------------------------------------
+
+    private val _languageTag = MutableStateFlow(store.language)
+
+    /** "" follows the phone. */
+    val languageTag: StateFlow<String> = _languageTag.asStateFlow()
+
+    /** Saves the app language; the activity restarts itself to apply it. */
+    fun setLanguage(tag: String) {
+        store.language = tag
+        _languageTag.value = tag
+    }
+
+    private val lyricsStore = LyricsStore(app)
+    private val _lyricsVersion = MutableStateFlow(0)
+
+    /** Bumped whenever saved lyrics change, so screens reload them. */
+    val lyricsVersion: StateFlow<Int> = _lyricsVersion.asStateFlow()
+
+    suspend fun lyricsFor(song: Song, preferred: AppLanguage): SongLyrics? =
+        withContext(Dispatchers.IO) { lyricsStore.resolve(getApplication(), song, preferred) }
+
+    fun savedLyrics(songId: Long): Map<AppLanguage, String> = lyricsStore.get(songId)
+
+    suspend fun embeddedLyrics(song: Song): String? =
+        withContext(Dispatchers.IO) { com.chandra.offlinebeats.data.LyricsReader.read(getApplication(), song) }
+
+    fun saveLyrics(songId: Long, language: AppLanguage, text: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            lyricsStore.put(songId, language, text)
+            _lyricsVersion.update { it + 1 }
+        }
     }
 
     private val _skipShortClips = MutableStateFlow(store.skipShortClips)
@@ -359,6 +422,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
                 runCatching {
                     SongPackWriter.write(
                         getApplication(), out, type, songs, _liked.value, playlists, data.folders,
+                        lyricsOf = lyricsStore::get,
                     ) { done, total -> _export.value = ExportState.Working(done, total) }
                 }
             }
@@ -433,6 +497,19 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
                 withContext(Dispatchers.IO) { store.saveHidden(next) }
             }
 
+            // Lyrics: add languages a song doesn't have yet; never overwrite the user's own.
+            val lyricsAdded = withContext(Dispatchers.IO) {
+                outcome.lyricsBySongId.mapNotNull { (id, byTag) ->
+                    val existing = lyricsStore.get(id)
+                    val added = byTag.mapNotNull { (tag, text) ->
+                        val lang = AppLanguage.of(tag) ?: return@mapNotNull null
+                        if (lang in existing) null else { lyricsStore.put(id, lang, text); tag }
+                    }
+                    if (added.isEmpty()) null else id to added
+                }.toMap()
+            }
+            if (lyricsAdded.isNotEmpty()) _lyricsVersion.update { it + 1 }
+
             val journal = ImportJournal(
                 time = System.currentTimeMillis(),
                 label = ready.pack.sourceName ?: ready.pack.type.label,
@@ -442,8 +519,9 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
                 previousPlaylistSongs = changes.previousSongs,
                 likedAdded = likedAdded,
                 hiddenAdded = hiddenAdded,
+                lyricsAdded = lyricsAdded,
             )
-            val changedSomething = journal.insertedSongIds.isNotEmpty() || journal.createdPlaylistIds.isNotEmpty() ||
+            val changedSomething = journal.lyricsAdded.isNotEmpty() || journal.insertedSongIds.isNotEmpty() || journal.createdPlaylistIds.isNotEmpty() ||
                 journal.previousPlaylistSongs.isNotEmpty() || journal.likedAdded.isNotEmpty()
             if (changedSomething) {
                 withContext(Dispatchers.IO) { journalStore.save(journal) }
@@ -506,6 +584,12 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
                 val next = _hidden.value - j.hiddenAdded
                 _hidden.value = next
                 withContext(Dispatchers.IO) { store.saveHidden(next) }
+            }
+            if (j.lyricsAdded.isNotEmpty()) {
+                withContext(Dispatchers.IO) {
+                    j.lyricsAdded.forEach { (id, tags) -> tags.mapNotNull(AppLanguage::of).forEach { lyricsStore.put(id, it, "") } }
+                }
+                _lyricsVersion.update { it + 1 }
             }
             withContext(Dispatchers.IO) { journalStore.clear() }
             _lastImport.value = null

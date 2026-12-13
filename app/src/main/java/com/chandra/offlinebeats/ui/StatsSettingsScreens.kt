@@ -1,5 +1,15 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.Translate
+import com.chandra.offlinebeats.data.AppLanguage
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.graphics.Brush
+import com.chandra.offlinebeats.ui.theme.AccentPalette
+import com.chandra.offlinebeats.ui.theme.AppFont
+import com.chandra.offlinebeats.ui.theme.Brand
+import com.chandra.offlinebeats.ui.theme.TextSize
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Inventory2
@@ -185,7 +195,8 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
     val hidden by vm.hiddenSongs.collectAsStateWithLifecycle()
     val songs by vm.songs.collectAsStateWithLifecycle()
     val scanning by vm.isScanning.collectAsStateWithLifecycle()
-    val themeMode by vm.themeMode.collectAsStateWithLifecycle()
+    val appearance by vm.appearance.collectAsStateWithLifecycle()
+    val languageTag by vm.languageTag.collectAsStateWithLifecycle()
     val importState by vm.importState.collectAsStateWithLifecycle()
     val lastImport by vm.lastImport.collectAsStateWithLifecycle()
     val undoMessage by vm.undoMessage.collectAsStateWithLifecycle()
@@ -205,7 +216,24 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                 SettingsRow(Icons.Rounded.Edit, "Name", name.ifBlank { "Guest" }) { editName = true }
 
                 SettingsHeader("Appearance")
-                ThemePicker(themeMode, vm::setThemeMode)
+                SettingsRow(Icons.Rounded.Translate, "Language", AppLanguage.of(languageTag)?.nativeName ?: "Phone's language") {
+                    nav.push(Route.Language)
+                }
+                ThemePicker(appearance.mode, vm::setThemeMode)
+                SubLabel("Accent colour")
+                AccentPicker(appearance.accent, vm::setAccent)
+                SubLabel("Font style")
+                FontPicker(appearance.font, vm::setFont)
+                SubLabel("Text size")
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TextSize.entries.forEach { t -> Pill(t.label, appearance.textSize == t) { vm.setTextSize(t) } }
+                }
 
                 SettingsHeader("Library")
                 SettingsRow(
@@ -425,6 +453,87 @@ private fun ThemeSwatch(mode: ThemeMode, modifier: Modifier) {
             ThemeMode.System -> {
                 panel(light, 0f, size.width / 2)
                 panel(dark, size.width / 2, size.width / 2)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp),
+    )
+}
+
+/** Colour dots; the chosen one gets a ring and a check. */
+@Composable
+private fun AccentPicker(current: AccentPalette, onPick: (AccentPalette) -> Unit) {
+    val dark = Brand.colors.isDark
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        AccentPalette.entries.forEach { a ->
+            val selected = a == current
+            Column(
+                Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onPick(a) }
+                    .padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .border(if (selected) 2.dp else 0.dp, if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                        .padding(4.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(a.bright, a.base))),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    a.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (selected) (if (dark) a.bright else a.ink) else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** Each option previews itself in its own font. */
+@Composable
+private fun FontPicker(current: AppFont, onPick: (AppFont) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        AppFont.entries.forEach { f ->
+            val selected = f == current
+            Column(
+                Modifier
+                    .width(84.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outline, RoundedCornerShape(14.dp))
+                    .clickable { onPick(f) }
+                    .padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("Aa", fontFamily = f.family, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
+                Text(f.label, fontFamily = f.family, style = MaterialTheme.typography.labelMedium, color = if (selected) scheme.primary else scheme.onSurfaceVariant)
             }
         }
     }

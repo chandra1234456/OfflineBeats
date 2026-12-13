@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.ui.theme.Brand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,7 +78,7 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
                     Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(Brush.linearGradient(listOf(Color(0xFF4FD1D9), Color(0xFF06A0B5))))
+                        .background(Brush.linearGradient(Brand.colors.accentGradient))
                         .clickable { nav.push(Route.Settings) },
                     contentAlignment = Alignment.Center,
                 ) {

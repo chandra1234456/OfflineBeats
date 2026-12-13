@@ -38,6 +38,9 @@ sealed interface Route {
     data object Import : Route { override val fullScreen = true }
     data class QrShare(val songId: Long? = null, val playlistId: Long? = null) : Route { override val fullScreen = true }
     data object QrScan : Route { override val fullScreen = true }
+    data class EditLyrics(val songId: Long) : Route { override val fullScreen = true }
+    data class LyricImage(val songId: Long) : Route { override val fullScreen = true }
+    data object Language : Route { override val fullScreen = true }
 }
 
 /** What screens can ask the shell to do. */
