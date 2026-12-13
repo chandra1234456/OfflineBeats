@@ -1,5 +1,8 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Inventory2
+import com.chandra.offlinebeats.ui.theme.Brand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +69,7 @@ fun CreatePlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF000000)))),
+                .background(Brush.verticalGradient(Brand.colors.stageGradient)),
             contentAlignment = Alignment.Center,
         ) {
             Column(Modifier.padding(horizontal = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -105,7 +108,7 @@ fun CreatePlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Button(
                         onClick = onDismiss,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A3A3A), contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = Brand.colors.quietButton, contentColor = Brand.colors.onQuietButton),
                     ) { Text("Cancel") }
                     Button(
                         onClick = { onCreate(name) },
@@ -149,6 +152,8 @@ fun PlaylistDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long, currentSo
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text("Add songs") }, leadingIcon = { Icon(Icons.Rounded.Add, null) }, onClick = { menu = false; nav.push(Route.PickSongs(id)) })
                     DropdownMenuItem(text = { Text("Rename") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; rename = true })
+                    DropdownMenuItem(text = { Text("Export playlist") }, leadingIcon = { Icon(Icons.Rounded.Inventory2, null) }, onClick = { menu = false; nav.push(Route.Export(playlistIds = listOf(id))) })
+                    DropdownMenuItem(text = { Text("Show QR code") }, leadingIcon = { Icon(Icons.Rounded.QrCode2, null) }, onClick = { menu = false; nav.push(Route.QrShare(playlistId = id)) })
                     DropdownMenuItem(text = { Text("Move to folder") }, leadingIcon = { Icon(Icons.Rounded.Folder, null) }, onClick = { menu = false; move = true })
                     DropdownMenuItem(text = { Text("Delete playlist") }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { menu = false; delete = true })
                 }

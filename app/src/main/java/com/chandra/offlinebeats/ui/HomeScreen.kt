@@ -20,8 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Leaderboard
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.CircularProgressIndicator
@@ -98,10 +98,10 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
                     )
                 }
                 IconButton(onClick = { nav.push(Route.Stats) }) {
-                    Icon(Icons.Rounded.BarChart, contentDescription = "Listening stats")
+                    Icon(Icons.Rounded.Leaderboard, contentDescription = "Listening stats")
                 }
                 IconButton(onClick = { nav.push(Route.Equalizer) }) {
-                    Icon(Icons.Rounded.Equalizer, contentDescription = "Equalizer")
+                    Icon(Icons.Rounded.GraphicEq, contentDescription = "Equalizer")
                 }
                 IconButton(onClick = { nav.push(Route.Settings) }) {
                     Icon(Icons.Rounded.Settings, contentDescription = "Settings")

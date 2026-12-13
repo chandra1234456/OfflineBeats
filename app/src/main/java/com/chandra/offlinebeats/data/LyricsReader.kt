@@ -17,6 +17,9 @@ object LyricsReader {
         context.contentResolver.openInputStream(song.uri)?.use { readId3Lyrics(it) }
     }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
 
+    /** Lyrics from any MP3 stream, e.g. a song inside a songpack before it is imported. */
+    fun read(input: InputStream): String? = runCatching { readId3Lyrics(input) }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+
     private fun readId3Lyrics(input: InputStream): String? {
         val header = input.readExactly(10) ?: return null
         if (header[0] != 'I'.code.toByte() || header[1] != 'D'.code.toByte() || header[2] != '3'.code.toByte()) return null

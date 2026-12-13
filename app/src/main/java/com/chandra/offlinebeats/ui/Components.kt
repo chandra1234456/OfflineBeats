@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.ui.theme.Brand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -223,7 +224,7 @@ fun FolderTile(size: Dp = 56.dp) {
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.Folder, null, tint = Color(0xFFBDBDBD), modifier = Modifier.size(size * 0.58f))
+        Icon(Icons.Rounded.Folder, null, tint = Brand.colors.folderIcon, modifier = Modifier.size(size * 0.58f))
     }
 }
 

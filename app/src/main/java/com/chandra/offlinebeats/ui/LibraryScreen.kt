@@ -1,5 +1,7 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,6 +80,8 @@ fun LibraryScreen(
         ) {
             BrandTitle("Your Library", Modifier.weight(1f))
             IconButton(onClick = { nav.push(Route.Search) }) { Icon(Icons.Rounded.Search, contentDescription = "Search") }
+            IconButton(onClick = { nav.push(Route.QrScan) }) { Icon(Icons.Rounded.QrCodeScanner, contentDescription = "Scan QR code") }
+            IconButton(onClick = { nav.push(Route.Export()) }) { Icon(Icons.Rounded.Inventory2, contentDescription = "Export & import") }
             IconButton(onClick = { creatingPlaylist = true }) { Icon(Icons.Rounded.Add, contentDescription = "New playlist") }
         }
         LazyRow(

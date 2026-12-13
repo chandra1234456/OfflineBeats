@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.ui.theme.Brand
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -154,6 +155,12 @@ private fun MainScreen(vm: MusicViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     val selectTab: (Tab) -> Unit = { tab = it }
     val stack = remember { mutableStateListOf<Route>() }
+    val importState by vm.importState.collectAsStateWithLifecycle()
+    // A songpack opened from another app (or the picker) shows its import screen on top.
+    val importOpening = importState is ImportState.Reading || importState is ImportState.Ready
+    LaunchedEffect(importOpening) {
+        if (importOpening && stack.lastOrNull() != Route.Import) stack.add(Route.Import)
+    }
     val nav = remember {
         object : Navigator {
             override fun push(route: Route) {
@@ -335,6 +342,10 @@ private fun Overlay(
         Route.Stats -> StatsScreen(vm, nav)
         Route.Equalizer -> EqualizerScreen(nav)
         Route.Settings -> SettingsScreen(vm, nav)
+        is Route.Export -> ExportScreen(vm, nav, route.songIds, route.playlistIds)
+        Route.Import -> ImportScreen(vm, nav)
+        is Route.QrShare -> QrShareScreen(vm, nav, route.songId, route.playlistId)
+        Route.QrScan -> QrScanScreen(vm, nav)
         Route.HiddenSongs -> HiddenSongsScreen(vm, nav)
         else -> Unit
     }
@@ -371,7 +382,7 @@ private fun PermissionScreen(showSettings: Boolean, onGrant: () -> Unit, onOpenS
             Box(
                 Modifier
                     .size(140.dp)
-                    .background(Color.Black, RoundedCornerShape(12.dp)),
+                    .background(Brand.colors.logoTile, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) { LogoMark(Modifier.size(110.dp)) }
             Spacer(Modifier.height(28.dp))

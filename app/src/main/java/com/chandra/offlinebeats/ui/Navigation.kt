@@ -30,6 +30,14 @@ sealed interface Route {
     data object Equalizer : Route { override val fullScreen = true }
     data object Settings : Route { override val fullScreen = true }
     data object HiddenSongs : Route { override val fullScreen = true }
+
+    /** Songpack export; preselected songs/playlists open straight on the review step. */
+    data class Export(val songIds: List<Long> = emptyList(), val playlistIds: List<Long> = emptyList()) : Route {
+        override val fullScreen = true
+    }
+    data object Import : Route { override val fullScreen = true }
+    data class QrShare(val songId: Long? = null, val playlistId: Long? = null) : Route { override val fullScreen = true }
+    data object QrScan : Route { override val fullScreen = true }
 }
 
 /** What screens can ask the shell to do. */

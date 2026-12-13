@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.ui.theme.Brand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -86,16 +87,17 @@ fun ExploreScreen(vm: MusicViewModel, nav: Navigator) {
             Surface(
                 onClick = { nav.push(Route.Search) },
                 shape = RoundedCornerShape(8.dp),
-                color = Color(0xFFE6E6E6),
+                color = Brand.colors.searchField,
+                border = if (Brand.colors.isDark) null else androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 14.dp)
                     .height(44.dp),
             ) {
                 Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Search, null, tint = Color(0xFF5A5A5A))
+                    Icon(Icons.Rounded.Search, null, tint = Brand.colors.searchFieldContent)
                     Spacer(Modifier.width(8.dp))
-                    Text("Songs, artists, albums or folders", color = Color(0xFF5A5A5A), style = MaterialTheme.typography.bodyMedium)
+                    Text("Songs, artists, albums or folders", color = Brand.colors.searchFieldContent, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

@@ -36,6 +36,11 @@ class LocalStore(context: Context) {
         get() = prefs.getBoolean(KEY_SKIP_SHORT, true)
         set(value) = prefs.edit { putBoolean(KEY_SKIP_SHORT, value) }
 
+    /** 0 = follow system, 1 = light, 2 = dark (default: dark, the Musium look). */
+    var themeMode: Int
+        get() = prefs.getInt(KEY_THEME, 2)
+        set(value) = prefs.edit { putInt(KEY_THEME, value) }
+
     // Equalizer
     var eqEnabled: Boolean
         get() = prefs.getBoolean(KEY_EQ_ON, false)
@@ -78,5 +83,6 @@ class LocalStore(context: Context) {
         const val KEY_EQ_BANDS = "eq_bands"
         const val KEY_BASS = "bass_boost"
         const val KEY_VIRT = "virtualizer"
+        const val KEY_THEME = "theme_mode"
     }
 }

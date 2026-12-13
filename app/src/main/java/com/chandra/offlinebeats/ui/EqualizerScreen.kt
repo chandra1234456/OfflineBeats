@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.ui.theme.Brand
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -169,6 +170,7 @@ private fun formatHz(hz: Int): String = if (hz >= 1000) "%.1fk".format(hz / 1000
 private fun VerticalSlider(fraction: Float, onChange: (Float) -> Unit, modifier: Modifier = Modifier) {
     val teal = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val thumb = Brand.colors.thumb
     var height by remember { mutableFloatStateOf(1f) }
     fun valueAt(y: Float) = (1f - y / height).coerceIn(0f, 1f)
     Canvas(
@@ -195,7 +197,7 @@ private fun VerticalSlider(fraction: Float, onChange: (Float) -> Unit, modifier:
             size = Size(w, size.height - top),
             cornerRadius = CornerRadius(w / 2),
         )
-        drawCircle(Color.White, radius = 9.dp.toPx(), center = Offset(size.width / 2, top.coerceIn(9.dp.toPx(), size.height - 9.dp.toPx())))
+        drawCircle(thumb, radius = 9.dp.toPx(), center = Offset(size.width / 2, top.coerceIn(9.dp.toPx(), size.height - 9.dp.toPx())))
     }
 }
 
@@ -204,6 +206,7 @@ private fun VerticalSlider(fraction: Float, onChange: (Float) -> Unit, modifier:
 private fun Knob(label: String, value: Float, onChange: (Float) -> Unit) {
     val teal = MaterialTheme.colorScheme.primary
     val ring = MaterialTheme.colorScheme.surfaceContainerHighest
+    val face = Brand.colors.knobFace
     var current by remember(value) { mutableFloatStateOf(value) }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
@@ -219,7 +222,7 @@ private fun Knob(label: String, value: Float, onChange: (Float) -> Unit) {
         ) {
             val stroke = 6.dp.toPx()
             val r = size.minDimension / 2 - stroke
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF0D3A40), Color(0xFF111111))), radius = r)
+            drawCircle(Brush.radialGradient(face), radius = r)
             drawArc(ring, 135f, 270f, false, style = Stroke(stroke, cap = StrokeCap.Round), topLeft = Offset(stroke, stroke), size = Size(size.width - 2 * stroke, size.height - 2 * stroke))
             drawArc(teal, 135f, 270f * current, false, style = Stroke(stroke, cap = StrokeCap.Round), topLeft = Offset(stroke, stroke), size = Size(size.width - 2 * stroke, size.height - 2 * stroke))
             val angle = Math.toRadians((135 + 270 * current).toDouble())

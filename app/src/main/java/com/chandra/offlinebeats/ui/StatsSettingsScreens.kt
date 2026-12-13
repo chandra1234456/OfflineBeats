@@ -1,6 +1,14 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Download
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +34,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -51,6 +59,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +73,13 @@ import com.chandra.offlinebeats.data.GroupKind
 import com.chandra.offlinebeats.data.SongGroup
 import com.chandra.offlinebeats.data.StatsCalculator
 import com.chandra.offlinebeats.data.StatsRange
+import com.chandra.offlinebeats.ui.theme.Ink
+import com.chandra.offlinebeats.ui.theme.InkHigh
+import com.chandra.offlinebeats.ui.theme.PaperWhite
+import com.chandra.offlinebeats.ui.theme.Porcelain
+import com.chandra.offlinebeats.ui.theme.TealBright
+import com.chandra.offlinebeats.ui.theme.TealInk
+import com.chandra.offlinebeats.ui.theme.ThemeMode
 
 private val statsTabs = listOf("Tracks", "Artists", "Albums")
 
@@ -167,6 +185,14 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
     val hidden by vm.hiddenSongs.collectAsStateWithLifecycle()
     val songs by vm.songs.collectAsStateWithLifecycle()
     val scanning by vm.isScanning.collectAsStateWithLifecycle()
+    val themeMode by vm.themeMode.collectAsStateWithLifecycle()
+    val importState by vm.importState.collectAsStateWithLifecycle()
+    val lastImport by vm.lastImport.collectAsStateWithLifecycle()
+    val undoMessage by vm.undoMessage.collectAsStateWithLifecycle()
+    var confirmUndo by remember { mutableStateOf(false) }
+    if (confirmUndo) UndoImportDialog(onConfirm = { confirmUndo = false; vm.undoLastImport() }, onDismiss = { confirmUndo = false })
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.clearUndoMessage() } }
+    val pickPack = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.openPack(uri) }
     var editName by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
@@ -177,6 +203,9 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SettingsHeader("Profile")
                 SettingsRow(Icons.Rounded.Edit, "Name", name.ifBlank { "Guest" }) { editName = true }
+
+                SettingsHeader("Appearance")
+                ThemePicker(themeMode, vm::setThemeMode)
 
                 SettingsHeader("Library")
                 SettingsRow(
@@ -204,8 +233,31 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                 SettingsRow(Icons.Rounded.VisibilityOff, "Hidden songs", "${hidden.size} hidden") { nav.push(Route.HiddenSongs) }
 
                 SettingsHeader("Playback")
-                SettingsRow(Icons.Rounded.Equalizer, "Equalizer", "Presets, bass boost and 3D effect") { nav.push(Route.Equalizer) }
+                SettingsRow(Icons.Rounded.GraphicEq, "Equalizer", "Presets, bass boost and 3D effect") { nav.push(Route.Equalizer) }
                 SettingsRow(Icons.Rounded.Bedtime, "Sleep timer", "Stop the music after a while") { nav.push(Route.SleepTimer) }
+
+                SettingsHeader("Share & backup")
+                SettingsRow(Icons.Rounded.Inventory2, "Export songs & playlists", "Create a .songpack to share or keep as a backup") { nav.push(Route.Export()) }
+                SettingsRow(Icons.Rounded.Download, "Import a songpack", "From WhatsApp, Telegram, Bluetooth or your files") {
+                    if (importState is ImportState.Idle) pickPack.launch(arrayOf("*/*")) else nav.push(Route.Import)
+                }
+
+                lastImport?.let { j ->
+                    SettingsRow(
+                        Icons.AutoMirrored.Rounded.Undo,
+                        "Undo last import",
+                        "${j.label} · ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(j.time))}",
+                    ) { confirmUndo = true }
+                }
+                undoMessage?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.primary,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                }
+                SettingsRow(Icons.Rounded.QrCodeScanner, "Scan a QR code", "Rebuild a friend's playlist from songs you have") { nav.push(Route.QrScan) }
 
                 SettingsHeader("Privacy")
                 SettingsRow(Icons.Rounded.DeleteSweep, "Clear listening history", "Resets stats and recently played") { confirmClear = true }
@@ -304,6 +356,75 @@ fun HiddenSongsScreen(vm: MusicViewModel, nav: Navigator) {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** System / Light / Dark as three preview cards. */
+@Composable
+private fun ThemePicker(current: ThemeMode, onPick: (ThemeMode) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            val selected = mode == current
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(
+                        width = if (selected) 2.dp else 1.dp,
+                        color = if (selected) scheme.primary else scheme.outline,
+                        shape = RoundedCornerShape(14.dp),
+                    )
+                    .clickable { onPick(mode) }
+                    .padding(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ThemeSwatch(mode, Modifier.fillMaxWidth().height(64.dp))
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    mode.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) scheme.primary else scheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
+/** A tiny mock screen: background, a card and a teal pill. */
+@Composable
+private fun ThemeSwatch(mode: ThemeMode, modifier: Modifier) {
+    val dark = listOf(Ink, InkHigh, TealBright)
+    val light = listOf(Porcelain, PaperWhite, TealInk)
+    Canvas(modifier.clip(RoundedCornerShape(8.dp))) {
+        fun panel(colors: List<Color>, left: Float, width: Float) {
+            drawRect(colors[0], topLeft = Offset(left, 0f), size = Size(width, size.height))
+            drawRoundRect(
+                colors[1],
+                topLeft = Offset(left + width * 0.14f, size.height * 0.18f),
+                size = Size(width * 0.72f, size.height * 0.34f),
+                cornerRadius = CornerRadius(6f),
+            )
+            drawRoundRect(
+                colors[2],
+                topLeft = Offset(left + width * 0.14f, size.height * 0.64f),
+                size = Size(width * 0.42f, size.height * 0.16f),
+                cornerRadius = CornerRadius(size.height),
+            )
+        }
+        when (mode) {
+            ThemeMode.Light -> panel(light, 0f, size.width)
+            ThemeMode.Dark -> panel(dark, 0f, size.width)
+            ThemeMode.System -> {
+                panel(light, 0f, size.width / 2)
+                panel(dark, size.width / 2, size.width / 2)
             }
         }
     }

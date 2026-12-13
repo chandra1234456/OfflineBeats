@@ -20,7 +20,18 @@ import com.chandra.offlinebeats.data.PlaylistFolder
 import com.chandra.offlinebeats.data.PlaylistStore
 import com.chandra.offlinebeats.data.Song
 import com.chandra.offlinebeats.data.SongGroup
+import com.chandra.offlinebeats.data.ImportJournal
+import com.chandra.offlinebeats.data.ImportJournalStore
+import com.chandra.offlinebeats.data.ImportRequest
+import com.chandra.offlinebeats.data.PackType
+import com.chandra.offlinebeats.data.PlaylistPlan
+import com.chandra.offlinebeats.data.SongPackException
+import com.chandra.offlinebeats.data.SongPackFormat
+import com.chandra.offlinebeats.data.SongPackImporter
+import com.chandra.offlinebeats.data.SongPackReader
+import com.chandra.offlinebeats.data.SongPackWriter
 import com.chandra.offlinebeats.playback.PlaybackService
+import com.chandra.offlinebeats.ui.theme.ThemeMode
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,6 +41,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -53,6 +65,8 @@ data class PlayerUiState(
     /** Wall-clock time when the sleep timer pauses playback, or null. */
     val sleepAtMillis: Long? = null,
     val sleepAtEndOfTrack: Boolean = false,
+    /** Length of the running timer, to mark the chosen option and draw progress. */
+    val sleepTotalSeconds: Int? = null,
 )
 
 /** One entry of the play queue; [index] is its position in the player's playlist. */
@@ -93,6 +107,14 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         _profileName.value = clean
     }
 
+    private val _themeMode = MutableStateFlow(ThemeMode.entries.getOrElse(store.themeMode) { ThemeMode.Dark })
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    fun setThemeMode(mode: ThemeMode) {
+        store.themeMode = mode.ordinal
+        _themeMode.value = mode
+    }
+
     private val _skipShortClips = MutableStateFlow(store.skipShortClips)
     val skipShortClips: StateFlow<Boolean> = _skipShortClips.asStateFlow()
 
@@ -105,6 +127,9 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     // ---- Library ----------------------------------------------------------------------------
 
     private val _allSongs = MutableStateFlow<List<Song>>(emptyList())
+
+    /** Every audio file found, hidden ones included (for matching shared songs). */
+    val deviceSongs: StateFlow<List<Song>> = _allSongs.asStateFlow()
 
     private val _hidden = MutableStateFlow(store.hiddenIds())
     val hidden: StateFlow<Set<Long>> = _hidden.asStateFlow()
@@ -291,6 +316,284 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) { playlistStore.save(next) }
     }
 
+    // ---- Songpack export & import ----------------------------------------------------------
+
+    private val _export = MutableStateFlow<ExportState>(ExportState.Idle)
+    val exportState: StateFlow<ExportState> = _export.asStateFlow()
+
+    private val _import = MutableStateFlow<ImportState>(ImportState.Idle)
+    val importState: StateFlow<ImportState> = _import.asStateFlow()
+
+    private val importer = SongPackImporter(app)
+
+    /** Songs that can be exported: everything visible, music and podcasts. */
+    val exportableSongs: StateFlow<List<Song>> get() = visible
+
+    /**
+     * Builds a .songpack from the chosen songs and playlists. Songs of chosen playlists are
+     * included automatically so the playlists work after import.
+     */
+    fun exportPack(songIds: Set<Long>, playlistIds: Set<Long>, fileName: String) {
+        if (_export.value is ExportState.Working) return
+        val all = visible.value
+        val data = _playlistData.value
+        val playlists = data.playlists.filter { it.id in playlistIds }
+        val byId = all.associateBy { it.id }
+        val ids = LinkedHashSet<Long>().apply {
+            all.filter { it.id in songIds }.forEach { add(it.id) }
+            playlists.forEach { p -> p.songIds.filter { it in byId }.forEach { add(it) } }
+        }
+        val songs = ids.mapNotNull(byId::get)
+        if (songs.isEmpty() && playlists.isEmpty()) return
+        val whole = all.isNotEmpty() && data.playlists.isNotEmpty() &&
+            songIds.containsAll(all.map { it.id }) && playlistIds.containsAll(data.playlists.map { it.id })
+        val type = PackType.forSelection(songs.size, playlists.size, whole)
+        val safeName = fileName.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "OfflineBeats" }
+        val out = java.io.File(java.io.File(getApplication<Application>().cacheDir, "exports").apply {
+            listFiles()?.forEach { it.delete() }
+        }, "$safeName.${SongPackFormat.EXTENSION}")
+
+        _export.value = ExportState.Working(0, songs.size)
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    SongPackWriter.write(
+                        getApplication(), out, type, songs, _liked.value, playlists, data.folders,
+                    ) { done, total -> _export.value = ExportState.Working(done, total) }
+                }
+            }
+            _export.value = result.fold(
+                onSuccess = { ExportState.Ready(out, type, songs.size, playlists.size) },
+                onFailure = { out.delete(); ExportState.Failed(it.message ?: "Couldn't create the songpack.") },
+            )
+        }
+    }
+
+    fun resetExport() {
+        if (_export.value !is ExportState.Working) _export.value = ExportState.Idle
+    }
+
+    /** Opens a shared .songpack (or a single audio file) and checks it against the library. */
+    fun openPack(uri: android.net.Uri) {
+        if (_import.value is ImportState.Importing) return
+        _import.value = ImportState.Reading
+        viewModelScope.launch {
+            _import.value = withContext(Dispatchers.IO) {
+                try {
+                    val pack = SongPackReader.open(getApplication(), uri)
+                    // Duplicate checks need the device library.
+                    _hasScanned.first { it }
+                    _isScanning.first { !it }
+                    ImportState.Ready(pack, importer.analyze(pack, _allSongs.value, _playlistData.value))
+                } catch (e: SongPackException) {
+                    ImportState.Failed(e.message ?: "Couldn't read the file.")
+                } catch (e: Exception) {
+                    ImportState.Failed("Couldn't read the file.")
+                }
+            }
+        }
+    }
+
+    private val journalStore = ImportJournalStore(app)
+    private val _lastImport = MutableStateFlow<ImportJournal?>(null)
+
+    /** The last import, while it can still be undone. */
+    val lastImport: StateFlow<ImportJournal?> = _lastImport.asStateFlow()
+
+    fun runImport(request: ImportRequest) {
+        val ready = _import.value as? ImportState.Ready ?: return
+        _import.value = ImportState.Importing(0, 0, "")
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    importer.import(ready.pack, ready.analysis, request) { done, total, title ->
+                        _import.value = ImportState.Importing(done, total, title)
+                    }
+                }
+            }.getOrElse {
+                _import.value = ImportState.Failed(it.message ?: "The import stopped.")
+                return@launch
+            }
+
+            // Playlists, likes and hidden songs: one save each, after every song is in place.
+            val changes = applyPlaylistPlans(outcome.playlistPlans, outcome.replacements)
+            val likedBefore = _liked.value
+            val likedAdded = (outcome.likedIds +
+                outcome.replacements.filterKeys { it in likedBefore }.values) - likedBefore
+            if (likedAdded.isNotEmpty()) {
+                val next = likedBefore + likedAdded
+                _liked.value = next
+                withContext(Dispatchers.IO) { store.saveLiked(next) }
+            }
+            // "Replace": the old version is hidden (still on the phone, and restorable), never deleted.
+            val hiddenAdded = outcome.replacements.keys - _hidden.value
+            if (hiddenAdded.isNotEmpty()) {
+                val next = _hidden.value + hiddenAdded
+                _hidden.value = next
+                withContext(Dispatchers.IO) { store.saveHidden(next) }
+            }
+
+            val journal = ImportJournal(
+                time = System.currentTimeMillis(),
+                label = ready.pack.sourceName ?: ready.pack.type.label,
+                insertedSongIds = outcome.insertedIds,
+                createdPlaylistIds = changes.createdPlaylistIds,
+                createdFolderIds = changes.createdFolderIds,
+                previousPlaylistSongs = changes.previousSongs,
+                likedAdded = likedAdded,
+                hiddenAdded = hiddenAdded,
+            )
+            val changedSomething = journal.insertedSongIds.isNotEmpty() || journal.createdPlaylistIds.isNotEmpty() ||
+                journal.previousPlaylistSongs.isNotEmpty() || journal.likedAdded.isNotEmpty()
+            if (changedSomething) {
+                withContext(Dispatchers.IO) { journalStore.save(journal) }
+                _lastImport.value = journal
+            }
+            reloadSongs()
+            _import.value = ImportState.Done(
+                ImportSummary(
+                    importedSongs = outcome.importedSongs,
+                    updatedSongs = outcome.replacements.size,
+                    reusedSongs = outcome.reusedSongs,
+                    failed = outcome.failed,
+                    playlistsCreated = changes.created,
+                    playlistsReplaced = changes.replaced,
+                    playlistsSkipped = outcome.skippedPlaylists,
+                    canUndo = changedSomething,
+                )
+            )
+        }
+    }
+
+    fun closeImport() {
+        if (_import.value is ImportState.Importing) return
+        _import.value = ImportState.Idle
+        viewModelScope.launch(Dispatchers.IO) {
+            java.io.File(getApplication<Application>().cacheDir, "imports").listFiles()?.forEach { it.delete() }
+        }
+    }
+
+    private val _undo = MutableStateFlow<String?>(null)
+
+    /** Result message of the last undo, for a one-off notice. */
+    val undoMessage: StateFlow<String?> = _undo.asStateFlow()
+
+    fun clearUndoMessage() {
+        _undo.value = null
+    }
+
+    /**
+     * Reverses the last import: removes the song files it added, the playlists and folders it created,
+     * restores playlists it changed, and takes back likes and hidden flags it set. Nothing else is touched.
+     */
+    fun undoLastImport() {
+        val j = _lastImport.value ?: return
+        viewModelScope.launch {
+            val notRemoved = withContext(Dispatchers.IO) { journalStore.deleteImportedSongs(j.insertedSongIds) }
+            updatePlaylists { d ->
+                val playlists = d.playlists
+                    .filterNot { it.id in j.createdPlaylistIds }
+                    .map { p -> j.previousPlaylistSongs[p.id]?.let { p.copy(songIds = it) } ?: p }
+                val folders = d.folders.filterNot { f -> f.id in j.createdFolderIds && playlists.none { it.folderId == f.id } }
+                d.copy(playlists = playlists, folders = folders)
+            }
+            if (j.likedAdded.isNotEmpty()) {
+                val next = _liked.value - j.likedAdded
+                _liked.value = next
+                withContext(Dispatchers.IO) { store.saveLiked(next) }
+            }
+            if (j.hiddenAdded.isNotEmpty()) {
+                val next = _hidden.value - j.hiddenAdded
+                _hidden.value = next
+                withContext(Dispatchers.IO) { store.saveHidden(next) }
+            }
+            withContext(Dispatchers.IO) { journalStore.clear() }
+            _lastImport.value = null
+            reloadSongs()
+            _undo.value = if (notRemoved == 0) "Import undone." else
+                "Import undone, but $notRemoved song files couldn't be removed. You can delete them from Music/OfflineBeats."
+        }
+    }
+
+    private class PlaylistChanges(
+        val created: Int,
+        val replaced: Int,
+        val createdPlaylistIds: List<Long>,
+        val createdFolderIds: List<Long>,
+        val previousSongs: Map<Long, List<Long>>,
+    )
+
+    /**
+     * Writes imported playlists in one save, and points existing playlists at replacement songs.
+     * Replacing a playlist keeps its id, folder and creation date.
+     */
+    private suspend fun applyPlaylistPlans(plans: List<PlaylistPlan>, replacements: Map<Long, Long>): PlaylistChanges {
+        val now = System.currentTimeMillis()
+        val current = _playlistData.value
+        var nextId = maxOf(now, (current.playlists.maxOfOrNull { it.id } ?: 0) + 1,
+            (current.folders.maxOfOrNull { it.id } ?: 0) + 1)
+        val folders = current.folders.toMutableList()
+        val previous = LinkedHashMap<Long, List<Long>>()
+        val createdIds = mutableListOf<Long>()
+        val createdFolders = mutableListOf<Long>()
+        var replaced = 0
+
+        // Existing playlists follow a replaced song to its new version.
+        val playlists = current.playlists.map { p ->
+            if (replacements.isNotEmpty() && p.songIds.any { it in replacements }) {
+                previous[p.id] = p.songIds
+                p.copy(songIds = p.songIds.map { replacements[it] ?: it }.distinct(), updatedAt = now)
+            } else p
+        }.toMutableList()
+        val usedNames = playlists.map { it.name.lowercase() }.toMutableSet()
+
+        fun folderId(name: String?): Long? {
+            if (name.isNullOrBlank()) return null
+            folders.firstOrNull { it.name.equals(name, ignoreCase = true) }?.let { return it.id }
+            val f = PlaylistFolder(nextId++, name, now)
+            folders += f
+            createdFolders += f.id
+            return f.id
+        }
+
+        plans.forEach { plan ->
+            val target = plan.replaceId?.let { id -> playlists.indexOfFirst { it.id == id } } ?: -1
+            if (target >= 0) {
+                previous.putIfAbsent(playlists[target].id, current.playlists.first { it.id == playlists[target].id }.songIds)
+                playlists[target] = playlists[target].copy(songIds = plan.songIds, updatedAt = now)
+                replaced++
+            } else {
+                var name = plan.name
+                if (name.lowercase() in usedNames) {
+                    var n = 2
+                    while ("${plan.name} ($n)".lowercase() in usedNames) n++
+                    name = "${plan.name} ($n)"
+                }
+                usedNames += name.lowercase()
+                val id = nextId++
+                playlists += Playlist(id, name, plan.songIds, folderId(plan.folder), plan.createdAt.takeIf { it > 0 } ?: now, now)
+                createdIds += id
+            }
+        }
+        if (createdIds.isNotEmpty() || previous.isNotEmpty()) {
+            val next = current.copy(playlists = playlists, folders = folders)
+            _playlistData.value = next
+            withContext(Dispatchers.IO) { playlistStore.save(next) }
+        }
+        return PlaylistChanges(createdIds.size, replaced, createdIds, createdFolders, previous)
+    }
+
+    private suspend fun reloadSongs() {
+        _isScanning.first { !it }
+        _isScanning.value = true
+        val min = if (store.skipShortClips) 10_000L else 0L
+        _allSongs.value = withContext(Dispatchers.IO) {
+            runCatching { repository.loadSongs(min) }.getOrDefault(_allSongs.value)
+        }
+        _isScanning.value = false
+        _hasScanned.value = true
+    }
+
     // ---- Player ------------------------------------------------------------------------------
 
     private val _player = MutableStateFlow(PlayerUiState())
@@ -315,6 +618,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
+            _lastImport.value = journalStore.load()
             _playlistData.value = playlistStore.load()
             _plays.value = history.load()
         }
@@ -485,22 +789,22 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         sleepJob?.cancel()
         sleepJob = null
         if (seconds == null) {
-            _player.update { it.copy(sleepAtMillis = null, sleepAtEndOfTrack = false) }
+            _player.update { it.copy(sleepAtMillis = null, sleepAtEndOfTrack = false, sleepTotalSeconds = null) }
             return
         }
         val at = System.currentTimeMillis() + seconds * 1000L
-        _player.update { it.copy(sleepAtMillis = at, sleepAtEndOfTrack = false) }
+        _player.update { it.copy(sleepAtMillis = at, sleepAtEndOfTrack = false, sleepTotalSeconds = seconds) }
         sleepJob = viewModelScope.launch {
             delay(seconds * 1000L)
             controller?.pause()
-            _player.update { it.copy(sleepAtMillis = null) }
+            _player.update { it.copy(sleepAtMillis = null, sleepTotalSeconds = null) }
         }
     }
 
     fun sleepAtEndOfTrack() {
         sleepJob?.cancel()
         sleepJob = null
-        _player.update { it.copy(sleepAtMillis = null, sleepAtEndOfTrack = true) }
+        _player.update { it.copy(sleepAtMillis = null, sleepAtEndOfTrack = true, sleepTotalSeconds = null) }
     }
 
     private fun syncFromPlayer() {

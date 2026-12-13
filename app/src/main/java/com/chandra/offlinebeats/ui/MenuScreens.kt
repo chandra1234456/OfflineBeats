@@ -1,5 +1,18 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlinx.coroutines.delay
+import com.chandra.offlinebeats.ui.theme.Brand
 import android.media.MediaMetadataRetriever
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
@@ -146,6 +159,8 @@ fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId:
                 albums.firstOrNull { it.key == "album:${song.albumId}" }?.let { nav.openInShell(Route.Group(it)) }
             }
             MenuItem(Icons.Rounded.Share, "Share file") { shareSong(context, song) }
+            MenuItem(Icons.Rounded.Inventory2, "Export as songpack") { nav.push(Route.Export(songIds = listOf(song.id))) }
+            MenuItem(Icons.Rounded.QrCode2, "Share as QR code") { nav.push(Route.QrShare(songId = song.id)) }
             MenuItem(Icons.Rounded.Bedtime, "Sleep Timer") { nav.push(Route.SleepTimer) }
             MenuItem(Icons.Rounded.VisibilityOff, "Hide song") {
                 vm.hideSong(song)
@@ -184,50 +199,110 @@ private val sleepOptions = listOf(
     SleepOption("1 hour", 60 * 60),
 )
 
-/** Musium "Sleep timer": "Stop audio in" list. */
+/** Musium "Sleep timer": "Stop audio in" list, with the running timer shown as a ring. */
 @Composable
 fun SleepTimerScreen(vm: MusicViewModel, nav: Navigator) {
     val state by vm.player.collectAsStateWithLifecycle()
     val active = state.sleepAtMillis != null || state.sleepAtEndOfTrack
+    val scheme = MaterialTheme.colorScheme
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF2A2A2A), Color.Black)))
+            .background(Brush.verticalGradient(Brand.colors.stageGradient))
     ) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
             IconButton(onClick = nav::back, modifier = Modifier.padding(4.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            Spacer(Modifier.weight(1f))
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                if (active) {
+                    SleepRing(state)
+                    Spacer(Modifier.height(20.dp))
+                } else {
+                    Icon(Icons.Rounded.Bedtime, null, tint = scheme.primary, modifier = Modifier.size(40.dp))
+                    Spacer(Modifier.height(12.dp))
+                }
+                Text("Stop audio in", style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(16.dp))
+                sleepOptions.forEach { option ->
+                    val chosen = if (option.seconds == null) state.sleepAtEndOfTrack
+                    else state.sleepAtMillis != null && state.sleepTotalSeconds == option.seconds
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (chosen) scheme.primary.copy(alpha = 0.14f) else Color.Transparent)
+                            .clickable {
+                                if (option.seconds == null) vm.sleepAtEndOfTrack() else vm.setSleepTimer(option.seconds)
+                                nav.back()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            option.label,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (chosen) scheme.primary else scheme.onBackground,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (chosen) Icon(Icons.Rounded.Check, "Selected", tint = scheme.primary, modifier = Modifier.size(20.dp))
+                    }
+                }
+                if (active) {
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedButton(
+                        onClick = { vm.setSleepTimer(null); nav.back() },
+                        border = BorderStroke(1.dp, scheme.primary),
+                    ) { Text("Turn off timer", color = scheme.primary) }
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+}
+
+/** Remaining time inside a teal ring that empties as the timer runs. */
+@Composable
+private fun SleepRing(state: PlayerUiState) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(state.sleepAtMillis) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1_000)
+        }
+    }
+    val teal = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.outline
+    val remainingMs = state.sleepAtMillis?.let { (it - now).coerceAtLeast(0) }
+    val fraction = when {
+        remainingMs != null && state.sleepTotalSeconds != null ->
+            (remainingMs / (state.sleepTotalSeconds * 1000f)).coerceIn(0f, 1f)
+        else -> 1f
+    }
+    Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 8.dp.toPx()
+            val arcSize = Size(size.width - stroke, size.height - stroke)
+            val topLeft = Offset(stroke / 2, stroke / 2)
+            drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+            drawArc(teal, -90f, 360f * fraction, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "Stop audio in",
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                if (remainingMs != null) formatDuration(remainingMs) else "End",
+                style = MaterialTheme.typography.headlineMedium,
+                color = teal,
             )
-            if (active) {
-                Spacer(Modifier.height(4.dp))
-                Box(Modifier.align(Alignment.CenterHorizontally)) { SleepCountdown(state) {} }
-            }
-            Spacer(Modifier.height(20.dp))
-            sleepOptions.forEach { option ->
-                Text(
-                    option.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            if (option.seconds == null) vm.sleepAtEndOfTrack() else vm.setSleepTimer(option.seconds)
-                            nav.back()
-                        }
-                        .padding(horizontal = 56.dp, vertical = 12.dp),
-                )
-            }
-            if (active) {
-                TextButton(
-                    onClick = { vm.setSleepTimer(null); nav.back() },
-                    modifier = Modifier.padding(start = 44.dp, top = 8.dp),
-                ) { Text("Turn off timer", color = MaterialTheme.colorScheme.primary) }
-            }
-            Spacer(Modifier.weight(1.2f))
+            Text(
+                if (remainingMs != null) "left" else "of this track",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.ui.theme.Brand
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -179,7 +180,8 @@ fun GetInScreen(onBack: () -> Unit, onGuest: () -> Unit, onCreateProfile: () -> 
                     .fillMaxWidth()
                     .height(200.dp)
                     .padding(horizontal = 24.dp)
-                    .background(Color.Black),
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Brand.colors.logoTile),
                 contentAlignment = Alignment.Center,
             ) { LogoMark(Modifier.size(120.dp)) }
             Spacer(Modifier.height(28.dp))
