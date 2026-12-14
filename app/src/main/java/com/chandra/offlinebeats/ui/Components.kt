@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
+import com.chandra.offlinebeats.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.chandra.offlinebeats.data.Song
@@ -89,7 +91,7 @@ fun OfflineBadge(modifier: Modifier = Modifier) {
         ) {
             Icon(Icons.Rounded.OfflinePin, contentDescription = null, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(4.dp))
-            Text("Offline", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.core_offline), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -164,7 +166,7 @@ fun SongRow(
         }
         Spacer(Modifier.width(8.dp))
         if (isCurrent && isPlaying) {
-            Icon(Icons.Rounded.GraphicEq, contentDescription = "Now playing", tint = accent)
+            Icon(Icons.Rounded.GraphicEq, contentDescription = stringResource(R.string.core_now_playing), tint = accent)
         } else {
             Text(
                 formatDuration(song.durationMs),
@@ -174,7 +176,7 @@ fun SongRow(
         }
         if (onMore != null) {
             IconButton(onClick = onMore) {
-                Icon(Icons.Rounded.MoreVert, contentDescription = "More options for ${song.title}")
+                Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.core_more_options_for, song.title))
             }
         }
     }
@@ -237,7 +239,7 @@ fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = 
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.core_back)) }
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
@@ -274,7 +276,7 @@ fun NameDialog(
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank()) { Text(confirm) }
         },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.core_cancel)) } },
     )
 }
 
@@ -287,7 +289,7 @@ fun PlayControls(onPlay: () -> Unit, onShuffle: () -> Unit, modifier: Modifier =
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onShuffle) {
-            Icon(Icons.Rounded.Shuffle, contentDescription = "Shuffle", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Rounded.Shuffle, contentDescription = stringResource(R.string.core_shuffle), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         FilledIconButton(
             onClick = onPlay,
@@ -298,7 +300,7 @@ fun PlayControls(onPlay: () -> Unit, onShuffle: () -> Unit, modifier: Modifier =
                 contentColor = Color.White,
             ),
         ) {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", modifier = Modifier.size(32.dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.core_play), modifier = Modifier.size(32.dp))
         }
     }
 }

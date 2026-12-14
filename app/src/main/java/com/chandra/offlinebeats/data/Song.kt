@@ -4,9 +4,11 @@ import android.content.ContentUris
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import com.chandra.offlinebeats.R
 
 /** A track (or podcast episode) stored on the device. */
 data class Song(
@@ -51,19 +53,19 @@ data class Song(
     }
 }
 
-enum class GroupKind(val label: String) {
-    Album("album"),
-    Artist("artist"),
-    Folder("folder"),
-    Mix("mix"),
-    Liked("liked songs"),
-    Recent("recently played"),
-    Added("recently added"),
-    MostPlayed("most played"),
-    Playlist("playlist"),
-    Genre("genre"),
-    Show("show"),
-    Library("your library"),
+enum class GroupKind(val label: String, @StringRes val labelRes: Int) {
+    Album("album", R.string.core_kind_album),
+    Artist("artist", R.string.core_kind_artist),
+    Folder("folder", R.string.core_kind_folder),
+    Mix("mix", R.string.core_kind_mix),
+    Liked("liked songs", R.string.core_kind_liked),
+    Recent("recently played", R.string.core_kind_recent),
+    Added("recently added", R.string.core_kind_added),
+    MostPlayed("most played", R.string.core_kind_most_played),
+    Playlist("playlist", R.string.core_kind_playlist),
+    Genre("genre", R.string.core_kind_genre),
+    Show("show", R.string.core_kind_show),
+    Library("your library", R.string.core_kind_library),
 }
 
 /** A playable collection of songs: an album, artist, folder, mix, playlist or list. */

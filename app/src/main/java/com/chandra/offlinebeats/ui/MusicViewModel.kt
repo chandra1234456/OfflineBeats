@@ -1,7 +1,15 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.data.NearbyTransfer
+import com.chandra.offlinebeats.data.ReceivedPack
+import com.chandra.offlinebeats.data.TransferInbox
+import com.chandra.offlinebeats.data.TransferInvite
+import com.chandra.offlinebeats.data.TransferState
 import android.app.Application
 import android.content.ComponentName
+import android.content.Context
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,6 +17,8 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.chandra.offlinebeats.MainActivity
+import com.chandra.offlinebeats.R
 import com.chandra.offlinebeats.data.GroupKind
 import com.chandra.offlinebeats.data.LocalStore
 import com.chandra.offlinebeats.data.MusicRepository
@@ -65,8 +75,10 @@ data class PlayerUiState(
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
     val hasNext: Boolean = false,
     val hasPrevious: Boolean = false,
-    val playingFromKind: String = "your library",
-    val playingFromTitle: String = "All songs",
+    /** Localized by the view model (e.g. "your library"). */
+    val playingFromKind: String = "",
+    /** Localized by the view model (e.g. "All songs"). */
+    val playingFromTitle: String = "",
     /** Playlist the queue was started from, so a song can be removed from it. */
     val playingFromPlaylistId: Long? = null,
     /** Wall-clock time when the sleep timer pauses playback, or null. */
@@ -89,8 +101,23 @@ data class QueueState(
 
 class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
 
-    private val repository = MusicRepository(app)
     private val store = LocalStore(app)
+
+    // The application context follows the phone's language, not the app's: every user-visible
+    // string the view model (or the data layer it calls) produces goes through this context.
+    private var localizedCache: Pair<String, Context>? = null
+
+    private fun ctx(): Context {
+        val tag = store.language
+        localizedCache?.let { (t, c) -> if (t == tag) return c }
+        return MainActivity.localized(getApplication(), tag).also { localizedCache = tag to it }
+    }
+
+    private fun str(@StringRes id: Int, vararg args: Any): String = ctx().getString(id, *args)
+
+    private fun plural(@PluralsRes id: Int, count: Int): String = ctx().resources.getQuantityString(id, count, count)
+
+    private val repository: MusicRepository get() = MusicRepository(ctx())
     private val playlistStore = PlaylistStore(app)
     private val history = PlayHistory(app)
 
@@ -155,6 +182,9 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     fun setLanguage(tag: String) {
         store.language = tag
         _languageTag.value = tag
+        // Placeholders such as "Unknown artist" come from the scan, and "Playing from" from play().
+        _player.update { it.copy(playingFromKind = playingFromKind(playingFrom), playingFromTitle = playingFromTitle(playingFrom)) }
+        if (_hasScanned.value) scanLibrary()
     }
 
     private val lyricsStore = LyricsStore(app)
@@ -238,12 +268,12 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         }.sortedBy { it.title.lowercase() }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val artists: StateFlow<List<SongGroup>> = songs.map { songs ->
+    val artists: StateFlow<List<SongGroup>> = combine(songs, _languageTag) { songs, _ ->
         songs.groupBy { it.artist }.map { (name, list) ->
             val albumCount = list.distinctBy { it.albumId }.size
             SongGroup(
                 "artist:$name", name,
-                "${list.size} songs · $albumCount album${if (albumCount == 1) "" else "s"}",
+                "${plural(R.plurals.core_songs_count, list.size)} · ${plural(R.plurals.core_albums_count, albumCount)}",
                 list.sortedWith(compareBy({ it.album.lowercase() }, { it.title.lowercase() })),
                 GroupKind.Artist,
             )
@@ -251,33 +281,36 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Device folders the files are stored in. */
-    val deviceFolders: StateFlow<List<SongGroup>> = visible.map { songs ->
+    val deviceFolders: StateFlow<List<SongGroup>> = combine(visible, _languageTag) { songs, _ ->
         songs.groupBy { it.folder }.map { (path, list) ->
-            SongGroup("folder:$path", path.substringAfterLast('/'), "${list.size} songs · $path", list, GroupKind.Folder)
+            SongGroup("folder:$path", path.substringAfterLast('/'), "${plural(R.plurals.core_songs_count, list.size)} · $path", list, GroupKind.Folder)
         }.sortedBy { it.title.lowercase() }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val genres: StateFlow<List<SongGroup>> = songs.map { songs ->
+    val genres: StateFlow<List<SongGroup>> = combine(songs, _languageTag) { songs, _ ->
         songs.filter { it.genre.isNotBlank() }
             .groupBy { it.genre.trim().replaceFirstChar(Char::uppercase) }
-            .map { (genre, list) -> SongGroup("genre:$genre", genre, "${list.size} songs", list, GroupKind.Genre) }
+            .map { (genre, list) -> SongGroup("genre:$genre", genre, plural(R.plurals.core_songs_count, list.size), list, GroupKind.Genre) }
             .sortedByDescending { it.songs.size }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Podcasts & audiobooks grouped by show (album tag). */
-    val shows: StateFlow<List<SongGroup>> = visible.map { list ->
+    val shows: StateFlow<List<SongGroup>> = combine(visible, _languageTag) { list, _ ->
         list.filter { it.isPodcast }.groupBy { it.album }.map { (show, eps) ->
             SongGroup(
-                "show:$show", show, "${eps.size} episodes · ${eps.first().artist}",
+                "show:$show", show, "${plural(R.plurals.core_episodes_count, eps.size)} · ${eps.first().artist}",
                 eps.sortedByDescending { it.dateAdded }, GroupKind.Show,
             )
         }.sortedBy { it.title.lowercase() }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val likedGroup: StateFlow<SongGroup> = combine(visible, _liked) { songs, liked ->
+    val likedGroup: StateFlow<SongGroup> = combine(visible, _liked, _languageTag) { songs, liked, _ ->
         val list = songs.filter { it.id in liked }
-        SongGroup("liked", "Liked Songs", "${list.size} songs", list, GroupKind.Liked)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, SongGroup("liked", "Liked Songs", "0 songs", emptyList(), GroupKind.Liked))
+        SongGroup("liked", str(R.string.core_liked_songs), plural(R.plurals.core_songs_count, list.size), list, GroupKind.Liked)
+    }.stateIn(
+        viewModelScope, SharingStarted.Eagerly,
+        SongGroup("liked", str(R.string.core_liked_songs), plural(R.plurals.core_songs_count, 0), emptyList(), GroupKind.Liked),
+    )
 
     val recent: StateFlow<List<Song>> = combine(visible, _recentIds) { songs, ids ->
         val byId = songs.associateBy { it.id }
@@ -288,16 +321,17 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         songs.sortedByDescending { it.dateAdded }.take(20)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val mixes: StateFlow<List<SongGroup>> = songs.map { songs ->
-        if (songs.isEmpty()) return@map emptyList<SongGroup>()
+    val mixes: StateFlow<List<SongGroup>> = combine(songs, _languageTag) { songs, _ ->
+        if (songs.isEmpty()) return@combine emptyList<SongGroup>()
+        val unknownArtist = str(R.string.core_unknown_artist)
         val byArtist = songs.groupBy { it.artist }
-            .filterKeys { it != "Unknown artist" }
+            .filterKeys { it != unknownArtist }
             .entries.sortedByDescending { it.value.size }
             .take(5)
             .map { (artist, list) ->
-                SongGroup("mix:$artist", "$artist Mix", "${list.size} songs", list.shuffled(), GroupKind.Mix)
+                SongGroup("mix:$artist", str(R.string.core_artist_mix, artist), plural(R.plurals.core_songs_count, list.size), list.shuffled(), GroupKind.Mix)
             }
-        listOf(SongGroup("mix:all", "Shuffle Mix", "All ${songs.size} songs", songs.shuffled(), GroupKind.Mix)) + byArtist
+        listOf(SongGroup("mix:all", str(R.string.core_shuffle_mix), plural(R.plurals.core_all_songs_count, songs.size), songs.shuffled(), GroupKind.Mix)) + byArtist
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     // ---- Play history & stats ---------------------------------------------------------------
@@ -305,11 +339,11 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _plays = MutableStateFlow<List<PlayEvent>>(emptyList())
     val plays: StateFlow<List<PlayEvent>> = _plays.asStateFlow()
 
-    val mostPlayed: StateFlow<SongGroup> = combine(visible, _plays) { songs, plays ->
+    val mostPlayed: StateFlow<SongGroup> = combine(visible, _plays, _languageTag) { songs, plays, _ ->
         val counts = plays.groupingBy { it.songId }.eachCount()
         val list = songs.filter { (counts[it.id] ?: 0) > 0 }.sortedByDescending { counts[it.id] ?: 0 }.take(50)
-        SongGroup("most", "Most Played", "${list.size} songs", list, GroupKind.MostPlayed)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, SongGroup("most", "Most Played", "", emptyList(), GroupKind.MostPlayed))
+        SongGroup("most", str(R.string.core_most_played), plural(R.plurals.core_songs_count, list.size), list, GroupKind.MostPlayed)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, SongGroup("most", str(R.string.core_most_played), "", emptyList(), GroupKind.MostPlayed))
 
     fun clearHistory() {
         _plays.value = emptyList()
@@ -328,13 +362,13 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     fun playlistGroup(playlist: Playlist, all: List<Song> = visible.value): SongGroup {
         val byId = all.associateBy { it.id }
         val list = playlist.songIds.mapNotNull { byId[it] }
-        return SongGroup("playlist:${playlist.id}", playlist.name, "${list.size} songs", list, GroupKind.Playlist, playlist.id)
+        return SongGroup("playlist:${playlist.id}", playlist.name, plural(R.plurals.core_songs_count, list.size), list, GroupKind.Playlist, playlist.id)
     }
 
     fun createPlaylist(name: String, folderId: Long? = null, songIds: List<Long> = emptyList()): Long {
         val now = System.currentTimeMillis()
         val id = now
-        val playlist = Playlist(id, name.trim().ifBlank { "My playlist" }, songIds.distinct(), folderId, now, now)
+        val playlist = Playlist(id, name.trim().ifBlank { str(R.string.core_my_playlist) }, songIds.distinct(), folderId, now, now)
         updatePlaylists { it.copy(playlists = it.playlists + playlist) }
         return id
     }
@@ -353,7 +387,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun createFolder(name: String): Long {
         val now = System.currentTimeMillis()
-        updatePlaylists { it.copy(folders = it.folders + PlaylistFolder(now, name.trim().ifBlank { "New folder" }, now)) }
+        updatePlaylists { it.copy(folders = it.folders + PlaylistFolder(now, name.trim().ifBlank { str(R.string.core_new_folder) }, now)) }
         return now
     }
 
@@ -387,7 +421,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _import = MutableStateFlow<ImportState>(ImportState.Idle)
     val importState: StateFlow<ImportState> = _import.asStateFlow()
 
-    private val importer = SongPackImporter(app)
+    private val importer: SongPackImporter get() = SongPackImporter(ctx())
 
     /** Songs that can be exported: everything visible, music and podcasts. */
     val exportableSongs: StateFlow<List<Song>> get() = visible
@@ -396,7 +430,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
      * Builds a .songpack from the chosen songs and playlists. Songs of chosen playlists are
      * included automatically so the playlists work after import.
      */
-    fun exportPack(songIds: Set<Long>, playlistIds: Set<Long>, fileName: String) {
+    fun exportPack(songIds: Set<Long>, playlistIds: Set<Long>, fileName: String, includeAudio: Boolean = true) {
         if (_export.value is ExportState.Working) return
         val all = visible.value
         val data = _playlistData.value
@@ -421,14 +455,15 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     SongPackWriter.write(
-                        getApplication(), out, type, songs, _liked.value, playlists, data.folders,
+                        ctx(), out, type, songs, _liked.value, playlists, data.folders,
                         lyricsOf = lyricsStore::get,
+                        includeAudio = includeAudio,
                     ) { done, total -> _export.value = ExportState.Working(done, total) }
                 }
             }
             _export.value = result.fold(
-                onSuccess = { ExportState.Ready(out, type, songs.size, playlists.size) },
-                onFailure = { out.delete(); ExportState.Failed(it.message ?: "Couldn't create the songpack.") },
+                onSuccess = { ExportState.Ready(out, type, songs.size, playlists.size, includeAudio) },
+                onFailure = { out.delete(); ExportState.Failed(it.message ?: str(R.string.core_export_failed)) },
             )
         }
     }
@@ -437,22 +472,70 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         if (_export.value !is ExportState.Working) _export.value = ExportState.Idle
     }
 
+    // ---- Phone-to-phone transfer (Nearby Connections) ---------------------------------------
+
+    private val inbox = TransferInbox(app)
+    private val _received = MutableStateFlow<List<ReceivedPack>>(emptyList())
+
+    /** Packs received from another phone that haven't been imported yet. */
+    val receivedPacks: StateFlow<List<ReceivedPack>> = _received.asStateFlow()
+
+    val transfer = NearbyTransfer(app, viewModelScope, inbox)
+    val transferState: StateFlow<TransferState> get() = transfer.state
+
+    private fun refreshInbox() {
+        viewModelScope.launch(Dispatchers.IO) { _received.value = inbox.list() }
+    }
+
+    private fun deviceName(): String = _profileName.value.ifBlank { android.os.Build.MODEL ?: "Android" }
+
+    /** Offers the export that's ready to a nearby phone through a QR code. */
+    fun startSending() {
+        val ready = _export.value as? ExportState.Ready ?: return
+        transfer.startSending(ready.file, ready.songCount, ready.playlistCount, ready.includeAudio, deviceName())
+    }
+
+    fun startReceiving(invite: TransferInvite) = transfer.startReceiving(invite, deviceName())
+
+    fun answerTransfer(allow: Boolean) = transfer.answer(allow)
+
+    fun stopTransfer() = transfer.stop()
+
+    /** The received pack being imported, if the import came from the transfer inbox. */
+    private var importSource: ReceivedPack? = null
+
+    /** Opens a received pack in the normal import preview. Nothing is imported until the user confirms. */
+    fun openReceived(pack: ReceivedPack) {
+        openPack(android.net.Uri.fromFile(pack.file))
+        importSource = pack
+    }
+
+    /** Deletes a received pack from the app's transfer folder (never anything else). */
+    fun deleteReceived(pack: ReceivedPack) {
+        viewModelScope.launch(Dispatchers.IO) {
+            inbox.delete(pack.file)
+            if (importSource?.file == pack.file) importSource = null
+            _received.value = inbox.list()
+        }
+    }
+
     /** Opens a shared .songpack (or a single audio file) and checks it against the library. */
     fun openPack(uri: android.net.Uri) {
         if (_import.value is ImportState.Importing) return
+        importSource = null
         _import.value = ImportState.Reading
         viewModelScope.launch {
             _import.value = withContext(Dispatchers.IO) {
                 try {
-                    val pack = SongPackReader.open(getApplication(), uri)
+                    val pack = SongPackReader.open(ctx(), uri)
                     // Duplicate checks need the device library.
                     _hasScanned.first { it }
                     _isScanning.first { !it }
                     ImportState.Ready(pack, importer.analyze(pack, _allSongs.value, _playlistData.value))
                 } catch (e: SongPackException) {
-                    ImportState.Failed(e.message ?: "Couldn't read the file.")
+                    ImportState.Failed(e.message ?: str(R.string.core_read_failed))
                 } catch (e: Exception) {
-                    ImportState.Failed("Couldn't read the file.")
+                    ImportState.Failed(str(R.string.core_read_failed))
                 }
             }
         }
@@ -475,7 +558,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
                     }
                 }
             }.getOrElse {
-                _import.value = ImportState.Failed(it.message ?: "The import stopped.")
+                _import.value = ImportState.Failed(it.message ?: str(R.string.core_import_stopped))
                 return@launch
             }
 
@@ -512,7 +595,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
 
             val journal = ImportJournal(
                 time = System.currentTimeMillis(),
-                label = ready.pack.sourceName ?: ready.pack.type.label,
+                label = ready.pack.sourceName ?: str(ready.pack.type.labelRes),
                 insertedSongIds = outcome.insertedIds,
                 createdPlaylistIds = changes.createdPlaylistIds,
                 createdFolderIds = changes.createdFolderIds,
@@ -528,6 +611,20 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
                 _lastImport.value = journal
             }
             reloadSongs()
+
+            // A pack from the transfer inbox is deleted only when everything in it was imported without
+            // errors; after a partial selection or a failure it stays so the user can come back to it.
+            val source = importSource
+            val received = if (source == null) null else {
+                val everything = request.songKeys.containsAll(ready.pack.songs.map { it.key }) &&
+                    request.playlistKeys.containsAll(ready.pack.playlists.map { it.key })
+                if (everything && outcome.failed.isEmpty()) {
+                    val deleted = withContext(Dispatchers.IO) { runCatching { inbox.delete(source.file) }.getOrDefault(false) }
+                    if (deleted) importSource = null
+                    if (deleted) ReceivedCleanup.Removed else ReceivedCleanup.RemoveFailed
+                } else ReceivedCleanup.Kept
+            }
+            if (source != null) refreshInbox()
             _import.value = ImportState.Done(
                 ImportSummary(
                     importedSongs = outcome.importedSongs,
@@ -538,13 +635,22 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
                     playlistsReplaced = changes.replaced,
                     playlistsSkipped = outcome.skippedPlaylists,
                     canUndo = changedSomething,
+                    received = received,
                 )
             )
         }
     }
 
+    /** Deletes the received pack the last import came from (the user chose to, after a partial import). */
+    fun deleteImportSource() {
+        importSource?.let(::deleteReceived)
+        val done = _import.value as? ImportState.Done ?: return
+        _import.value = done.copy(summary = done.summary.copy(received = ReceivedCleanup.Removed))
+    }
+
     fun closeImport() {
         if (_import.value is ImportState.Importing) return
+        importSource = null
         _import.value = ImportState.Idle
         viewModelScope.launch(Dispatchers.IO) {
             java.io.File(getApplication<Application>().cacheDir, "imports").listFiles()?.forEach { it.delete() }
@@ -594,8 +700,8 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.IO) { journalStore.clear() }
             _lastImport.value = null
             reloadSongs()
-            _undo.value = if (notRemoved == 0) "Import undone." else
-                "Import undone, but $notRemoved song files couldn't be removed. You can delete them from Music/OfflineBeats."
+            _undo.value = if (notRemoved == 0) str(R.string.core_import_undone) else
+                plural(R.plurals.core_import_undone_partial, notRemoved)
         }
     }
 
@@ -680,11 +786,25 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
 
     // ---- Player ------------------------------------------------------------------------------
 
-    private val _player = MutableStateFlow(PlayerUiState())
+    private val _player = MutableStateFlow(PlayerUiState(playingFromKind = playingFromKind(null), playingFromTitle = playingFromTitle(null)))
     val player: StateFlow<PlayerUiState> = _player.asStateFlow()
 
     private val _queue = MutableStateFlow(QueueState())
     val queue: StateFlow<QueueState> = _queue.asStateFlow()
+
+    /** Group the queue was started from; its labels are rebuilt when the language changes. */
+    private var playingFrom: SongGroup? = null
+
+    private fun playingFromKind(from: SongGroup?): String = str((from?.kind ?: GroupKind.Library).labelRes)
+
+    private fun playingFromTitle(from: SongGroup?): String = when {
+        from == null -> str(R.string.core_all_songs)
+        from.key == "liked" -> str(R.string.core_liked_songs)
+        from.key == "most" -> str(R.string.core_most_played)
+        from.key == "mix:all" -> str(R.string.core_shuffle_mix)
+        from.key.startsWith("mix:") -> str(R.string.core_artist_mix, from.key.removePrefix("mix:"))
+        else -> from.title
+    }
 
     private var controller: MediaController? = null
     private val controllerFuture: ListenableFuture<MediaController>
@@ -701,6 +821,9 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        // Received packs are found again on every start: the app may have been closed since.
+        refreshInbox()
+        viewModelScope.launch { transfer.state.collect { if (it is TransferState.Received) refreshInbox() } }
         viewModelScope.launch(Dispatchers.IO) {
             _lastImport.value = journalStore.load()
             _playlistData.value = playlistStore.load()
@@ -752,10 +875,41 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) { store.saveLiked(next) }
     }
 
+    /** Songs to hide as soon as they stop being the current song. */
+    private val pendingHide = mutableSetOf<Long>()
+
+    private val _notice = MutableStateFlow<String?>(null)
+
+    /** One-off message for the snackbar. */
+    val notice: StateFlow<String?> = _notice.asStateFlow()
+
+    fun clearNotice() {
+        _notice.value = null
+    }
+
+    /**
+     * Hides a song. The song that's playing keeps playing and is hidden once the next song starts,
+     * so playback isn't cut off.
+     */
     fun hideSong(song: Song) {
-        val next = _hidden.value + song.id
+        if (song.id == _player.value.currentSongId) {
+            pendingHide += song.id
+            _notice.value = str(R.string.player_hide_after_song, song.title)
+            return
+        }
+        applyHide(setOf(song.id))
+    }
+
+    private fun applyHide(ids: Set<Long>) {
+        val next = _hidden.value + ids
         _hidden.value = next
         viewModelScope.launch(Dispatchers.IO) { store.saveHidden(next) }
+    }
+
+    /** Takes back a "hide after this song" before it happens. */
+    fun cancelPendingHide() {
+        pendingHide.clear()
+        _notice.value = null
     }
 
     fun unhideSong(song: Song) {
@@ -767,10 +921,11 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     fun play(queue: List<Song>, startIndex: Int, from: SongGroup? = null) {
         val c = controller ?: return
         if (queue.isEmpty()) return
+        playingFrom = from
         _player.update {
             it.copy(
-                playingFromKind = from?.kind?.label ?: GroupKind.Library.label,
-                playingFromTitle = from?.title ?: "All songs",
+                playingFromKind = playingFromKind(from),
+                playingFromTitle = playingFromTitle(from),
                 playingFromPlaylistId = from?.playlistId,
             )
         }
@@ -895,6 +1050,13 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         val c = controller ?: return
         val id = c.currentMediaItem?.mediaId?.toLongOrNull()
         if (id != null && id != _player.value.currentSongId) recordPlay(id)
+        if (id != _player.value.currentSongId && pendingHide.isNotEmpty()) {
+            val due = pendingHide.filter { it != id }.toSet()
+            if (due.isNotEmpty()) {
+                pendingHide -= due
+                applyHide(due)
+            }
+        }
         _player.update {
             it.copy(
                 currentSongId = id,
@@ -945,6 +1107,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        transfer.stop()
         controller?.removeListener(listener)
         MediaController.releaseFuture(controllerFuture)
         controller = null

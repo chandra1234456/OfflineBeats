@@ -32,16 +32,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
-/** Loads embedded/album artwork from the device, with a small in-memory cache. */
+/**
+ * Loads each song's own artwork, with a small in-memory cache. Cached per song, not per album:
+ * downloaded songs often share one MediaStore album ("Various", same folder) but each has its own cover.
+ */
 private object ArtLoader {
-    private val cache = LruCache<Long, ImageBitmap>(80)
+    private val cache = LruCache<Long, ImageBitmap>(120)
     private val missing = mutableSetOf<Long>()
 
-    fun cached(albumId: Long): ImageBitmap? = cache.get(albumId)
+    /** Android 10+ reads the cover embedded in the song file; older versions only have the album's cover. */
+    private fun keyOf(song: Song) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) song.id else -song.albumId - 1
+
+    fun cached(song: Song): ImageBitmap? = cache.get(keyOf(song))
 
     fun load(context: Context, song: Song): ImageBitmap? {
-        cache.get(song.albumId)?.let { return it }
-        synchronized(missing) { if (song.albumId in missing) return null }
+        val key = keyOf(song)
+        cache.get(key)?.let { return it }
+        synchronized(missing) { if (key in missing) return null }
         val bitmap = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 context.contentResolver.loadThumbnail(song.uri, Size(512, 512), null)
@@ -49,7 +56,7 @@ private object ArtLoader {
                 context.contentResolver.openInputStream(song.albumArtUri)?.use(BitmapFactory::decodeStream)
             }
         }.getOrNull()?.asImageBitmap()
-        if (bitmap != null) cache.put(song.albumId, bitmap) else synchronized(missing) { missing += song.albumId }
+        if (bitmap != null) cache.put(key, bitmap) else synchronized(missing) { missing += key }
         return bitmap
     }
 }
@@ -69,7 +76,9 @@ fun AlbumArt(
     corner: Dp = 12.dp,
 ) {
     val context = LocalContext.current
-    val art by produceState(song?.let { ArtLoader.cached(it.albumId) }, song?.albumId) {
+    // Keyed by the song: when it changes, the old cover is replaced (or cleared) right away.
+    val art by produceState(song?.let(ArtLoader::cached), song?.id) {
+        value = song?.let(ArtLoader::cached)
         if (song != null && value == null) {
             value = withContext(Dispatchers.IO) { ArtLoader.load(context.applicationContext, song) }
         }

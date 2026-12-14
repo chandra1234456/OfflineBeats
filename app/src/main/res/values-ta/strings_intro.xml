@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_skip">தவிர்</string>
+    <string name="intro_next">அடுத்து</string>
+    <string name="intro_offline_title">உங்கள் இசை, முழுவதும் ஆஃப்லைன்</string>
+    <string name="intro_offline_body">உங்கள் போனில் உள்ள பாடல்களையே இயக்கும். இணையம் இல்லை, விளம்பரம் இல்லை, 0 MB டேட்டா.</string>
+    <string name="intro_lyrics_title">உங்கள் மொழியில் பாடல் வரிகள்</string>
+    <string name="intro_lyrics_body">தெலுங்கு, இந்தி, தமிழ், கன்னடம் அல்லது ஆங்கிலத்தில் வரிகளைச் சேர்த்து, பிடித்த வரிகளைப் படமாக WhatsApp-ல் பகிருங்கள்.</string>
+    <string name="intro_share_title">போனிலிருந்து போனுக்கு, இணையம் இல்லாமல்</string>
+    <string name="intro_share_body">QR கோடை ஸ்கேன் செய்து பாடல்களையும் பிளேலிஸ்ட்களையும் அருகிலுள்ள நண்பரின் போனுக்கு நேரடியாக அனுப்புங்கள்.</string>
+    <string name="intro_style_title">உங்கள் விருப்பப்படி மாற்றுங்கள்</string>
+    <string name="intro_style_body">டார்க் அல்லது லைட், 17 வண்ணங்கள், 9 எழுத்துருக்கள், ஈக்வலைசர், ஸ்லீப் டைமர்.</string>
+</resources>

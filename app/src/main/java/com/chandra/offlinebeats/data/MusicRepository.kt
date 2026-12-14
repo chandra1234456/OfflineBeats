@@ -3,6 +3,7 @@ package com.chandra.offlinebeats.data
 import android.content.Context
 import android.os.Build
 import android.provider.MediaStore
+import com.chandra.offlinebeats.R
 
 /** Reads the audio files stored on this device through MediaStore. No network involved. */
 class MusicRepository(private val context: Context) {
@@ -66,9 +67,9 @@ class MusicRepository(private val context: Context) {
                 val genre = if (genreCol >= 0) c.getString(genreCol) else legacyGenres[id]
                 songs += Song(
                     id = id,
-                    title = c.getString(titleCol).orEmpty().ifBlank { "Untitled" },
-                    artist = c.getString(artistCol).cleanTag("Unknown artist"),
-                    album = c.getString(albumCol).cleanTag("Unknown album"),
+                    title = c.getString(titleCol).orEmpty().ifBlank { context.getString(R.string.core_untitled) },
+                    artist = c.getString(artistCol).cleanTag(context.getString(R.string.core_unknown_artist)),
+                    album = c.getString(albumCol).cleanTag(context.getString(R.string.core_unknown_album)),
                     albumId = c.getLong(albumIdCol),
                     durationMs = c.getLong(durationCol),
                     sizeBytes = c.getLong(sizeCol),
@@ -108,9 +109,9 @@ class MusicRepository(private val context: Context) {
     }
 
     private fun folderName(raw: String?): String {
-        if (raw.isNullOrBlank()) return "Unknown folder"
+        if (raw.isNullOrBlank()) return context.getString(R.string.core_unknown_folder)
         val path = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) raw else raw.substringBeforeLast('/')
-        return path.trim('/').substringAfter("storage/emulated/0/").ifBlank { "Internal storage" }
+        return path.trim('/').substringAfter("storage/emulated/0/").ifBlank { context.getString(R.string.core_internal_storage) }
     }
 
     private fun String?.cleanTag(fallback: String): String =

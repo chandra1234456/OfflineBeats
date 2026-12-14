@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_skip">ಬಿಟ್ಟುಬಿಡಿ</string>
+    <string name="intro_next">ಮುಂದೆ</string>
+    <string name="intro_offline_title">ನಿಮ್ಮ ಸಂಗೀತ, ಸಂಪೂರ್ಣ ಆಫ್‌ಲೈನ್</string>
+    <string name="intro_offline_body">ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿರುವ ಹಾಡುಗಳನ್ನೇ ಪ್ಲೇ ಮಾಡುತ್ತದೆ. ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ, ಜಾಹೀರಾತು ಇಲ್ಲ, 0 MB ಡೇಟಾ.</string>
+    <string name="intro_lyrics_title">ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಹಾಡಿನ ಸಾಹಿತ್ಯ</string>
+    <string name="intro_lyrics_body">ತೆಲುಗು, ಹಿಂದಿ, ತಮಿಳು, ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸಾಹಿತ್ಯ ಸೇರಿಸಿ, ಇಷ್ಟದ ಸಾಲುಗಳನ್ನು ಚಿತ್ರವಾಗಿ WhatsAppನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ.</string>
+    <string name="intro_share_title">ಫೋನ್‌ನಿಂದ ಫೋನ್‌ಗೆ, ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ</string>
+    <string name="intro_share_body">QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಹಾಡುಗಳು ಮತ್ತು ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳನ್ನು ಹತ್ತಿರದ ಸ್ನೇಹಿತರ ಫೋನ್‌ಗೆ ನೇರವಾಗಿ ಕಳುಹಿಸಿ.</string>
+    <string name="intro_style_title">ನಿಮಗೆ ಬೇಕಾದಂತೆ ಮಾಡಿಕೊಳ್ಳಿ</string>
+    <string name="intro_style_body">ಡಾರ್ಕ್ ಅಥವಾ ಲೈಟ್, 17 ಬಣ್ಣಗಳು, 9 ಫಾಂಟ್‌ಗಳು, ಈಕ್ವಲೈಸರ್ ಮತ್ತು ಸ್ಲೀಪ್ ಟೈಮರ್.</string>
+</resources>

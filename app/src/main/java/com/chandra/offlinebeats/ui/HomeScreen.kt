@@ -1,5 +1,7 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.R
+import androidx.compose.ui.res.stringResource
 import com.chandra.offlinebeats.ui.theme.Brand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -60,13 +62,15 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
     val liked by vm.likedGroup.collectAsStateWithLifecycle()
     val scanning by vm.isScanning.collectAsStateWithLifecycle()
 
+    val recentlyPlayedTitle = stringResource(R.string.browse_recently_played)
+    val recentlyAddedTitle = stringResource(R.string.browse_recently_added)
     // Before anything has been played, "Continue Listening" suggests recent additions.
     val continueGroup = if (recent.isNotEmpty()) {
-        SongGroup("recent", "Recently played", "", recent, GroupKind.Recent)
+        SongGroup("recent", recentlyPlayedTitle, "", recent, GroupKind.Recent)
     } else {
-        SongGroup("added", "Recently added", "", added, GroupKind.Added)
+        SongGroup("added", recentlyAddedTitle, "", added, GroupKind.Added)
     }
-    val addedGroup = SongGroup("added", "Recently added", "", added, GroupKind.Added)
+    val addedGroup = SongGroup("added", recentlyAddedTitle, "", added, GroupKind.Added)
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
@@ -90,22 +94,22 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Welcome back !", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.browse_welcome_back), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        profile.ifBlank { "${songs.size} songs ready offline" },
+                        profile.ifBlank { stringResource(R.string.browse_songs_ready_offline, songs.size) },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
                 }
                 IconButton(onClick = { nav.push(Route.Stats) }) {
-                    Icon(Icons.Rounded.Leaderboard, contentDescription = "Listening stats")
+                    Icon(Icons.Rounded.Leaderboard, contentDescription = stringResource(R.string.browse_cd_listening_stats))
                 }
                 IconButton(onClick = { nav.push(Route.Equalizer) }) {
-                    Icon(Icons.Rounded.GraphicEq, contentDescription = "Equalizer")
+                    Icon(Icons.Rounded.GraphicEq, contentDescription = stringResource(R.string.browse_cd_equalizer))
                 }
                 IconButton(onClick = { nav.push(Route.Settings) }) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.browse_cd_settings))
                 }
             }
         }
@@ -117,7 +121,7 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
                 OfflineBadge()
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "${songs.size} songs · ${formatSize(songs.sumOf { it.sizeBytes })} on this device",
+                    stringResource(R.string.browse_songs_on_device, songs.size, formatSize(songs.sumOf { it.sizeBytes })),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -129,7 +133,8 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
         }
 
         // Continue Listening: two-column grid of compact tiles.
-        item { SectionTitle("Continue Listening") }
+        item { ReceivedPacksBanner(vm) }
+        item { SectionTitle(stringResource(R.string.browse_continue_listening)) }
         val tiles = continueGroup.songs.take(6)
         items(tiles.chunked(2)) { pair ->
             Row(
@@ -148,7 +153,7 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
         }
 
         if (mixes.isNotEmpty()) {
-            item { SectionTitle("Your Top Mixes") }
+            item { SectionTitle(stringResource(R.string.browse_top_mixes)) }
             item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 20.dp),
@@ -162,7 +167,7 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
         }
 
         if (most.songs.isNotEmpty()) {
-            item { SectionTitle("Based on your recent listening") }
+            item { SectionTitle(stringResource(R.string.browse_based_on_recent)) }
             item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 20.dp),
@@ -191,7 +196,7 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
         }
 
         if (liked.songs.isNotEmpty()) {
-            item { SectionTitle("Your Liked Songs") }
+            item { SectionTitle(stringResource(R.string.browse_your_liked_songs)) }
             item {
                 Row(
                     Modifier
@@ -203,14 +208,14 @@ fun HomeScreen(vm: MusicViewModel, nav: Navigator) {
                     TealCircleIcon(Icons.Rounded.Favorite)
                     Spacer(Modifier.width(14.dp))
                     Column {
-                        Text("Liked Songs", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.browse_liked_songs), style = MaterialTheme.typography.titleSmall)
                         Text(liked.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
         }
 
-        item { SectionTitle("Recently added to your device") }
+        item { SectionTitle(stringResource(R.string.browse_recently_added_device)) }
         item {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 20.dp),

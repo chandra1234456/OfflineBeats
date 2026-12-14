@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_skip">छोड़ें</string>
+    <string name="intro_next">आगे</string>
+    <string name="intro_offline_title">आपका संगीत, पूरी तरह ऑफ़लाइन</string>
+    <string name="intro_offline_body">आपके फ़ोन में मौजूद गाने ही चलाता है। न इंटरनेट, न विज्ञापन, 0 MB डेटा।</string>
+    <string name="intro_lyrics_title">आपकी भाषा में गीत के बोल</string>
+    <string name="intro_lyrics_body">तेलुगु, हिंदी, तमिल, कन्नड़ या अंग्रेज़ी में बोल जोड़ें, और पसंदीदा पंक्तियाँ तस्वीर बनाकर WhatsApp पर भेजें।</string>
+    <string name="intro_share_title">फ़ोन से फ़ोन, बिना इंटरनेट</string>
+    <string name="intro_share_body">QR कोड स्कैन करें और गाने व प्लेलिस्ट सीधे पास वाले दोस्त के फ़ोन पर भेजें।</string>
+    <string name="intro_style_title">इसे अपना बनाएँ</string>
+    <string name="intro_style_body">डार्क या लाइट, 17 रंग, 9 फ़ॉन्ट, इक्वलाइज़र और स्लीप टाइमर।</string>
+</resources>

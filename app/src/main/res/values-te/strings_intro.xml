@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_skip">దాటవేయి</string>
+    <string name="intro_next">తర్వాత</string>
+    <string name="intro_offline_title">మీ సంగీతం, పూర్తిగా ఆఫ్‌లైన్</string>
+    <string name="intro_offline_body">మీ ఫోన్‌లో ఉన్న పాటలనే ప్లే చేస్తుంది. ఇంటర్నెట్ లేదు, ప్రకటనలు లేవు, 0 MB డేటా.</string>
+    <string name="intro_lyrics_title">మీ భాషలో పాట సాహిత్యం</string>
+    <string name="intro_lyrics_body">తెలుగు, హిందీ, తమిళం, కన్నడ లేదా ఇంగ్లీష్‌లో సాహిత్యం జోడించండి, నచ్చిన లైన్లను చిత్రంగా WhatsAppలో పంచుకోండి.</string>
+    <string name="intro_share_title">ఫోన్ నుండి ఫోన్‌కు, ఇంటర్నెట్ లేకుండా</string>
+    <string name="intro_share_body">QR కోడ్ స్కాన్ చేసి పాటలు, ప్లేలిస్ట్‌లను దగ్గర్లోని స్నేహితుడి ఫోన్‌కు నేరుగా పంపండి.</string>
+    <string name="intro_style_title">మీకు నచ్చినట్టు మార్చుకోండి</string>
+    <string name="intro_style_body">డార్క్ లేదా లైట్, 17 రంగులు, 9 ఫాంట్‌లు, ఈక్వలైజర్, స్లీప్ టైమర్.</string>
+</resources>

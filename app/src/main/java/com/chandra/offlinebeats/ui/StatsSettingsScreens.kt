@@ -1,6 +1,16 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.Policy
+import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.ui.res.stringResource
+import com.chandra.offlinebeats.R
 import com.chandra.offlinebeats.data.AppLanguage
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -91,7 +101,7 @@ import com.chandra.offlinebeats.ui.theme.TealBright
 import com.chandra.offlinebeats.ui.theme.TealInk
 import com.chandra.offlinebeats.ui.theme.ThemeMode
 
-private val statsTabs = listOf("Tracks", "Artists", "Albums")
+private val statsTabs = listOf(R.string.player_stats_tracks, R.string.player_stats_artists, R.string.player_stats_albums)
 
 /** Stats: "Top" tracks / artists / albums for 30 days, 6 months, 1 year or lifetime. */
 @Composable
@@ -100,7 +110,10 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
     val songs by vm.songs.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var range by rememberSaveable { mutableStateOf(StatsRange.Days30) }
-    val ranked = remember(plays, songs, range, tab) { StatsCalculator.rank(plays, songs, range, tab) }
+    val res = LocalContext.current.resources
+    val ranked = remember(plays, songs, range, tab, res) {
+        StatsCalculator.rank(plays, songs, range, tab) { n -> res.getQuantityString(R.plurals.core_songs_played, n, n) }
+    }
     val scheme = MaterialTheme.colorScheme
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
@@ -108,8 +121,8 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
             Box(Modifier.fillMaxWidth()) {
                 TopBar("", onBack = nav::back)
                 Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Top", style = MaterialTheme.typography.titleLarge)
-                    Text(range.title, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.player_stats_top), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(range.titleRes), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                 }
             }
             SecondaryTabRow(
@@ -122,7 +135,7 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
                     Tab(
                         selected = tab == i,
                         onClick = { tab = i },
-                        text = { Text(title, fontWeight = FontWeight.SemiBold) },
+                        text = { Text(stringResource(title), fontWeight = FontWeight.SemiBold) },
                         selectedContentColor = scheme.primary,
                         unselectedContentColor = scheme.onSurface,
                     )
@@ -133,7 +146,7 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
                 if (ranked.isEmpty()) {
                     CenterMessage {
                         Text(
-                            "No plays in this period yet.\nYour listening stats are counted on this device as you play music.",
+                            stringResource(R.string.player_stats_empty),
                             textAlign = TextAlign.Center,
                             color = scheme.onSurfaceVariant,
                         )
@@ -159,7 +172,7 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
                                     Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                                Text("${item.plays} plays", style = MaterialTheme.typography.labelMedium, color = scheme.primary)
+                                Text(stringResource(R.string.player_stats_plays, item.plays), style = MaterialTheme.typography.labelMedium, color = scheme.primary)
                             }
                         }
                     }
@@ -173,7 +186,7 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
             ) {
                 StatsRange.entries.forEach { r ->
                     Text(
-                        r.label,
+                        stringResource(r.labelRes),
                         style = MaterialTheme.typography.labelLarge,
                         color = if (r == range) scheme.primary else scheme.onSurface,
                         fontWeight = if (r == range) FontWeight.Bold else FontWeight.Normal,
@@ -210,21 +223,21 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Settings", onBack = nav::back)
+            TopBar(stringResource(R.string.player_settings), onBack = nav::back)
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                SettingsHeader("Profile")
-                SettingsRow(Icons.Rounded.Edit, "Name", name.ifBlank { "Guest" }) { editName = true }
+                SettingsHeader(stringResource(R.string.player_profile))
+                SettingsRow(Icons.Rounded.Edit, stringResource(R.string.player_name), name.ifBlank { stringResource(R.string.player_guest) }) { editName = true }
 
-                SettingsHeader("Appearance")
-                SettingsRow(Icons.Rounded.Translate, "Language", AppLanguage.of(languageTag)?.nativeName ?: "Phone's language") {
+                SettingsHeader(stringResource(R.string.player_appearance))
+                SettingsRow(Icons.Rounded.Translate, stringResource(R.string.player_language), AppLanguage.of(languageTag)?.nativeName ?: stringResource(R.string.player_phone_language)) {
                     nav.push(Route.Language)
                 }
                 ThemePicker(appearance.mode, vm::setThemeMode)
-                SubLabel("Accent colour")
+                SubLabel(stringResource(R.string.player_accent_colour))
                 AccentPicker(appearance.accent, vm::setAccent)
-                SubLabel("Font style")
+                SubLabel(stringResource(R.string.player_font_style))
                 FontPicker(appearance.font, vm::setFont)
-                SubLabel("Text size")
+                SubLabel(stringResource(R.string.player_text_size))
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -232,14 +245,14 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                         .padding(horizontal = 20.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextSize.entries.forEach { t -> Pill(t.label, appearance.textSize == t) { vm.setTextSize(t) } }
+                    TextSize.entries.forEach { t -> Pill(stringResource(t.labelRes), appearance.textSize == t) { vm.setTextSize(t) } }
                 }
 
-                SettingsHeader("Library")
+                SettingsHeader(stringResource(R.string.player_library))
                 SettingsRow(
                     Icons.Rounded.Refresh,
-                    if (scanning) "Scanning…" else "Rescan device",
-                    "${songs.size} songs found on this device",
+                    if (scanning) stringResource(R.string.player_scanning) else stringResource(R.string.player_rescan_device),
+                    stringResource(R.string.player_songs_found, songs.size),
                 ) { vm.scanLibrary() }
                 Row(
                     Modifier
@@ -249,8 +262,8 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Ignore short clips", style = MaterialTheme.typography.titleSmall)
-                        Text("Skip audio under 10 seconds, like ringtones", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        Text(stringResource(R.string.player_ignore_short), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.player_ignore_short_desc), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = skipShort,
@@ -258,22 +271,22 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                         colors = SwitchDefaults.colors(checkedTrackColor = scheme.primaryContainer),
                     )
                 }
-                SettingsRow(Icons.Rounded.VisibilityOff, "Hidden songs", "${hidden.size} hidden") { nav.push(Route.HiddenSongs) }
+                SettingsRow(Icons.Rounded.VisibilityOff, stringResource(R.string.player_hidden_songs), stringResource(R.string.player_hidden_count, hidden.size)) { nav.push(Route.HiddenSongs) }
 
-                SettingsHeader("Playback")
-                SettingsRow(Icons.Rounded.GraphicEq, "Equalizer", "Presets, bass boost and 3D effect") { nav.push(Route.Equalizer) }
-                SettingsRow(Icons.Rounded.Bedtime, "Sleep timer", "Stop the music after a while") { nav.push(Route.SleepTimer) }
+                SettingsHeader(stringResource(R.string.player_playback))
+                SettingsRow(Icons.Rounded.GraphicEq, stringResource(R.string.player_equalizer), stringResource(R.string.player_eq_desc)) { nav.push(Route.Equalizer) }
+                SettingsRow(Icons.Rounded.Bedtime, stringResource(R.string.player_sleep_timer), stringResource(R.string.player_sleep_timer_desc)) { nav.push(Route.SleepTimer) }
 
-                SettingsHeader("Share & backup")
-                SettingsRow(Icons.Rounded.Inventory2, "Export songs & playlists", "Create a .songpack to share or keep as a backup") { nav.push(Route.Export()) }
-                SettingsRow(Icons.Rounded.Download, "Import a songpack", "From WhatsApp, Telegram, Bluetooth or your files") {
+                SettingsHeader(stringResource(R.string.player_share_backup))
+                SettingsRow(Icons.Rounded.Inventory2, stringResource(R.string.player_export_title), stringResource(R.string.player_export_desc)) { nav.push(Route.Export()) }
+                SettingsRow(Icons.Rounded.Download, stringResource(R.string.player_import_title), stringResource(R.string.player_import_desc)) {
                     if (importState is ImportState.Idle) pickPack.launch(arrayOf("*/*")) else nav.push(Route.Import)
                 }
 
                 lastImport?.let { j ->
                     SettingsRow(
                         Icons.AutoMirrored.Rounded.Undo,
-                        "Undo last import",
+                        stringResource(R.string.player_undo_import),
                         "${j.label} · ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(j.time))}",
                     ) { confirmUndo = true }
                 }
@@ -285,18 +298,26 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     )
                 }
-                SettingsRow(Icons.Rounded.QrCodeScanner, "Scan a QR code", "Rebuild a friend's playlist from songs you have") { nav.push(Route.QrScan) }
+                SettingsRow(Icons.Rounded.QrCodeScanner, stringResource(R.string.player_scan_qr), stringResource(R.string.player_scan_qr_desc)) { nav.push(Route.QrScan) }
+                SettingsRow(Icons.Rounded.QrCodeScanner, stringResource(R.string.nx_receive_qr), stringResource(R.string.nx_receive_qr_desc)) { nav.push(Route.QrScan) }
 
-                SettingsHeader("Privacy")
-                SettingsRow(Icons.Rounded.DeleteSweep, "Clear listening history", "Resets stats and recently played") { confirmClear = true }
+                SettingsHeader(stringResource(R.string.player_privacy))
+                SettingsRow(Icons.Rounded.DeleteSweep, stringResource(R.string.player_clear_history), stringResource(R.string.player_clear_history_desc)) { confirmClear = true }
+
+                SettingsHeader(stringResource(R.string.about_section))
+                SettingsRow(Icons.Rounded.Policy, stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_desc)) { nav.push(Route.Legal(LegalDoc.Privacy)) }
+                SettingsRow(Icons.Rounded.Gavel, stringResource(R.string.about_terms), stringResource(R.string.about_terms_desc)) { nav.push(Route.Legal(LegalDoc.Terms)) }
+                val aboutContext = LocalContext.current
+                SettingsRow(Icons.Rounded.Info, stringResource(R.string.about_version), remember { appVersion(aboutContext) }) {}
+                SettingsRow(Icons.Rounded.Person, stringResource(R.string.about_developer), com.chandra.offlinebeats.AppInfo.DEVELOPER_NAME) {}
+                SettingsRow(Icons.Rounded.Email, stringResource(R.string.about_contact), com.chandra.offlinebeats.AppInfo.DEVELOPER_EMAIL) { emailDeveloper(aboutContext) }
 
                 HorizontalDivider(Modifier.padding(vertical = 16.dp), color = scheme.outlineVariant)
                 Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.Top) {
                     Icon(Icons.Rounded.OfflinePin, null, tint = scheme.primary)
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        "OfflineBeats works 100% offline. It does not have internet permission, " +
-                            "so your music, playlists, likes and stats never leave this device.",
+                        stringResource(R.string.player_offline_note),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
@@ -308,10 +329,10 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
 
     if (editName) {
         NameDialog(
-            title = "Your name",
+            title = stringResource(R.string.player_your_name),
             initial = name,
-            placeholder = "Name",
-            confirm = "Save",
+            placeholder = stringResource(R.string.player_name),
+            confirm = stringResource(R.string.player_save),
             onConfirm = { vm.setProfileName(it); editName = false },
             onDismiss = { editName = false },
         )
@@ -319,10 +340,10 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Clear listening history?") },
-            text = { Text("Your stats and recently played list will be reset. Playlists and liked songs are kept.") },
-            confirmButton = { TextButton(onClick = { vm.clearHistory(); confirmClear = false }) { Text("Clear") } },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.player_clear_history_q)) },
+            text = { Text(stringResource(R.string.player_clear_history_msg)) },
+            confirmButton = { TextButton(onClick = { vm.clearHistory(); confirmClear = false }) { Text(stringResource(R.string.player_clear)) } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.player_cancel)) } },
         )
     }
 }
@@ -361,11 +382,11 @@ fun HiddenSongsScreen(vm: MusicViewModel, nav: Navigator) {
     val hidden by vm.hiddenSongs.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Hidden songs", onBack = nav::back)
+            TopBar(stringResource(R.string.player_hidden_songs), onBack = nav::back)
             if (hidden.isEmpty()) {
                 CenterMessage {
                     Text(
-                        "No hidden songs. Use “Hide song” in a song's menu to keep it out of your library.",
+                        stringResource(R.string.player_no_hidden),
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -379,7 +400,7 @@ fun HiddenSongsScreen(vm: MusicViewModel, nav: Navigator) {
                             onClick = { vm.unhideSong(song) },
                             leading = { AlbumArt(song, Modifier.size(54.dp), corner = 6.dp) },
                             trailing = {
-                                TextButton(onClick = { vm.unhideSong(song) }) { Text("Unhide") }
+                                TextButton(onClick = { vm.unhideSong(song) }) { Text(stringResource(R.string.player_unhide)) }
                             },
                         )
                     }
@@ -417,7 +438,7 @@ private fun ThemePicker(current: ThemeMode, onPick: (ThemeMode) -> Unit) {
                 ThemeSwatch(mode, Modifier.fillMaxWidth().height(64.dp))
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    mode.label,
+                    stringResource(mode.labelRes),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (selected) scheme.primary else scheme.onSurface,
                 )
@@ -468,22 +489,23 @@ private fun SubLabel(text: String) {
     )
 }
 
-/** Colour dots; the chosen one gets a ring and a check. */
+/** Colour dots in a grid; the chosen one gets a ring and a check. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AccentPicker(current: AccentPalette, onPick: (AccentPalette) -> Unit) {
     val dark = Brand.colors.isDark
-    Row(
+    FlowRow(
         Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         AccentPalette.entries.forEach { a ->
             val selected = a == current
             Column(
                 Modifier
                     .clip(RoundedCornerShape(12.dp))
+                    .width(68.dp)
                     .clickable { onPick(a) }
                     .padding(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -501,7 +523,7 @@ private fun AccentPicker(current: AccentPalette, onPick: (AccentPalette) -> Unit
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    a.label,
+                    stringResource(a.labelRes),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (selected) (if (dark) a.bright else a.ink) else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -533,7 +555,7 @@ private fun FontPicker(current: AppFont, onPick: (AppFont) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text("Aa", fontFamily = f.family, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
-                Text(f.label, fontFamily = f.family, style = MaterialTheme.typography.labelMedium, color = if (selected) scheme.primary else scheme.onSurfaceVariant)
+                Text(stringResource(f.labelRes), fontFamily = f.family, style = MaterialTheme.typography.labelMedium, color = if (selected) scheme.primary else scheme.onSurfaceVariant)
             }
         }
     }

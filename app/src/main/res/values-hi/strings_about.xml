@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_undo">पूर्ववत करें</string>
+    <string name="player_hide_after_song">यह गाना खत्म होने के बाद “%1$s” छिप जाएगा</string>
+    <string name="about_section">परिचय</string>
+    <string name="about_privacy">गोपनीयता नीति</string>
+    <string name="about_privacy_desc">ऐप क्या रखता है और क्या कभी नहीं लेता</string>
+    <string name="about_terms">नियम और शर्तें</string>
+    <string name="about_terms_desc">OfflineBeats इस्तेमाल करने के नियम</string>
+    <string name="about_version">ऐप संस्करण</string>
+    <string name="about_developer">डेवलपर</string>
+    <string name="about_contact">संपर्क</string>
+    <string name="about_email_subject">OfflineBeats सुझाव</string>
+    <string name="about_no_email_app">कोई ईमेल ऐप नहीं मिला</string>
+    <string name="about_last_updated">अंतिम अपडेट: %1$s</string>
+    <string name="about_english_only">यह दस्तावेज़ अभी केवल अंग्रेज़ी में है।</string>
+    <string name="about_view_online">प्रकाशित संस्करण ऑनलाइन देखें</string>
+    <string name="about_opens_browser">आपके ब्राउज़र में खुलेगा। OfflineBeats खुद कभी ऑनलाइन नहीं जाता।</string>
+</resources>

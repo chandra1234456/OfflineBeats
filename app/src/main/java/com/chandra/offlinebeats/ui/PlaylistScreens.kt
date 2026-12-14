@@ -1,5 +1,7 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Inventory2
 import com.chandra.offlinebeats.ui.theme.Brand
@@ -73,12 +75,12 @@ fun CreatePlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Column(Modifier.padding(horizontal = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("New Playlist", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.browse_new_playlist_title), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(16.dp))
                 TextField(
                     value = name,
                     onValueChange = { name = it.take(60) },
-                    placeholder = { Text("Give your playlist a title") },
+                    placeholder = { Text(stringResource(R.string.browse_playlist_title_hint)) },
                     singleLine = true,
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
@@ -88,7 +90,7 @@ fun CreatePlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(20.dp))
-                Text("Privacy", style = MaterialTheme.typography.labelLarge, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.browse_privacy), style = MaterialTheme.typography.labelLarge, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(6.dp))
                 Row(
                     Modifier
@@ -100,7 +102,7 @@ fun CreatePlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
                         Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.Lock, null, tint = scheme.primary, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Private · on this device", style = MaterialTheme.typography.labelMedium, color = scheme.primary)
+                            Text(stringResource(R.string.browse_private_on_device), style = MaterialTheme.typography.labelMedium, color = scheme.primary)
                         }
                     }
                 }
@@ -109,12 +111,12 @@ fun CreatePlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
                     Button(
                         onClick = onDismiss,
                         colors = ButtonDefaults.buttonColors(containerColor = Brand.colors.quietButton, contentColor = Brand.colors.onQuietButton),
-                    ) { Text("Cancel") }
+                    ) { Text(stringResource(R.string.browse_cancel)) }
                     Button(
                         onClick = { onCreate(name) },
                         enabled = name.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer, contentColor = Color.White),
-                    ) { Text("Create") }
+                    ) { Text(stringResource(R.string.browse_create)) }
                 }
             }
         }
@@ -128,7 +130,7 @@ fun PlaylistDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long, currentSo
     val songs by vm.songs.collectAsStateWithLifecycle()
     val playlist = data.playlists.firstOrNull { it.id == id }
     if (playlist == null) {
-        CenterMessage { Text("This playlist was deleted.") }
+        CenterMessage { Text(stringResource(R.string.browse_playlist_deleted)) }
         return
     }
     val group = remember(playlist, songs) { vm.playlistGroup(playlist) }
@@ -144,18 +146,18 @@ fun PlaylistDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long, currentSo
         isPlaying = isPlaying,
         onPlay = vm::playGroup,
         onShuffle = { vm.shuffle(it.songs, it) },
-        emptyText = "This playlist is empty. Add songs below or from any song's menu.",
+        emptyText = stringResource(R.string.browse_playlist_empty),
         headerActions = {
-            IconButton(onClick = { nav.push(Route.PickSongs(id)) }) { Icon(Icons.Rounded.Add, "Add songs") }
+            IconButton(onClick = { nav.push(Route.PickSongs(id)) }) { Icon(Icons.Rounded.Add, stringResource(R.string.browse_add_songs)) }
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Playlist options") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.browse_cd_playlist_options)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Add songs") }, leadingIcon = { Icon(Icons.Rounded.Add, null) }, onClick = { menu = false; nav.push(Route.PickSongs(id)) })
-                    DropdownMenuItem(text = { Text("Rename") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; rename = true })
-                    DropdownMenuItem(text = { Text("Export playlist") }, leadingIcon = { Icon(Icons.Rounded.Inventory2, null) }, onClick = { menu = false; nav.push(Route.Export(playlistIds = listOf(id))) })
-                    DropdownMenuItem(text = { Text("Show QR code") }, leadingIcon = { Icon(Icons.Rounded.QrCode2, null) }, onClick = { menu = false; nav.push(Route.QrShare(playlistId = id)) })
-                    DropdownMenuItem(text = { Text("Move to folder") }, leadingIcon = { Icon(Icons.Rounded.Folder, null) }, onClick = { menu = false; move = true })
-                    DropdownMenuItem(text = { Text("Delete playlist") }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { menu = false; delete = true })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.browse_add_songs)) }, leadingIcon = { Icon(Icons.Rounded.Add, null) }, onClick = { menu = false; nav.push(Route.PickSongs(id)) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.browse_rename)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; rename = true })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.browse_export_playlist)) }, leadingIcon = { Icon(Icons.Rounded.Inventory2, null) }, onClick = { menu = false; nav.push(Route.Export(playlistIds = listOf(id))) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.browse_show_qr)) }, leadingIcon = { Icon(Icons.Rounded.QrCode2, null) }, onClick = { menu = false; nav.push(Route.QrShare(playlistId = id)) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.browse_move_to_folder)) }, leadingIcon = { Icon(Icons.Rounded.Folder, null) }, onClick = { menu = false; move = true })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.browse_delete_playlist)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { menu = false; delete = true })
                 }
             }
         },
@@ -164,42 +166,42 @@ fun PlaylistDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long, currentSo
                 TextButton(onClick = { nav.push(Route.PickSongs(id)) }, modifier = Modifier.padding(start = 12.dp, top = 8.dp)) {
                     Icon(Icons.Rounded.Add, null)
                     Spacer(Modifier.width(6.dp))
-                    Text("Add songs")
+                    Text(stringResource(R.string.browse_add_songs))
                 }
             }
         },
     )
 
     if (rename) {
-        NameDialog("Rename playlist", playlist.name, "Playlist name", "Save", { vm.renamePlaylist(id, it); rename = false }, { rename = false })
+        NameDialog(stringResource(R.string.browse_rename_playlist), playlist.name, stringResource(R.string.browse_playlist_name), stringResource(R.string.browse_save), { vm.renamePlaylist(id, it); rename = false }, { rename = false })
     }
     if (move) {
         AlertDialog(
             onDismissRequest = { move = false },
-            title = { Text("Move to folder") },
+            title = { Text(stringResource(R.string.browse_move_to_folder)) },
             text = {
                 Column {
-                    FolderChoice("No folder", playlist.folderId == null) { vm.movePlaylistToFolder(id, null); move = false }
+                    FolderChoice(stringResource(R.string.browse_no_folder), playlist.folderId == null) { vm.movePlaylistToFolder(id, null); move = false }
                     data.folders.forEach { f ->
                         FolderChoice(f.name, playlist.folderId == f.id) { vm.movePlaylistToFolder(id, f.id); move = false }
                     }
                     if (data.folders.isEmpty()) {
-                        Text("Create folders from Library › Folders.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.browse_create_folders_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { move = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { move = false }) { Text(stringResource(R.string.browse_close)) } },
         )
     }
     if (delete) {
         AlertDialog(
             onDismissRequest = { delete = false },
-            title = { Text("Delete “${playlist.name}”?") },
-            text = { Text("The playlist is removed. The songs stay on your device.") },
+            title = { Text(stringResource(R.string.browse_delete_playlist_confirm, playlist.name)) },
+            text = { Text(stringResource(R.string.browse_delete_playlist_body)) },
             confirmButton = {
-                TextButton(onClick = { delete = false; nav.back(); vm.deletePlaylist(id) }) { Text("Delete") }
+                TextButton(onClick = { delete = false; nav.back(); vm.deletePlaylist(id) }) { Text(stringResource(R.string.browse_delete)) }
             },
-            dismissButton = { TextButton(onClick = { delete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { delete = false }) { Text(stringResource(R.string.browse_cancel)) } },
         )
     }
 }
@@ -230,7 +232,7 @@ fun FolderDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long) {
     val data by vm.playlistData.collectAsStateWithLifecycle()
     val folder = data.folders.firstOrNull { it.id == id }
     if (folder == null) {
-        CenterMessage { Text("This folder was deleted.") }
+        CenterMessage { Text(stringResource(R.string.browse_folder_deleted)) }
         return
     }
     val playlists = data.playlists.filter { it.folderId == id }.sortedByDescending { it.updatedAt }
@@ -242,20 +244,20 @@ fun FolderDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long) {
     Column(Modifier.fillMaxSize()) {
         TopBar(folder.name, onBack = nav::back) {
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Folder options") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.browse_cd_folder_options)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Rename folder") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; rename = true })
-                    DropdownMenuItem(text = { Text("Delete folder") }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { menu = false; delete = true })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.browse_rename_folder)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; rename = true })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.browse_delete_folder)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) }, onClick = { menu = false; delete = true })
                 }
             }
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-            item { SortLabel("Recently played") }
+            item { SortLabel(stringResource(R.string.browse_recently_played)) }
             item {
-                ListRow(title = "Add New Playlist", onClick = { creating = true }, leading = { TealCircleIcon(Icons.Rounded.Add) })
+                ListRow(title = stringResource(R.string.browse_add_new_playlist), onClick = { creating = true }, leading = { TealCircleIcon(Icons.Rounded.Add) })
             }
             if (playlists.isEmpty()) {
-                item { Hint("No playlists in this folder yet. Move one here from a playlist's ⋮ menu.") }
+                item { Hint(stringResource(R.string.browse_folder_no_playlists)) }
             }
             items(playlists, key = { it.id }) { p ->
                 val group = vm.playlistGroup(p)
@@ -276,15 +278,15 @@ fun FolderDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long) {
         )
     }
     if (rename) {
-        NameDialog("Rename folder", folder.name, "Folder name", "Save", { vm.renameFolder(id, it); rename = false }, { rename = false })
+        NameDialog(stringResource(R.string.browse_rename_folder), folder.name, stringResource(R.string.browse_folder_name), stringResource(R.string.browse_save), { vm.renameFolder(id, it); rename = false }, { rename = false })
     }
     if (delete) {
         AlertDialog(
             onDismissRequest = { delete = false },
-            title = { Text("Delete folder “${folder.name}”?") },
-            text = { Text("Its playlists are kept and moved out of the folder.") },
-            confirmButton = { TextButton(onClick = { delete = false; nav.back(); vm.deleteFolder(id) }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { delete = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.browse_delete_folder_confirm, folder.name)) },
+            text = { Text(stringResource(R.string.browse_delete_folder_body)) },
+            confirmButton = { TextButton(onClick = { delete = false; nav.back(); vm.deleteFolder(id) }) { Text(stringResource(R.string.browse_delete)) } },
+            dismissButton = { TextButton(onClick = { delete = false }) { Text(stringResource(R.string.browse_cancel)) } },
         )
     }
 }
@@ -303,7 +305,7 @@ fun AddToPlaylistScreen(vm: MusicViewModel, nav: Navigator, songIds: List<Long>)
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Add to Playlist", onBack = nav::back)
+            TopBar(stringResource(R.string.browse_add_to_playlist), onBack = nav::back)
             Button(
                 onClick = { creating = true },
                 shape = RoundedCornerShape(50),
@@ -312,11 +314,11 @@ fun AddToPlaylistScreen(vm: MusicViewModel, nav: Navigator, songIds: List<Long>)
                     .align(Alignment.CenterHorizontally)
                     .padding(vertical = 12.dp)
                     .height(48.dp),
-            ) { Text("New Playlist", modifier = Modifier.padding(horizontal = 16.dp)) }
+            ) { Text(stringResource(R.string.browse_new_playlist_title), modifier = Modifier.padding(horizontal = 16.dp)) }
             TextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Find Playlist") },
+                placeholder = { Text(stringResource(R.string.browse_find_playlist)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
@@ -332,20 +334,20 @@ fun AddToPlaylistScreen(vm: MusicViewModel, nav: Navigator, songIds: List<Long>)
             )
             added?.let {
                 Text(
-                    "Added to “$it”",
+                    stringResource(R.string.browse_added_to, it),
                     color = scheme.primary,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
             }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                if (list.isEmpty()) item { Hint(if (data.playlists.isEmpty()) "No playlists yet — create your first one." else "No playlist matches “$query”.") }
+                if (list.isEmpty()) item { Hint(if (data.playlists.isEmpty()) stringResource(R.string.browse_no_playlists_create) else stringResource(R.string.browse_no_playlist_match, query)) }
                 items(list, key = { it.id }) { p ->
                     val group = vm.playlistGroup(p)
                     val already = songIds.all { it in p.songIds }
                     ListRow(
                         title = p.name,
-                        subtitle = if (already) "${group.subtitle} · already added" else group.subtitle,
+                        subtitle = if (already) stringResource(R.string.browse_already_added, group.subtitle) else group.subtitle,
                         onClick = {
                             vm.addToPlaylist(p.id, songIds)
                             added = p.name
@@ -385,16 +387,16 @@ fun PickSongsScreen(vm: MusicViewModel, nav: Navigator, playlistId: Long) {
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Add to “${playlist?.name ?: "playlist"}”", onBack = nav::back) {
+            TopBar(stringResource(R.string.browse_add_to_named, playlist?.name ?: stringResource(R.string.browse_playlist_fallback)), onBack = nav::back) {
                 TextButton(
                     onClick = { vm.addToPlaylist(playlistId, selected.toList()); nav.back() },
                     enabled = selected.isNotEmpty(),
-                ) { Text("Add (${selected.size})") }
+                ) { Text(stringResource(R.string.browse_add_count, selected.size)) }
             }
             TextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search songs") },
+                placeholder = { Text(stringResource(R.string.browse_search_songs)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
                 singleLine = true,
                 shape = RoundedCornerShape(8.dp),
@@ -414,7 +416,7 @@ fun PickSongsScreen(vm: MusicViewModel, nav: Navigator, playlistId: Long) {
                     val checked = song.id in selected || inPlaylist
                     ListRow(
                         title = song.title,
-                        subtitle = if (inPlaylist) "${song.artist} · in playlist" else song.artist,
+                        subtitle = if (inPlaylist) stringResource(R.string.browse_in_playlist, song.artist) else song.artist,
                         onClick = {
                             if (!inPlaylist) selected = if (song.id in selected) selected - song.id else selected + song.id
                         },

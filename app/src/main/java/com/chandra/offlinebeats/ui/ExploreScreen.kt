@@ -1,5 +1,7 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.R
+import androidx.compose.ui.res.stringResource
 import com.chandra.offlinebeats.ui.theme.Brand
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,20 +69,28 @@ fun ExploreScreen(vm: MusicViewModel, nav: Navigator) {
 
     data class BrowseItem(val title: String, val group: SongGroup?, val route: Route?)
 
+    val madeForYou = stringResource(R.string.browse_made_for_you)
+    val recentlyAdded = stringResource(R.string.browse_recently_added_title)
+    val addedCount = stringResource(R.string.browse_song_count, added.size)
+    val yourCharts = stringResource(R.string.browse_your_charts)
+    val likedSongs = stringResource(R.string.browse_liked_songs)
+    val podcasts = stringResource(R.string.browse_podcasts)
+    val deviceFolders = stringResource(R.string.browse_device_folders)
+    val foldersTitle = stringResource(R.string.browse_folders)
     val browse = buildList {
-        mixes.firstOrNull()?.let { add(BrowseItem("Made for You", it, null)) }
-        if (added.isNotEmpty()) add(BrowseItem("Recently Added", SongGroup("added", "Recently Added", "${added.size} songs", added, GroupKind.Added), null))
-        if (most.songs.isNotEmpty()) add(BrowseItem("Your Charts", most, null))
-        if (liked.songs.isNotEmpty()) add(BrowseItem("Liked Songs", liked, null))
-        add(BrowseItem("Podcasts", SongGroup("pods", "Podcasts", "", shows.flatMap { it.songs }, GroupKind.Show), Route.Podcasts))
-        add(BrowseItem("Device Folders", SongGroup("dev", "Folders", "", folders.flatMap { it.songs }.take(1), GroupKind.Folder), Route.DeviceFolders))
+        mixes.firstOrNull()?.let { add(BrowseItem(madeForYou, it, null)) }
+        if (added.isNotEmpty()) add(BrowseItem(recentlyAdded, SongGroup("added", recentlyAdded, addedCount, added, GroupKind.Added), null))
+        if (most.songs.isNotEmpty()) add(BrowseItem(yourCharts, most, null))
+        if (liked.songs.isNotEmpty()) add(BrowseItem(likedSongs, liked, null))
+        add(BrowseItem(podcasts, SongGroup("pods", podcasts, "", shows.flatMap { it.songs }, GroupKind.Show), Route.Podcasts))
+        add(BrowseItem(deviceFolders, SongGroup("dev", foldersTitle, "", folders.flatMap { it.songs }.take(1), GroupKind.Folder), Route.DeviceFolders))
         mixes.drop(1).forEach { add(BrowseItem(it.title, it, null)) }
     }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(Modifier.padding(start = 20.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                BrandTitle("Search")
+                BrandTitle(stringResource(R.string.browse_search))
             }
         }
         item {
@@ -97,19 +107,19 @@ fun ExploreScreen(vm: MusicViewModel, nav: Navigator) {
                 Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Search, null, tint = Brand.colors.searchFieldContent)
                     Spacer(Modifier.width(8.dp))
-                    Text("Songs, artists, albums or folders", color = Brand.colors.searchFieldContent, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.browse_search_hint), color = Brand.colors.searchFieldContent, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
 
         if (genres.isNotEmpty()) {
-            item { SectionTitle("Your Top Genres", Modifier.padding(top = 0.dp)) }
+            item { SectionTitle(stringResource(R.string.browse_top_genres), Modifier.padding(top = 0.dp)) }
             items(genres.take(4).chunked(2)) { pair ->
                 TileRow(pair.map { g -> Tile(g.title, g.cover) { nav.push(Route.Group(g)) } }, startColor = 0)
             }
         }
 
-        item { SectionTitle("Browse All") }
+        item { SectionTitle(stringResource(R.string.browse_browse_all)) }
         itemsIndexed(browse.chunked(2)) { rowIndex, pair ->
             TileRow(
                 pair.map { b ->
@@ -184,14 +194,14 @@ fun SearchScreen(vm: MusicViewModel, nav: Navigator, currentSongId: Long?, isPla
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = nav::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            IconButton(onClick = nav::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.browse_cd_back)) }
             TextField(
                 value = query,
                 onValueChange = vm::setQuery,
-                placeholder = { Text("Browse Library") },
+                placeholder = { Text(stringResource(R.string.browse_browse_library)) },
                 trailingIcon = {
                     if (query.isNotEmpty()) IconButton(onClick = { vm.setQuery("") }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.browse_cd_clear_search))
                     } else Icon(Icons.Rounded.Search, null)
                 },
                 singleLine = true,
@@ -209,11 +219,11 @@ fun SearchScreen(vm: MusicViewModel, nav: Navigator, currentSongId: Long?, isPla
         }
 
         if (query.isBlank()) {
-            val group = SongGroup("recent", "Recently played", "", recent, GroupKind.Recent)
+            val group = SongGroup("recent", stringResource(R.string.browse_recently_played), "", recent, GroupKind.Recent)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 item {
                     Text(
-                        "⇅  Recently played",
+                        "⇅  " + stringResource(R.string.browse_recently_played),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp),
@@ -222,7 +232,7 @@ fun SearchScreen(vm: MusicViewModel, nav: Navigator, currentSongId: Long?, isPla
                 if (recent.isEmpty()) {
                     item {
                         Text(
-                            "Songs you play will show up here.",
+                            stringResource(R.string.browse_search_empty_recent),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(20.dp),
                         )
@@ -240,7 +250,7 @@ fun SearchScreen(vm: MusicViewModel, nav: Navigator, currentSongId: Long?, isPla
                 if (results.isEmpty()) {
                     item {
                         Text(
-                            "Nothing on this device matches “$query”",
+                            stringResource(R.string.browse_search_no_match, query),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(32.dp),

@@ -1,6 +1,8 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.R
 import com.chandra.offlinebeats.ui.theme.Brand
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -67,7 +69,7 @@ fun EqualizerScreen(nav: Navigator) {
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Equalizer", onBack = nav::back) {
+            TopBar(stringResource(R.string.player_equalizer), onBack = nav::back) {
                 Switch(
                     checked = eq.enabled,
                     onCheckedChange = AudioEffects::setEnabled,
@@ -80,7 +82,7 @@ fun EqualizerScreen(nav: Navigator) {
             if (!eq.available) {
                 CenterMessage {
                     Text(
-                        "The equalizer isn't available yet.\nPlay a song first — and note that some devices don't support audio effects.",
+                        stringResource(R.string.player_eq_unavailable),
                         textAlign = TextAlign.Center,
                         color = scheme.onSurfaceVariant,
                     )
@@ -106,7 +108,7 @@ fun EqualizerScreen(nav: Navigator) {
                 }
 
                 Text(
-                    "PRESETS",
+                    stringResource(R.string.player_presets),
                     style = MaterialTheme.typography.labelMedium,
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 20.dp, top = 8.dp),
@@ -115,7 +117,7 @@ fun EqualizerScreen(nav: Navigator) {
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item { Pill("Custom", eq.preset == -1) { /* custom = current band levels */ } }
+                    item { Pill(stringResource(R.string.player_custom), eq.preset == -1) { /* custom = current band levels */ } }
                     itemsIndexed(eq.presets) { i, name -> Pill(name, eq.preset == i) { AudioEffects.usePreset(i) } }
                 }
 
@@ -151,10 +153,10 @@ fun EqualizerScreen(nav: Navigator) {
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
                     if (eq.bassSupported) {
-                        Knob("Bass Boost", eq.bass / 1000f) { AudioEffects.setBass((it * 1000).roundToInt()) }
+                        Knob(stringResource(R.string.player_bass_boost), eq.bass / 1000f) { AudioEffects.setBass((it * 1000).roundToInt()) }
                     }
                     if (eq.virtualizerSupported) {
-                        Knob("3D Effect", eq.virtualizer / 1000f) { AudioEffects.setVirtualizer((it * 1000).roundToInt()) }
+                        Knob(stringResource(R.string.player_effect_3d), eq.virtualizer / 1000f) { AudioEffects.setVirtualizer((it * 1000).roundToInt()) }
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -230,6 +232,6 @@ private fun Knob(label: String, value: Float, onChange: (Float) -> Unit) {
             drawCircle(teal, radius = 5.dp.toPx(), center = dot)
         }
         Spacer(Modifier.height(8.dp))
-        Text("$label : ${(current * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium, color = teal, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.player_knob_value, label, (current * 100).roundToInt()), style = MaterialTheme.typography.labelMedium, color = teal, fontWeight = FontWeight.SemiBold)
     }
 }

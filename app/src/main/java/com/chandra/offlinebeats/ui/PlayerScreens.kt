@@ -1,6 +1,26 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+import com.chandra.offlinebeats.R
 import com.chandra.offlinebeats.data.AppLanguage
+import androidx.compose.ui.res.stringResource
 import com.chandra.offlinebeats.data.SongLyrics
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Edit
@@ -94,7 +114,7 @@ fun shareSong(context: Context, song: Song) {
         putExtra(Intent.EXTRA_TITLE, song.title)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    runCatching { context.startActivity(Intent.createChooser(send, "Share “${song.title}”")) }
+    runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.player_share_song_chooser, song.title))) }
 }
 
 /** Floating card above the bottom navigation. */
@@ -133,14 +153,14 @@ fun MiniPlayer(
                 IconButton(onClick = onToggleLike) {
                     Icon(
                         if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                        contentDescription = if (liked) "Unlike" else "Like",
+                        contentDescription = stringResource(if (liked) R.string.player_cd_unlike else R.string.player_cd_like),
                         tint = if (liked) scheme.primary else scheme.onSurfaceVariant,
                     )
                 }
                 IconButton(onClick = onPlayPause) {
                     Icon(
                         if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (state.isPlaying) "Pause" else "Play",
+                        contentDescription = stringResource(if (state.isPlaying) R.string.player_cd_pause else R.string.player_cd_play),
                         modifier = Modifier.size(30.dp),
                     )
                 }
@@ -165,6 +185,61 @@ fun MiniPlayer(
     }
 }
 
+/** Drag state for closing the player by pulling it down. */
+@Stable
+private class SwipeDownState(private val scope: CoroutineScope, private val onClose: () -> Unit) {
+    private val anim = Animatable(0f)
+    val offset: Float get() = anim.value
+    val corner: Dp get() = if (anim.value > 0f) 24.dp else 0.dp
+    private var closing = false
+
+    private fun dragBy(dy: Float) { scope.launch { anim.snapTo((anim.value + dy).coerceAtLeast(0f)) } }
+
+    private suspend fun settle(velocity: Float) {
+        if (closing) return
+        if (anim.value > 220f || (anim.value > 0f && velocity > 1800f)) {
+            closing = true
+            anim.animateTo(anim.value + 2400f, tween(180))
+            onClose()
+        } else if (anim.value > 0f) {
+            anim.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+        }
+    }
+
+    /** At the top of the page, a downward drag moves the whole player instead of scrolling. */
+    val connection = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (anim.value > 0f && available.y < 0f) {
+                val used = maxOf(available.y, -anim.value)
+                dragBy(used)
+                return Offset(0f, used)
+            }
+            return Offset.Zero
+        }
+
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                dragBy(available.y)
+                return Offset(0f, available.y)
+            }
+            return Offset.Zero
+        }
+
+        override suspend fun onPreFling(available: Velocity): Velocity {
+            if (anim.value <= 0f) return Velocity.Zero
+            settle(available.y)
+            return available
+        }
+    }
+}
+
+@Composable
+private fun rememberSwipeDownToClose(onClose: () -> Unit): SwipeDownState {
+    val scope = rememberCoroutineScope()
+    val latest by rememberUpdatedState(onClose)
+    return remember { SwipeDownState(scope) { latest() } }
+}
+
 /** Musium "Song" screen. */
 @Composable
 fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: PlayerUiState, liked: Boolean) {
@@ -176,9 +251,27 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
         value = vm.lyricsFor(song, AppLanguage.resolve(langTag))
     }
 
-    Surface(Modifier.fillMaxSize(), color = scheme.background) {
+    val swipe = rememberSwipeDownToClose(onClose = nav::back)
+
+    Surface(
+        Modifier
+            .fillMaxSize()
+            .offset { IntOffset(0, swipe.offset.roundToInt()) }
+            .nestedScroll(swipe.connection)
+            .clip(RoundedCornerShape(topStart = swipe.corner, topEnd = swipe.corner)),
+        color = scheme.background,
+    ) {
         BoxWithConstraints(Modifier.safeDrawingPadding()) {
             val artSize = min(maxWidth - 48.dp, maxHeight * 0.45f)
+            // Grab handle: hints that the player can be swiped down.
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 4.dp)
+                    .size(width = 36.dp, height = 4.dp)
+                    .clip(CircleShape)
+                    .background(scheme.onSurfaceVariant.copy(alpha = 0.4f))
+            )
             Column(
                 Modifier
                     .fillMaxSize()
@@ -193,14 +286,14 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = nav::back) {
-                        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Close player", modifier = Modifier.size(30.dp))
+                        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.player_cd_close_player), modifier = Modifier.size(30.dp))
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("PLAYING FROM ${state.playingFromKind.uppercase()}", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                        Text(stringResource(R.string.player_playing_from, state.playingFromKind.uppercase()), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                         Text(state.playingFromTitle, style = MaterialTheme.typography.labelLarge, color = scheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { nav.push(Route.SongMenu(song.id, state.playingFromPlaylistId)) }) {
-                        Icon(Icons.Rounded.MoreVert, contentDescription = "More options")
+                        Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.player_cd_more_options))
                     }
                 }
 
@@ -214,12 +307,12 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                         Text(song.artist, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { shareSong(context, song) }) {
-                        Icon(Icons.Rounded.Share, contentDescription = "Share file", tint = scheme.onSurfaceVariant)
+                        Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.player_share_file), tint = scheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { vm.toggleLike(song) }) {
                         Icon(
                             if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = if (liked) "Unlike" else "Like",
+                            contentDescription = stringResource(if (liked) R.string.player_cd_unlike else R.string.player_cd_like),
                             tint = if (liked) scheme.primary else scheme.onSurfaceVariant,
                         )
                     }
@@ -239,12 +332,12 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                     ) {
                         Icon(
                             Icons.Rounded.Shuffle,
-                            contentDescription = if (state.shuffle) "Shuffle on" else "Shuffle off",
+                            contentDescription = stringResource(if (state.shuffle) R.string.player_cd_shuffle_on else R.string.player_cd_shuffle_off),
                             tint = if (state.shuffle) scheme.primary else scheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = vm::previous, modifier = Modifier.size(56.dp)) {
-                        Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(38.dp))
+                        Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.player_cd_previous), modifier = Modifier.size(38.dp))
                     }
                     FilledIconButton(
                         onClick = vm::togglePlayPause,
@@ -254,7 +347,7 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                     ) {
                         Icon(
                             if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (state.isPlaying) "Pause" else "Play",
+                            contentDescription = stringResource(if (state.isPlaying) R.string.player_cd_pause else R.string.player_cd_play),
                             modifier = Modifier.size(42.dp),
                         )
                     }
@@ -263,7 +356,7 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                         enabled = state.hasNext || state.repeatMode != Player.REPEAT_MODE_OFF,
                         modifier = Modifier.size(56.dp),
                     ) {
-                        Icon(Icons.Rounded.SkipNext, contentDescription = "Next", modifier = Modifier.size(38.dp))
+                        Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.player_cd_next), modifier = Modifier.size(38.dp))
                     }
                     IconButton(
                         onClick = vm::cycleRepeat,
@@ -273,11 +366,13 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                     ) {
                         Icon(
                             if (state.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                            contentDescription = when (state.repeatMode) {
-                                Player.REPEAT_MODE_ONE -> "Repeat one"
-                                Player.REPEAT_MODE_ALL -> "Repeat all"
-                                else -> "Repeat off"
-                            },
+                            contentDescription = stringResource(
+                                when (state.repeatMode) {
+                                    Player.REPEAT_MODE_ONE -> R.string.player_cd_repeat_one
+                                    Player.REPEAT_MODE_ALL -> R.string.player_cd_repeat_all
+                                    else -> R.string.player_cd_repeat_off
+                                }
+                            ),
                             tint = if (state.repeatMode != Player.REPEAT_MODE_OFF) scheme.primary else scheme.onSurfaceVariant,
                         )
                     }
@@ -291,17 +386,17 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = { nav.push(Route.Queue) }) {
-                        Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = "Queue", tint = scheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = stringResource(R.string.player_cd_queue), tint = scheme.onSurfaceVariant)
                     }
                     Spacer(Modifier.weight(1f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.DownloadDone, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("On this device", style = MaterialTheme.typography.labelMedium, color = scheme.primary)
+                        Text(stringResource(R.string.player_on_this_device), style = MaterialTheme.typography.labelMedium, color = scheme.primary)
                     }
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { nav.push(Route.AddToPlaylist(listOf(song.id))) }) {
-                        Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = "Add to playlist", tint = scheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = stringResource(R.string.player_add_to_playlist), tint = scheme.onSurfaceVariant)
                     }
                 }
 
@@ -319,7 +414,7 @@ fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: Play
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.OfflinePin, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Offline · 0 MB data used", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.player_offline_data), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(16.dp))
             }
@@ -335,17 +430,17 @@ private fun LyricsCard(lyrics: SongLyrics?, onEdit: () -> Unit, onImage: () -> U
     var showOriginal by remember(lyrics) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("LYRICS", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.player_lyrics_header), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             if (lyrics != null) {
-                IconButton(onClick = onImage) { Icon(Icons.Rounded.Image, contentDescription = "Share lyrics as image", tint = scheme.onSurfaceVariant) }
+                IconButton(onClick = onImage) { Icon(Icons.Rounded.Image, contentDescription = stringResource(R.string.player_share_lyrics_image), tint = scheme.onSurfaceVariant) }
             }
             IconButton(onClick = onEdit) {
-                Icon(Icons.Rounded.Edit, contentDescription = if (lyrics == null) "Add lyrics" else "Edit lyrics", tint = scheme.onSurfaceVariant)
+                Icon(Icons.Rounded.Edit, contentDescription = stringResource(if (lyrics == null) R.string.player_add_lyrics else R.string.player_edit_lyrics), tint = scheme.onSurfaceVariant)
             }
         }
         if (lyrics == null) {
             Text(
-                "No lyrics yet. Tap the pencil to add them in any language.",
+                stringResource(R.string.player_no_lyrics_yet),
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
             )
@@ -362,7 +457,7 @@ private fun LyricsCard(lyrics: SongLyrics?, onEdit: () -> Unit, onImage: () -> U
             ) {
                 val current = if (showOriginal) null else picked ?: lyrics.language
                 versions.forEach { l -> Pill(l.nativeName, current == l && !(showOriginal)) { picked = l; showOriginal = false } }
-                if (lyrics.embedded != null) Pill("From file", showOriginal || current == null) { showOriginal = true }
+                if (lyrics.embedded != null) Pill(stringResource(R.string.player_from_file), showOriginal || current == null) { showOriginal = true }
             }
         }
         val text = when {
@@ -419,8 +514,8 @@ fun SleepCountdown(state: PlayerUiState, onClick: () -> Unit) {
         }
     }
     val label = when {
-        state.sleepAtEndOfTrack -> "Stops at end of track"
-        state.sleepAtMillis != null -> "Stops in ${formatDuration((state.sleepAtMillis - now).coerceAtLeast(0))}"
+        state.sleepAtEndOfTrack -> stringResource(R.string.player_stops_end_of_track)
+        state.sleepAtMillis != null -> stringResource(R.string.player_stops_in, formatDuration((state.sleepAtMillis - now).coerceAtLeast(0)))
         else -> return
     }
     Row(

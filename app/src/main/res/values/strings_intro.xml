@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_offline_title">Your music, fully offline</string>
+    <string name="intro_offline_body">Plays the songs already on your phone. No internet, no ads, 0 MB of data.</string>
+    <string name="intro_lyrics_title">Lyrics in your language</string>
+    <string name="intro_lyrics_body">Add lyrics in Telugu, Hindi, Tamil, Kannada or English, and share your favourite lines as a picture on WhatsApp.</string>
+    <string name="intro_share_title">Phone to phone, no internet</string>
+    <string name="intro_share_body">Scan a QR code to send songs and playlists straight to a friend\'s phone nearby.</string>
+    <string name="intro_style_title">Make it yours</string>
+    <string name="intro_style_body">Dark or light, 17 accent colours, 9 fonts, an equalizer and a sleep timer.</string>
+</resources>

@@ -1,0 +1,29 @@
+# Overview
+OfflineBeats is a music player for songs that are already stored on your phone. It works completely offline. The app does not have internet permission, so it cannot send anything anywhere.
+
+# Information we collect
+None. OfflineBeats has no accounts, no analytics, no advertising and no crash reporting. We do not collect, store or transmit any personal information.
+
+# Data stored on your phone
+To work, the app keeps the following only on your device: your profile name (optional), liked songs, playlists, hidden songs, listening history and stats, lyrics you add, and your appearance and language settings. It all stays in the app's private storage and is removed when you clear the app's storage or uninstall it.
+
+# Permissions
+• Music and audio: to find and play songs on your phone.
+• Notifications: to show playback controls.
+• Camera: only while you scan a QR code; no pictures are saved.
+• Nearby devices (Bluetooth, Wi-Fi, and location on older Android versions): only during a phone-to-phone transfer that you start, to connect directly to the other phone. No location is recorded.
+
+# Sharing
+Songs, playlists, songpacks and lyric images leave your phone only when you choose to share them, through Android's share sheet or a direct phone-to-phone transfer that both people approve.
+
+# Children's privacy
+OfflineBeats does not knowingly collect information from anyone, including children under 13.
+
+# Your choices
+You can clear your listening history in Settings, unhide or delete songs, and remove all app data by clearing the app's storage or uninstalling it.
+
+# Changes to this policy
+If this policy changes, the new version will ship with an app update and the date above will change.
+
+# Contact
+Questions about privacy: {email}

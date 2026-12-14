@@ -63,6 +63,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.chandra.offlinebeats.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -119,7 +121,7 @@ fun QrShareScreen(vm: MusicViewModel, nav: Navigator, songId: Long?, playlistId:
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("QR code", onBack = nav::back)
+            TopBar(stringResource(R.string.share_qr_title), onBack = nav::back)
             Column(
                 Modifier
                     .fillMaxSize()
@@ -129,14 +131,14 @@ fun QrShareScreen(vm: MusicViewModel, nav: Navigator, songId: Long?, playlistId:
             ) {
                 Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    if (playlist != null) "Playlist · ${list.size} songs" else song?.artist.orEmpty(),
+                    if (playlist != null) stringResource(R.string.share_qr_playlist_songs, list.size) else song?.artist.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(20.dp))
                 when (val b = build) {
                     null -> Box(Modifier.size(280.dp), contentAlignment = Alignment.Center) {
-                        if (list.isEmpty()) Text("Nothing to share.", color = scheme.onSurfaceVariant)
+                        if (list.isEmpty()) Text(stringResource(R.string.share_qr_nothing), color = scheme.onSurfaceVariant)
                         else CircularProgressIndicator(color = scheme.primary)
                     }
                     is QrBuild.Ok -> {
@@ -149,11 +151,11 @@ fun QrShareScreen(vm: MusicViewModel, nav: Navigator, songId: Long?, playlistId:
                                 .background(Color.White)
                                 .padding(14.dp),
                         ) {
-                            Image(b.bitmap.asImageBitmap(), "QR code for $title", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                            Image(b.bitmap.asImageBitmap(), stringResource(R.string.share_qr_cd_code_for, title), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                         }
                         Spacer(Modifier.height(16.dp))
                         Text(
-                            "On the other phone: OfflineBeats → Library → scan icon.",
+                            stringResource(R.string.share_qr_how_to_scan),
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center,
                         )
@@ -162,16 +164,14 @@ fun QrShareScreen(vm: MusicViewModel, nav: Navigator, songId: Long?, playlistId:
                         Icon(Icons.AutoMirrored.Rounded.HelpOutline, null, tint = scheme.primary, modifier = Modifier.size(48.dp))
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "This playlist has ${b.songCount} songs — too many for one QR code (about ${b.maxSongs} fit). " +
-                                "Share it as a songpack instead.",
+                            stringResource(R.string.share_qr_too_large, b.songCount, b.maxSongs),
                             textAlign = TextAlign.Center,
                         )
                     }
                 }
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "A QR code shares the song details, not the audio. The other phone matches the songs it already has; " +
-                        "send a songpack for the rest.",
+                    stringResource(R.string.share_qr_details_only),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -189,7 +189,7 @@ fun QrShareScreen(vm: MusicViewModel, nav: Navigator, songId: Long?, playlistId:
                 ) {
                     Icon(Icons.Rounded.Inventory2, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Send as songpack (with audio)", color = scheme.primary)
+                    Text(stringResource(R.string.share_qr_send_as_pack), color = scheme.primary)
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -210,21 +210,31 @@ fun QrScanScreen(vm: MusicViewModel, nav: Navigator) {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
     val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasCamera = it }
+    var leaving by remember { mutableStateOf(false) }
     val onText: (String) -> Unit = { text ->
-        val p = QrShare.decode(text)
-        if (p != null && p.items.isNotEmpty()) payload = p else message = "That's not an OfflineBeats song or playlist code."
+        if (text.startsWith(com.chandra.offlinebeats.data.TransferInvite.PREFIX)) {
+            // A transfer invitation from "Send to a nearby phone": go to the receive screen (once).
+            if (!leaving) {
+                leaving = true
+                nav.back()
+                nav.push(Route.NearbyReceive(text))
+            }
+        } else {
+            val p = QrShare.decode(text)
+            if (p != null && p.items.isNotEmpty()) payload = p else message = context.getString(R.string.share_qr_not_ours)
+        }
     }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val text = withContext(Dispatchers.IO) { QrShare.decodeImage(context, uri) }
-            if (text == null) message = "No QR code found in that picture." else onText(text)
+            if (text == null) message = context.getString(R.string.share_qr_none_in_image) else onText(text)
         }
     }
     LaunchedEffect(Unit) { if (!hasCamera) askCamera.launch(Manifest.permission.CAMERA) }
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar(if (payload == null) "Scan QR code" else "Shared with you", onBack = {
+            TopBar(if (payload == null) stringResource(R.string.share_qr_scan_title) else stringResource(R.string.share_qr_shared_with_you), onBack = {
                 if (payload != null) payload = null else nav.back()
             })
             val p = payload
@@ -252,13 +262,13 @@ fun QrScanScreen(vm: MusicViewModel, nav: Navigator) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                                 Icon(Icons.Rounded.QrCodeScanner, null, tint = Color.White, modifier = Modifier.size(48.dp))
                                 Spacer(Modifier.height(10.dp))
-                                Text("Camera access is needed to scan.", color = Color.White, textAlign = TextAlign.Center)
-                                TextButton(onClick = { askCamera.launch(Manifest.permission.CAMERA) }) { Text("Allow camera", color = scheme.primary) }
+                                Text(stringResource(R.string.share_qr_camera_needed), color = Color.White, textAlign = TextAlign.Center)
+                                TextButton(onClick = { askCamera.launch(Manifest.permission.CAMERA) }) { Text(stringResource(R.string.share_qr_allow_camera), color = scheme.primary) }
                             }
                         }
                     }
                     Spacer(Modifier.height(16.dp))
-                    Text("Point at a song or playlist QR code from OfflineBeats.", textAlign = TextAlign.Center, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.share_qr_point_at_code), textAlign = TextAlign.Center, color = scheme.onSurfaceVariant)
                     message?.let {
                         Spacer(Modifier.height(10.dp))
                         Text(it, color = scheme.error, textAlign = TextAlign.Center)
@@ -270,7 +280,7 @@ fun QrScanScreen(vm: MusicViewModel, nav: Navigator) {
                     ) {
                         Icon(Icons.Rounded.Image, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Scan from a photo or screenshot", color = scheme.primary)
+                        Text(stringResource(R.string.share_qr_scan_photo), color = scheme.primary)
                     }
                 }
             }
@@ -364,26 +374,27 @@ private fun QrResult(vm: MusicViewModel, nav: Navigator, payload: QrPayload) {
                     .padding(horizontal = 20.dp, vertical = 8.dp),
             ) {
                 Column(Modifier.padding(18.dp)) {
-                    Text(if (payload.isPlaylist) "Playlist" else "Song", style = MaterialTheme.typography.labelMedium, color = scheme.primary)
+                    Text(if (payload.isPlaylist) stringResource(R.string.share_qr_kind_playlist) else stringResource(R.string.share_qr_kind_song), style = MaterialTheme.typography.labelMedium, color = scheme.primary)
                     Text(payload.name, style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "${found.size} of ${list.size} on this phone" + if (missing > 0) " · $missing missing" else "",
+                        stringResource(R.string.share_qr_found_on_phone, found.size, list.size) +
+                            if (missing > 0) " · " + stringResource(R.string.share_qr_n_missing, missing) else "",
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(14.dp))
                     when {
-                        payload.isPlaylist && created -> Text("Playlist created in your Library.", color = scheme.primary)
+                        payload.isPlaylist && created -> Text(stringResource(R.string.share_qr_playlist_created), color = scheme.primary)
                         payload.isPlaylist -> TealButton(
-                            if (missing == 0) "Create playlist" else "Create playlist with ${found.size} songs",
+                            if (missing == 0) stringResource(R.string.share_qr_create_playlist) else stringResource(R.string.share_qr_create_playlist_n, found.size),
                             onClick = {
                                 vm.createPlaylist(payload.name, null, found.map { it.id })
                                 created = true
                             },
                             enabled = found.isNotEmpty(),
                         )
-                        found.isNotEmpty() -> TealButton("Play", { vm.play(found, 0); nav.push(Route.NowPlaying) })
+                        found.isNotEmpty() -> TealButton(stringResource(R.string.share_qr_play), { vm.play(found, 0); nav.push(Route.NowPlaying) })
                     }
                 }
             }
@@ -401,9 +412,9 @@ private fun QrResult(vm: MusicViewModel, nav: Navigator, payload: QrPayload) {
 private fun QrMatchRow(m: QrMatch) {
     val scheme = MaterialTheme.colorScheme
     val (icon, label, tint) = when {
-        m.song != null && m.exact -> Triple(Icons.Rounded.CheckCircle, "On this phone", scheme.primary)
-        m.song != null -> Triple(Icons.Rounded.CheckCircle, "Similar version", scheme.primary)
-        else -> Triple(Icons.Rounded.RemoveCircleOutline, "Missing", scheme.onSurfaceVariant)
+        m.song != null && m.exact -> Triple(Icons.Rounded.CheckCircle, stringResource(R.string.share_qr_on_this_phone), scheme.primary)
+        m.song != null -> Triple(Icons.Rounded.CheckCircle, stringResource(R.string.share_qr_similar_version), scheme.primary)
+        else -> Triple(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.share_qr_missing), scheme.onSurfaceVariant)
     }
     Row(
         Modifier
@@ -438,21 +449,21 @@ private fun GetAudioCard(missing: Int, onOpenPack: () -> Unit) {
     ) {
         Column(Modifier.padding(18.dp)) {
             Text(
-                if (missing == 1) "This song isn't on your phone yet" else "$missing songs aren't on your phone yet",
+                if (missing == 1) stringResource(R.string.share_qr_one_not_on_phone) else stringResource(R.string.share_qr_n_not_on_phone, missing),
                 style = MaterialTheme.typography.titleMedium,
                 color = scheme.onSurface,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "A QR code only shares the song details, not the music file. To get the audio:",
+                stringResource(R.string.share_qr_get_audio_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(10.dp))
             listOf(
-                "On the other phone, open the same QR code and tap “Send as songpack”.",
-                "Send it by Bluetooth, Nearby Share, WhatsApp or Telegram.",
-                "Open the received file here — or tap the button below.",
+                stringResource(R.string.share_qr_step_1),
+                stringResource(R.string.share_qr_step_2),
+                stringResource(R.string.share_qr_step_3),
             ).forEachIndexed { i, step ->
                 Row(Modifier.padding(vertical = 4.dp)) {
                     Text("${i + 1}", style = MaterialTheme.typography.labelLarge, color = scheme.primary, modifier = Modifier.width(22.dp))
@@ -460,7 +471,7 @@ private fun GetAudioCard(missing: Int, onOpenPack: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            TealButton("Open a received songpack", onOpenPack)
+            TealButton(stringResource(R.string.share_qr_open_received), onOpenPack)
         }
     }
 }

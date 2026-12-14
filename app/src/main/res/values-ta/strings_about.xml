@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_undo">செயல்தவிர்</string>
+    <string name="player_hide_after_song">இந்தப் பாடல் முடிந்ததும் “%1$s” மறைக்கப்படும்</string>
+    <string name="about_section">பற்றி</string>
+    <string name="about_privacy">தனியுரிமைக் கொள்கை</string>
+    <string name="about_privacy_desc">ஆப் எதைச் சேமிக்கிறது, எதை ஒருபோதும் சேகரிக்காது</string>
+    <string name="about_terms">விதிமுறைகள் &amp; நிபந்தனைகள்</string>
+    <string name="about_terms_desc">OfflineBeats பயன்பாட்டு விதிகள்</string>
+    <string name="about_version">ஆப் பதிப்பு</string>
+    <string name="about_developer">டெவலப்பர்</string>
+    <string name="about_contact">தொடர்பு</string>
+    <string name="about_email_subject">OfflineBeats கருத்து</string>
+    <string name="about_no_email_app">மின்னஞ்சல் ஆப் இல்லை</string>
+    <string name="about_last_updated">கடைசியாகப் புதுப்பித்தது: %1$s</string>
+    <string name="about_english_only">இந்த ஆவணம் தற்போது ஆங்கிலத்தில் மட்டுமே உள்ளது.</string>
+    <string name="about_view_online">வெளியிடப்பட்ட பதிப்பை ஆன்லைனில் காண்க</string>
+    <string name="about_opens_browser">உங்கள் பிரவுசரில் திறக்கும். OfflineBeats ஒருபோதும் ஆன்லைனுக்குச் செல்லாது.</string>
+</resources>

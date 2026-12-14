@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_undo">Undo</string>
+    <string name="player_hide_after_song">“%1$s” will be hidden after this song</string>
+    <string name="about_section">About</string>
+    <string name="about_privacy">Privacy Policy</string>
+    <string name="about_privacy_desc">What the app stores, and what it never collects</string>
+    <string name="about_terms">Terms &amp; Conditions</string>
+    <string name="about_terms_desc">Rules for using OfflineBeats</string>
+    <string name="about_version">App version</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_contact">Contact</string>
+    <string name="about_email_subject">OfflineBeats Feedback</string>
+    <string name="about_no_email_app">No email app found</string>
+    <string name="about_last_updated">Last updated: %1$s</string>
+    <string name="about_english_only"></string>
+    <string name="about_view_online">View the published version online</string>
+    <string name="about_opens_browser">Opens in your browser. OfflineBeats itself never goes online.</string>
+</resources>

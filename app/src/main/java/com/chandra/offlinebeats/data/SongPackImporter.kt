@@ -8,6 +8,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.annotation.StringRes
+import com.chandra.offlinebeats.R
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
 import kotlin.coroutines.resume
@@ -32,22 +34,22 @@ val SongMatch?.existing: Song?
     }
 
 /** What to do with a song that is already on the device. */
-enum class DuplicateChoice(val label: String) {
+enum class DuplicateChoice(val label: String, @StringRes val labelRes: Int) {
     /** Use the copy on this phone; playlists link to it. */
-    Skip("Skip"),
+    Skip("Skip", R.string.core_choice_skip),
 
     /** Import the new file and use it everywhere in OfflineBeats; the old file is hidden, not deleted. */
-    Replace("Replace"),
+    Replace("Replace", R.string.core_choice_replace),
 
     /** Import the file as an extra, separate song. */
-    ImportAsNew("Import as new"),
+    ImportAsNew("Import as new", R.string.core_choice_import_new),
 }
 
 /** What to do with a playlist whose name already exists. */
-enum class PlaylistChoice(val label: String) {
-    Skip("Skip"),
-    Replace("Replace"),
-    ImportAsNew("Import as new"),
+enum class PlaylistChoice(val label: String, @StringRes val labelRes: Int) {
+    Skip("Skip", R.string.core_choice_skip),
+    Replace("Replace", R.string.core_choice_replace),
+    ImportAsNew("Import as new", R.string.core_choice_import_new),
 }
 
 data class PackAnalysis(
@@ -161,9 +163,12 @@ class SongPackImporter(private val context: Context) {
                 is SongMatch.Similar -> request.differentChoice
                 else -> DuplicateChoice.ImportAsNew
             }
-            if (existing != null && choice == DuplicateChoice.Skip) {
+            if (existing != null && (choice == DuplicateChoice.Skip || s.entry == null)) {
+                // Also when the pack has no audio for it: the phone's own copy is used.
                 idOf[s.key] = existing.id
                 reused++
+            } else if (s.entry == null) {
+                failed += s.title to context.getString(R.string.core_err_audio_not_included)
             } else {
                 runCatching { writeSong(pack, s) }
                     .onSuccess { id ->
@@ -171,7 +176,11 @@ class SongPackImporter(private val context: Context) {
                         inserted += id
                         if (existing != null && choice == DuplicateChoice.Replace) replacements[existing.id] = id else imported++
                     }
-                    .onFailure { failed += s.title to (it.message ?: "Couldn't copy the file") }
+                    .onFailure {
+                        val reason = if (it is MissingAudioException) context.getString(R.string.core_err_missing_audio, it.title)
+                        else it.message ?: context.getString(R.string.core_err_copy_failed)
+                        failed += s.title to reason
+                    }
             }
             idOf[s.key]?.let { if (s.liked) liked += it }
         }
@@ -218,10 +227,10 @@ class SongPackImporter(private val context: Context) {
             put(MediaStore.Audio.Media.TITLE, s.title)
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
-        val uri: Uri = resolver.insert(collection, values) ?: error("The music library refused the file")
+        val uri: Uri = resolver.insert(collection, values) ?: error(context.getString(R.string.core_err_library_refused))
         try {
             resolver.openOutputStream(uri, "w")?.use { out -> pack.openSong(s) { it.copyTo(out) } }
-                ?: error("Couldn't write the file")
+                ?: error(context.getString(R.string.core_err_write_failed))
             resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
             return ContentUris.parseId(uri)
         } catch (e: Exception) {
@@ -247,7 +256,7 @@ class SongPackImporter(private val context: Context) {
         }
         return uri?.let(ContentUris::parseId)?.takeIf { it > 0 } ?: run {
             target.delete()
-            error("The music library couldn't index the file")
+            error(context.getString(R.string.core_err_index_failed))
         }
     }
 

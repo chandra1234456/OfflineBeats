@@ -23,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.chandra.offlinebeats.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.chandra.offlinebeats.data.AppLanguage
 
@@ -33,14 +35,14 @@ fun LanguageScreen(vm: MusicViewModel, nav: Navigator) {
     val scheme = MaterialTheme.colorScheme
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Language", onBack = nav::back)
+            TopBar(stringResource(R.string.player_language), onBack = nav::back)
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                LanguageRow("Phone's language", "Follow the phone's setting", current.isEmpty()) { vm.setLanguage("") }
+                LanguageRow(stringResource(R.string.player_phone_language), stringResource(R.string.player_follow_phone), current.isEmpty()) { vm.setLanguage("") }
                 AppLanguage.entries.forEach { l ->
                     LanguageRow(l.nativeName, l.englishName, current == l.tag) { vm.setLanguage(l.tag) }
                 }
                 Text(
-                    "Lyrics in your chosen language are shown first. Add them from a song's menu → Add or edit lyrics.",
+                    stringResource(R.string.player_language_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.padding(20.dp),

@@ -1,6 +1,7 @@
 package com.chandra.offlinebeats.playback
 
 import android.content.Context
+import com.chandra.offlinebeats.R
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.audiofx.BassBoost
@@ -149,15 +150,15 @@ object AudioEffects {
 
     /** "Built-in speaker", "Wired headphones", "Bluetooth" … for the output picker label. */
     fun currentOutputName(context: Context): String {
-        val am = context.getSystemService(AudioManager::class.java) ?: return "Built-in speaker"
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return "Phone audio"
+        val am = context.getSystemService(AudioManager::class.java) ?: return context.getString(R.string.core_output_speaker)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return context.getString(R.string.core_output_phone)
         val devices = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         val types = devices.map { it.type }.toSet()
         return when {
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP in types -> "Bluetooth audio"
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES in types || AudioDeviceInfo.TYPE_WIRED_HEADSET in types -> "Wired headphones"
-            AudioDeviceInfo.TYPE_USB_HEADSET in types -> "USB headset"
-            else -> "Built-in speakers"
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP in types -> context.getString(R.string.core_output_bluetooth)
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES in types || AudioDeviceInfo.TYPE_WIRED_HEADSET in types -> context.getString(R.string.core_output_wired)
+            AudioDeviceInfo.TYPE_USB_HEADSET in types -> context.getString(R.string.core_output_usb)
+            else -> context.getString(R.string.core_output_speakers)
         }
     }
 }

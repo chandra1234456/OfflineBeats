@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Font names are brand names: the same in every language. -->
+<resources>
+    <string name="font_merriweather" translatable="false">Merriweather</string>
+    <string name="font_nunito_sans" translatable="false">Nunito Sans</string>
+    <string name="font_roboto" translatable="false">Roboto</string>
+    <string name="font_inter" translatable="false">Inter</string>
+    <string name="font_lato" translatable="false">Lato</string>
+</resources>

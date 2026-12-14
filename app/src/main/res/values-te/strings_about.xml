@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_undo">రద్దు</string>
+    <string name="player_hide_after_song">ఈ పాట తర్వాత “%1$s” దాచబడుతుంది</string>
+    <string name="about_section">గురించి</string>
+    <string name="about_privacy">గోప్యతా విధానం</string>
+    <string name="about_privacy_desc">యాప్ ఏమి నిల్వ చేస్తుంది, ఏమి ఎప్పుడూ సేకరించదు</string>
+    <string name="about_terms">నిబంధనలు &amp; షరతులు</string>
+    <string name="about_terms_desc">OfflineBeats వాడకానికి నియమాలు</string>
+    <string name="about_version">యాప్ వెర్షన్</string>
+    <string name="about_developer">డెవలపర్</string>
+    <string name="about_contact">సంప్రదించండి</string>
+    <string name="about_email_subject">OfflineBeats అభిప్రాయం</string>
+    <string name="about_no_email_app">ఈమెయిల్ యాప్ లేదు</string>
+    <string name="about_last_updated">చివరి నవీకరణ: %1$s</string>
+    <string name="about_english_only">ఈ పత్రం ప్రస్తుతం ఇంగ్లీష్‌లో మాత్రమే ఉంది.</string>
+    <string name="about_view_online">ప్రచురించిన వెర్షన్‌ను ఆన్‌లైన్‌లో చూడండి</string>
+    <string name="about_opens_browser">మీ బ్రౌజర్‌లో తెరుచుకుంటుంది. OfflineBeats ఎప్పుడూ ఆన్‌లైన్‌కు వెళ్లదు.</string>
+</resources>

@@ -5,6 +5,8 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import androidx.annotation.StringRes
+import com.chandra.offlinebeats.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -42,12 +44,12 @@ object SongPackFormat {
     const val MANIFEST = "manifest.json"
 }
 
-enum class PackType(val id: String, val label: String) {
-    Song("song", "Song"),
-    Songs("songs", "Songs"),
-    Playlist("playlist", "Playlist"),
-    Playlists("playlists", "Playlists"),
-    Library("library", "Complete library");
+enum class PackType(val id: String, val label: String, @StringRes val labelRes: Int) {
+    Song("song", "Song", R.string.core_pack_song),
+    Songs("songs", "Songs", R.string.core_pack_songs),
+    Playlist("playlist", "Playlist", R.string.core_pack_playlist),
+    Playlists("playlists", "Playlists", R.string.core_pack_playlists),
+    Library("library", "Complete library", R.string.core_pack_library);
 
     companion object {
         fun of(id: String?): PackType? = entries.firstOrNull { it.id == id }
@@ -113,12 +115,15 @@ class SongPack(
     fun <T> openSong(song: PackSong, block: (InputStream) -> T): T =
         if (song.entry == null) file.inputStream().use(block)
         else ZipFile(file).use { zip ->
-            val entry = zip.getEntry(song.entry) ?: error("Missing audio for “${song.title}”")
+            val entry = zip.getEntry(song.entry) ?: throw MissingAudioException(song.title)
             zip.getInputStream(entry).use(block)
         }
 }
 
 class SongPackException(message: String) : Exception(message)
+
+/** A pack song whose audio entry is missing from the archive; the importer reports it in the user's language. */
+class MissingAudioException(val title: String) : IllegalStateException("Missing audio for “$title”")
 
 /** Content fingerprint: file size + SHA-256 of the first 256 KB. Stable across copies of the same file. */
 object Fingerprint {
@@ -162,6 +167,8 @@ object SongPackWriter {
         playlists: List<Playlist>,
         folders: List<PlaylistFolder>,
         lyricsOf: (Long) -> Map<AppLanguage, String> = { emptyMap() },
+        /** false: details only (matched against the receiver's own songs), no audio inside. */
+        includeAudio: Boolean = true,
         onProgress: (done: Int, total: Int) -> Unit,
     ) {
         val keyOf = HashMap<Long, String>()
@@ -175,15 +182,16 @@ object SongPackWriter {
                 val displayName = displayName(context, song)
                 val ext = displayName.substringAfterLast('.', "").ifBlank { extensionFor(song.mimeType) }
                 val entryName = "songs/$key.$ext"
-                zip.putNextEntry(ZipEntry(entryName))
+                if (includeAudio) zip.putNextEntry(ZipEntry(entryName))
+                val sink = if (includeAudio) zip else DiscardStream
                 val (written, fingerprint) = context.contentResolver.openInputStream(song.uri)?.use { input ->
-                    copyWithFingerprint(input, zip, song.sizeBytes)
-                } ?: throw SongPackException("Can't read “${song.title}”")
-                zip.closeEntry()
+                    copyWithFingerprint(input, sink, song.sizeBytes)
+                } ?: throw SongPackException(context.getString(R.string.core_err_cant_read_song, song.title))
+                if (includeAudio) zip.closeEntry()
                 keyOf[song.id] = key
                 songJson.put(JSONObject().apply {
                     put("key", key)
-                    put("file", entryName)
+                    if (includeAudio) put("file", entryName)
                     put("title", song.title)
                     put("artist", song.artist)
                     put("album", song.album)
@@ -287,10 +295,10 @@ object SongPackReader {
         val local = File(dir, "incoming-${System.currentTimeMillis()}")
         val copied = context.contentResolver.openInputStream(uri)?.use { input ->
             local.outputStream().use { input.copyTo(it) }
-        } ?: throw SongPackException("Couldn't open the file.")
-        if (copied <= 0) throw SongPackException("The file is empty.")
+        } ?: throw SongPackException(context.getString(R.string.core_err_open_file))
+        if (copied <= 0) throw SongPackException(context.getString(R.string.core_err_file_empty))
 
-        return if (isZip(local)) readPack(local, name) else readPlainAudio(context, local, name, uri)
+        return if (isZip(local)) readPack(context, local, name) else readPlainAudio(context, local, name, uri)
     }
 
     private fun isZip(file: File): Boolean = file.inputStream().use { s ->
@@ -298,12 +306,12 @@ object SongPackReader {
         s.read(sig) == 4 && sig[0] == 'P'.code.toByte() && sig[1] == 'K'.code.toByte()
     }
 
-    private fun readPack(file: File, sourceName: String?): SongPack {
+    private fun readPack(context: Context, file: File, sourceName: String?): SongPack {
         val manifest = try {
             ZipFile(file).use { zip ->
                 val entry = zip.getEntry(SongPackFormat.MANIFEST)
-                    ?: throw SongPackException("This zip isn't an OfflineBeats songpack.")
-                if (entry.size > MAX_MANIFEST_BYTES) throw SongPackException("The songpack's contents list is too large.")
+                    ?: throw SongPackException(context.getString(R.string.core_err_zip_not_pack))
+                if (entry.size > MAX_MANIFEST_BYTES) throw SongPackException(context.getString(R.string.core_err_manifest_large))
                 val entryNames = zip.entries().asSequence().map { it.name }.toSet()
                 val json = JSONObject(zip.getInputStream(entry).use { it.readBytes().decodeToString() })
                 json to entryNames
@@ -311,29 +319,29 @@ object SongPackReader {
         } catch (e: SongPackException) {
             throw e
         } catch (e: Exception) {
-            throw SongPackException("This file is damaged or isn't a songpack.")
+            throw SongPackException(context.getString(R.string.core_err_damaged))
         }
         val (root, entryNames) = manifest
 
-        if (root.optString("format") != SongPackFormat.FORMAT) throw SongPackException("This file isn't an OfflineBeats songpack.")
+        if (root.optString("format") != SongPackFormat.FORMAT) throw SongPackException(context.getString(R.string.core_err_not_pack))
         val version = root.optInt("version", 0)
-        if (version < 1) throw SongPackException("This songpack has no version.")
-        if (version > SongPackFormat.VERSION) throw SongPackException("This songpack was made by a newer version of OfflineBeats. Update the app to import it.")
+        if (version < 1) throw SongPackException(context.getString(R.string.core_err_no_version))
+        if (version > SongPackFormat.VERSION) throw SongPackException(context.getString(R.string.core_err_newer_version))
 
         val songsArr = root.optJSONArray("songs") ?: JSONArray()
         val listsArr = root.optJSONArray("playlists") ?: JSONArray()
-        if (songsArr.length() > MAX_ITEMS || listsArr.length() > MAX_ITEMS) throw SongPackException("This songpack is too large.")
+        if (songsArr.length() > MAX_ITEMS || listsArr.length() > MAX_ITEMS) throw SongPackException(context.getString(R.string.core_err_pack_too_large))
 
         val songs = (0 until songsArr.length()).mapNotNull { i ->
             val o = songsArr.optJSONObject(i) ?: return@mapNotNull null
             val entry = o.optString("file")
-            // Only accept audio that is really inside the archive.
-            if (entry.isBlank() || entry !in entryNames) return@mapNotNull null
+            // Only accept audio that is really inside the archive; no "file" means details only.
+            if (entry.isNotBlank() && entry !in entryNames) return@mapNotNull null
             PackSong(
                 key = o.optString("key").ifBlank { "s$i" },
-                entry = entry,
-                title = o.optString("title").ifBlank { "Unknown title" },
-                artist = o.optString("artist").ifBlank { "Unknown artist" },
+                entry = entry.ifBlank { null },
+                title = o.optString("title").ifBlank { context.getString(R.string.core_unknown_title) },
+                artist = o.optString("artist").ifBlank { context.getString(R.string.core_unknown_artist) },
                 album = o.optString("album"),
                 genre = o.optString("genre"),
                 durationMs = o.optLong("durationMs"),
@@ -356,7 +364,7 @@ object SongPackReader {
             val refs = o.optJSONArray("songs") ?: JSONArray()
             PackPlaylist(
                 key = o.optString("key").ifBlank { "p$i" },
-                name = o.optString("name").ifBlank { "Imported playlist" },
+                name = o.optString("name").ifBlank { context.getString(R.string.core_imported_playlist) },
                 folder = if (o.isNull("folder")) null else o.optString("folder").ifBlank { null },
                 createdAt = o.optLong("createdAt"),
                 updatedAt = o.optLong("updatedAt"),
@@ -364,7 +372,7 @@ object SongPackReader {
             )
         }.distinctBy { it.key }
 
-        if (songs.isEmpty() && playlists.isEmpty()) throw SongPackException("This songpack is empty.")
+        if (songs.isEmpty() && playlists.isEmpty()) throw SongPackException(context.getString(R.string.core_err_pack_empty))
         val type = PackType.of(root.optString("type"))
             ?: PackType.forSelection(songs.size, playlists.size, wholeLibrary = false)
         return SongPack(file, type, root.optLong("createdAt"), songs, playlists, sourceName = sourceName, version = version)
@@ -378,15 +386,15 @@ object SongPackReader {
                 ?: context.contentResolver.getType(source)
             val duration = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
             if (duration <= 0 && mime?.startsWith("audio") != true) {
-                throw SongPackException("This file isn't a songpack or an audio file.")
+                throw SongPackException(context.getString(R.string.core_err_not_audio))
             }
-            val displayName = name ?: "Shared song.${extensionFor(mime.orEmpty())}"
+            val displayName = name ?: "${context.getString(R.string.core_shared_song)}.${extensionFor(mime.orEmpty())}"
             val song = PackSong(
                 key = "s0",
                 entry = null,
                 title = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }
                     ?: displayName.substringBeforeLast('.'),
-                artist = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() } ?: "Unknown artist",
+                artist = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() } ?: context.getString(R.string.core_unknown_artist),
                 album = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM).orEmpty(),
                 genre = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE).orEmpty(),
                 durationMs = duration,
@@ -401,7 +409,7 @@ object SongPackReader {
         } catch (e: SongPackException) {
             throw e
         } catch (e: Exception) {
-            throw SongPackException("This file isn't a songpack or an audio file.")
+            throw SongPackException(context.getString(R.string.core_err_not_audio))
         } finally {
             runCatching { r.release() }
         }
@@ -412,4 +420,10 @@ object SongPackReader {
             if (c.moveToFirst()) c.getString(0) else null
         }
     }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/')
+}
+
+/** Swallows bytes (OutputStream.nullOutputStream needs Android 13). */
+private object DiscardStream : OutputStream() {
+    override fun write(b: Int) {}
+    override fun write(b: ByteArray, off: Int, len: Int) {}
 }

@@ -114,7 +114,8 @@ object QrShare {
         )
     }.getOrNull()
 
-    private fun render(text: String, size: Int): Bitmap {
+    /** Black-on-white QR code for any text (also used for transfer invitations). */
+    fun render(text: String, size: Int): Bitmap {
         val hints = mapOf(
             EncodeHintType.ERROR_CORRECTION to if (text.length < 1_000) ErrorCorrectionLevel.M else ErrorCorrectionLevel.L,
             EncodeHintType.MARGIN to 2,

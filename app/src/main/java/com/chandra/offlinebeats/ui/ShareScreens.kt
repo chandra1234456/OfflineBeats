@@ -80,6 +80,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import com.chandra.offlinebeats.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -136,17 +139,17 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
             TopBar(
-                title = if (reviewing) "Review export" else "Export",
+                title = if (reviewing) stringResource(R.string.share_review_export_title) else stringResource(R.string.share_export_title),
                 onBack = { if (reviewing && export !is ExportState.Ready) reviewing = false else nav.back() },
             )
 
             when (val e = export) {
                 is ExportState.Working -> ProgressPanel(
-                    title = "Creating songpack…",
-                    detail = if (e.total > 0) "Packing song ${e.done} of ${e.total}" else "Writing playlists",
+                    title = stringResource(R.string.share_creating_pack),
+                    detail = if (e.total > 0) stringResource(R.string.share_packing_song, e.done, e.total) else stringResource(R.string.share_writing_playlists),
                     progress = if (e.total > 0) e.done / e.total.toFloat() else null,
                 )
-                is ExportState.Ready -> ExportDone(e, onDone = nav::back)
+                is ExportState.Ready -> ExportDone(e, onDone = nav::back, onSendNearby = { nav.push(Route.NearbySend) })
                 else -> if (reviewing) {
                     ExportReview(
                         type = type,
@@ -155,7 +158,7 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
                         totalBytes = totalBytes,
                         playlistNames = chosenLists.map { it.name },
                         error = (e as? ExportState.Failed)?.message,
-                        onCreate = { name -> vm.exportPack(selectedSongs, selectedLists, name) },
+                        onCreate = { name, withAudio -> vm.exportPack(selectedSongs, selectedLists, name, withAudio) },
                         onEdit = { reviewing = false },
                     )
                 } else {
@@ -167,21 +170,21 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Pill("Complete library", wholeLibrary) {
+                        Pill(stringResource(R.string.share_complete_library), wholeLibrary) {
                             selectedSongs = songIds; selectedLists = data.playlists.map { it.id }.toSet()
                         }
-                        Pill("All songs", selectedSongs.containsAll(songIds) && songIds.isNotEmpty()) {
+                        Pill(stringResource(R.string.share_all_songs), selectedSongs.containsAll(songIds) && songIds.isNotEmpty()) {
                             selectedSongs = if (selectedSongs.containsAll(songIds)) emptySet() else songIds
                         }
-                        Pill("All playlists", data.playlists.isNotEmpty() && selectedLists.containsAll(data.playlists.map { it.id })) {
+                        Pill(stringResource(R.string.share_all_playlists), data.playlists.isNotEmpty() && selectedLists.containsAll(data.playlists.map { it.id })) {
                             val all = data.playlists.map { it.id }.toSet()
                             selectedLists = if (selectedLists.containsAll(all)) emptySet() else all
                         }
-                        Pill("Clear", false) { selectedSongs = emptySet(); selectedLists = emptySet() }
+                        Pill(stringResource(R.string.share_clear), false) { selectedSongs = emptySet(); selectedLists = emptySet() }
                     }
                     SecondaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                        Tab(tab == 0, { tab = 0 }, text = { Text("Songs (${selectedSongs.count { it in songIds }})") })
-                        Tab(tab == 1, { tab = 1 }, text = { Text("Playlists (${selectedLists.size})") })
+                        Tab(tab == 0, { tab = 0 }, text = { Text(stringResource(R.string.share_tab_songs, selectedSongs.count { it in songIds })) })
+                        Tab(tab == 1, { tab = 1 }, text = { Text(stringResource(R.string.share_tab_playlists, selectedLists.size)) })
                     }
                     Box(Modifier.weight(1f)) {
                         if (tab == 0) {
@@ -194,20 +197,20 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
                                 item {
                                     val allShown = shown.isNotEmpty() && shown.all { it.id in selectedSongs }
                                     SelectAllRow(
-                                        label = if (q.isEmpty()) "Select all songs" else "Select all ${shown.size} results",
+                                        label = if (q.isEmpty()) stringResource(R.string.share_select_all_songs) else stringResource(R.string.share_select_all_results, shown.size),
                                         checked = allShown,
                                     ) {
                                         val ids = shown.map { it.id }
                                         selectedSongs = if (allShown) selectedSongs - ids.toSet() else selectedSongs + ids
                                     }
                                 }
-                                if (shown.isEmpty()) item { Hint(if (q.isEmpty()) "No songs on this device." else "No songs match “$q”.") }
+                                if (shown.isEmpty()) item { Hint(if (q.isEmpty()) stringResource(R.string.share_no_songs_on_device) else stringResource(R.string.share_no_songs_match_query, q)) }
                                 items(shown, key = { it.id }) { s ->
                                     CheckRow(
                                         checked = s.id in selectedSongs || s.id in fromLists,
                                         locked = s.id in fromLists,
                                         title = s.title,
-                                        subtitle = if (s.id in fromLists) "Included with a playlist" else "${s.artist} · ${formatSize(s.sizeBytes)}",
+                                        subtitle = if (s.id in fromLists) stringResource(R.string.share_included_with_playlist) else "${s.artist} · ${formatSize(s.sizeBytes)}",
                                     ) {
                                         selectedSongs = if (s.id in selectedSongs) selectedSongs - s.id else selectedSongs + s.id
                                     }
@@ -215,15 +218,15 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
                             }
                         } else {
                             LazyColumn(contentPadding = PaddingValues(bottom = 12.dp)) {
-                                item { Hint("A playlist always takes its songs along, so it works on the other phone.") }
-                                if (data.playlists.isEmpty()) item { Hint("You haven't made any playlists yet.") }
+                                item { Hint(stringResource(R.string.share_export_playlist_hint)) }
+                                if (data.playlists.isEmpty()) item { Hint(stringResource(R.string.share_no_playlists_yet)) }
                                 items(data.playlists, key = { it.id }) { p ->
                                     val count = p.songIds.count { it in songIds }
                                     val folder = data.folders.firstOrNull { it.id == p.folderId }?.name
                                     CheckRow(
                                         checked = p.id in selectedLists,
                                         title = p.name,
-                                        subtitle = listOfNotNull("$count songs", folder?.let { "in $it" }).joinToString(" · "),
+                                        subtitle = listOfNotNull(stringResource(R.string.share_n_songs, count), folder?.let { stringResource(R.string.share_in_folder, it) }).joinToString(" · "),
                                         icon = Icons.AutoMirrored.Rounded.QueueMusic,
                                     ) {
                                         selectedLists = if (p.id in selectedLists) selectedLists - p.id else selectedLists + p.id
@@ -233,8 +236,8 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
                         }
                     }
                     BottomAction(
-                        summary = if (nothing) "Nothing selected" else "$totalSongs songs · ${chosenLists.size} playlists · ${formatSize(totalBytes)}",
-                        action = "Review",
+                        summary = if (nothing) stringResource(R.string.share_nothing_selected) else stringResource(R.string.share_export_summary, totalSongs, chosenLists.size, formatSize(totalBytes)),
+                        action = stringResource(R.string.share_review),
                         enabled = !nothing,
                         onClick = { reviewing = true },
                     )
@@ -252,15 +255,16 @@ private fun ExportReview(
     totalBytes: Long,
     playlistNames: List<String>,
     error: String?,
-    onCreate: (String) -> Unit,
+    onCreate: (name: String, includeAudio: Boolean) -> Unit,
     onEdit: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    var includeAudio by remember { mutableStateOf(true) }
     val date = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
-    var name by remember(type) {
-        val what = if (type == PackType.Playlist && playlistNames.size == 1) playlistNames.first() else type.label
-        mutableStateOf("OfflineBeats - $what - $date")
-    }
+    val typeLabel = stringResource(type.labelRes)
+    val what = if (type == PackType.Playlist && playlistNames.size == 1) playlistNames.first() else typeLabel
+    val defaultName = stringResource(R.string.share_default_file_name, what, date)
+    var name by remember(type) { mutableStateOf(defaultName) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp)) {
         item {
             Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
@@ -268,18 +272,18 @@ private fun ExportReview(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Inventory2, null, tint = scheme.primary)
                         Spacer(Modifier.width(10.dp))
-                        Text(type.label, style = MaterialTheme.typography.titleLarge)
+                        Text(typeLabel, style = MaterialTheme.typography.titleLarge)
                     }
                     Spacer(Modifier.height(14.dp))
-                    SummaryLine("Songs you picked", "$picked")
-                    if (fromLists > 0) SummaryLine("Added from playlists", "+$fromLists")
-                    SummaryLine("Total songs", "${picked + fromLists}")
-                    SummaryLine("Playlists", "${playlistNames.size}")
-                    SummaryLine("Estimated size", formatSize(totalBytes))
+                    SummaryLine(stringResource(R.string.share_songs_you_picked), "$picked")
+                    if (fromLists > 0) SummaryLine(stringResource(R.string.share_added_from_playlists), "+$fromLists")
+                    SummaryLine(stringResource(R.string.share_total_songs), "${picked + fromLists}")
+                    SummaryLine(stringResource(R.string.share_playlists), "${playlistNames.size}")
+                    SummaryLine(stringResource(R.string.share_estimated_size), formatSize(totalBytes))
                     if (playlistNames.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            playlistNames.take(6).joinToString(" · ") + if (playlistNames.size > 6) " · +${playlistNames.size - 6} more" else "",
+                            playlistNames.take(6).joinToString(" · ") + if (playlistNames.size > 6) " · " + stringResource(R.string.share_n_more, playlistNames.size - 6) else "",
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )
@@ -292,16 +296,27 @@ private fun ExportReview(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(80) },
-                label = { Text("File name") },
+                label = { Text(stringResource(R.string.share_file_name)) },
                 suffix = { Text(".${SongPackFormat.EXTENSION}") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = scheme.primary, focusedLabelColor = scheme.primary),
             )
             Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.nx_include_audio), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(if (includeAudio) R.string.nx_include_audio_on else R.string.nx_include_audio_off),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+                androidx.compose.material3.Switch(checked = includeAudio, onCheckedChange = { includeAudio = it })
+            }
+            Spacer(Modifier.height(10.dp))
             Text(
-                "Includes the audio files, song details, likes, playlists with their order and folders. " +
-                    "Anyone with OfflineBeats can import it — no internet needed.",
+                stringResource(R.string.share_export_includes),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
             )
@@ -310,14 +325,14 @@ private fun ExportReview(
                 Text(error, color = scheme.error, style = MaterialTheme.typography.bodyMedium)
             }
             Spacer(Modifier.height(24.dp))
-            TealButton("Create songpack", { onCreate(name) }, Modifier.fillMaxWidth())
-            TextButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Change selection", color = scheme.primary) }
+            TealButton(stringResource(R.string.share_create_pack), { onCreate(name, includeAudio) }, Modifier.fillMaxWidth())
+            TextButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.share_change_selection), color = scheme.primary) }
         }
     }
 }
 
 @Composable
-private fun ExportDone(state: ExportState.Ready, onDone: () -> Unit) {
+private fun ExportDone(state: ExportState.Ready, onDone: () -> Unit, onSendNearby: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scheme = MaterialTheme.colorScheme
@@ -330,7 +345,7 @@ private fun ExportDone(state: ExportState.Ready, onDone: () -> Unit) {
                     context.contentResolver.openOutputStream(uri)?.use { out -> state.file.inputStream().use { it.copyTo(out) } }
                 }.isSuccess
             }
-            saved = if (ok) "Saved to your device." else "Couldn't save the file."
+            saved = context.getString(if (ok) R.string.share_saved_to_device else R.string.share_save_failed)
         }
     }
     Column(
@@ -342,17 +357,24 @@ private fun ExportDone(state: ExportState.Ready, onDone: () -> Unit) {
     ) {
         Icon(Icons.Rounded.CheckCircle, null, tint = scheme.primary, modifier = Modifier.size(64.dp))
         Spacer(Modifier.height(16.dp))
-        Text("Songpack ready", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.share_pack_ready), style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(6.dp))
         Text(
-            "${state.type.label} · ${state.songCount} songs · ${state.playlistCount} playlists · ${formatSize(state.file.length())}",
+            stringResource(R.string.share_ready_summary, stringResource(state.type.labelRes), state.songCount, state.playlistCount, formatSize(state.file.length())),
             style = MaterialTheme.typography.bodyMedium,
             color = scheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Text(state.file.name, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(28.dp))
-        TealButton("Share", { sharePack(context, state.file) }, Modifier.fillMaxWidth())
+        // Straight to a phone nearby: QR pairing + Nearby Connections, no internet.
+        TealButton(stringResource(R.string.nx_send_nearby), onSendNearby, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(
+            onClick = { sharePack(context, state.file) },
+            border = BorderStroke(1.dp, scheme.primary),
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.share_share), color = scheme.primary) }
         Spacer(Modifier.height(10.dp))
         OutlinedButton(
             onClick = { saveLauncher.launch(state.file.name) },
@@ -361,13 +383,13 @@ private fun ExportDone(state: ExportState.Ready, onDone: () -> Unit) {
         ) {
             Icon(Icons.Rounded.Save, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Save to device", color = scheme.primary)
+            Text(stringResource(R.string.share_save_to_device), color = scheme.primary)
         }
         saved?.let {
             Spacer(Modifier.height(10.dp))
             Text(it, style = MaterialTheme.typography.labelLarge, color = scheme.primary)
         }
-        TextButton(onClick = onDone) { Text("Done") }
+        TextButton(onClick = onDone) { Text(stringResource(R.string.share_done)) }
     }
 }
 
@@ -381,7 +403,7 @@ private fun sharePack(context: Context, file: File) {
         clipData = ClipData.newRawUri(file.name, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    runCatching { context.startActivity(Intent.createChooser(send, "Share songpack")) }
+    runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.share_chooser_title))) }
 }
 
 // ═════════════════════════════════ Import ═════════════════════════════════
@@ -399,22 +421,24 @@ fun ImportScreen(vm: MusicViewModel, nav: Navigator) {
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Import", onBack = nav::back)
+            TopBar(stringResource(R.string.share_import), onBack = nav::back)
             when (val s = state) {
-                ImportState.Reading -> ProgressPanel("Opening songpack…", "Reading the file and checking for songs you already have", null)
+                ImportState.Reading -> ProgressPanel(stringResource(R.string.share_opening_pack), stringResource(R.string.share_reading_file), null)
                 is ImportState.Failed -> CenterMessage {
                     Icon(Icons.Rounded.ErrorOutline, null, tint = scheme.error, modifier = Modifier.size(56.dp))
                     Spacer(Modifier.height(12.dp))
-                    Text("Can't import this file", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.share_cant_import), style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(6.dp))
                     Text(s.message, textAlign = TextAlign.Center, color = scheme.onSurfaceVariant)
                     Spacer(Modifier.height(20.dp))
-                    TealButton("Close", nav::back)
+                    TealButton(stringResource(R.string.share_close), nav::back)
                 }
                 is ImportState.Ready -> ImportPreview(s, onImport = vm::runImport)
                 is ImportState.Importing -> ProgressPanel(
-                    "Importing…",
-                    if (s.total == 0) "Getting ready" else if (s.done < s.total) "Song ${s.done + 1} of ${s.total}: ${s.title}" else "Saving playlists",
+                    stringResource(R.string.share_importing),
+                    if (s.total == 0) stringResource(R.string.share_getting_ready)
+                    else if (s.done < s.total) stringResource(R.string.share_importing_song, s.done + 1, s.total, s.title)
+                    else stringResource(R.string.share_saving_playlists),
                     if (s.total > 0) s.done / s.total.toFloat() else null,
                 )
                 is ImportState.Done -> ImportDone(
@@ -422,6 +446,7 @@ fun ImportScreen(vm: MusicViewModel, nav: Navigator) {
                     onLibrary = { nav.back(); nav.switchTab(Tab.Library) },
                     onDone = nav::back,
                     onUndo = { vm.undoLastImport(); nav.back() },
+                    onDeleteReceived = vm::deleteImportSource,
                 )
                 ImportState.Idle -> Unit
             }
@@ -429,7 +454,12 @@ fun ImportScreen(vm: MusicViewModel, nav: Navigator) {
     }
 }
 
-private enum class SongFilter(val label: String) { All("All"), New("New"), Exists("Exists"), Different("Different") }
+private enum class SongFilter(@StringRes val label: Int) {
+    All(R.string.share_filter_all),
+    New(R.string.share_filter_new),
+    Exists(R.string.share_filter_exists),
+    Different(R.string.share_filter_different),
+}
 
 private fun SongMatch?.filter(): SongFilter = when (this) {
     is SongMatch.Exact -> SongFilter.Exists
@@ -485,8 +515,8 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
                 if (pack.playlists.isNotEmpty()) {
                     item {
                         SecondaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                            Tab(tab == 0, { tab = 0 }, text = { Text("Songs (${pack.songs.size})") })
-                            Tab(tab == 1, { tab = 1 }, text = { Text("Playlists (${pack.playlists.size})") })
+                            Tab(tab == 0, { tab = 0 }, text = { Text(stringResource(R.string.share_tab_songs, pack.songs.size)) })
+                            Tab(tab == 1, { tab = 1 }, text = { Text(stringResource(R.string.share_tab_playlists, pack.playlists.size)) })
                         }
                     }
                 }
@@ -505,7 +535,7 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
                                 FilterChip(
                                     selected = filter == f,
                                     onClick = { filter = f },
-                                    label = { Text("${f.label} ($n)") },
+                                    label = { Text("${stringResource(f.label)} ($n)") },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = scheme.primary.copy(alpha = 0.16f),
                                         selectedLabelColor = scheme.primary,
@@ -523,7 +553,7 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
                                     .padding(horizontal = 16.dp, vertical = 4.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Pill("All genres", genre == null) { genre = null }
+                                Pill(stringResource(R.string.share_all_genres), genre == null) { genre = null }
                                 genres.forEach { g -> Pill(g, genre == g) { genre = if (genre == g) null else g } }
                             }
                         }
@@ -537,14 +567,14 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
                     item {
                         val allShown = shown.isNotEmpty() && shown.all { it.key in effective }
                         SelectAllRow(
-                            label = if (allShown) "Deselect all (${shown.size})" else "Select all (${shown.size})",
+                            label = if (allShown) stringResource(R.string.share_deselect_all_n, shown.size) else stringResource(R.string.share_select_all_n, shown.size),
                             checked = allShown,
                         ) {
                             val keys = shown.map { it.key }.toSet()
                             songKeys = if (allShown) songKeys - keys else songKeys + keys
                         }
                     }
-                    if (shown.isEmpty()) item { Hint("No songs match.") }
+                    if (shown.isEmpty()) item { Hint(stringResource(R.string.share_no_songs_match)) }
                     items(shown, key = { "s:" + it.key }) { s ->
                         val locked = s.key in required
                         CheckRow(
@@ -554,18 +584,18 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
                             subtitle = listOfNotNull(
                                 s.artist,
                                 formatDuration(s.durationMs).takeIf { s.durationMs > 0 },
-                                if (locked) "with playlist" else null,
+                                if (locked) stringResource(R.string.share_with_playlist) else null,
                             ).joinToString(" · "),
-                            badge = statusOf[s.key]?.let { StatusBadge(it) },
+                            badge = statusOf[s.key]?.let { stringResource(statusBadgeRes(it)) },
                             onInfo = { previewing = s },
                         ) { songKeys = if (s.key in songKeys) songKeys - s.key else songKeys + s.key }
                     }
                 } else {
                     item {
-                        SectionHeader("Playlists", "${listKeys.size} of ${pack.playlists.size} selected") {
+                        SectionHeader(stringResource(R.string.share_playlists), stringResource(R.string.share_n_of_m_selected, listKeys.size, pack.playlists.size)) {
                             listKeys = if (listKeys.size == pack.playlists.size) emptySet() else pack.playlists.map { it.key }.toSet()
                         }
-                        Hint("A selected playlist brings its songs along. Songs you already have are linked, not copied again.")
+                        Hint(stringResource(R.string.share_import_playlist_hint))
                     }
                     items(pack.playlists, key = { "p:" + it.key }) { p ->
                         val conflict = analysis.playlistConflicts[p.key]
@@ -575,15 +605,15 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
                                 checked = p.key in listKeys,
                                 title = p.name,
                                 subtitle = listOfNotNull(
-                                    "${p.songKeys.size} songs",
-                                    "$newSongs new".takeIf { newSongs > 0 },
-                                    p.folder?.let { "in $it" },
+                                    stringResource(R.string.share_n_songs, p.songKeys.size),
+                                    if (newSongs > 0) stringResource(R.string.share_n_new, newSongs) else null,
+                                    p.folder?.let { stringResource(R.string.share_in_folder, it) },
                                 ).joinToString(" · "),
                                 icon = Icons.AutoMirrored.Rounded.QueueMusic,
-                                badge = conflict?.let { if (p.key in analysis.identicalPlaylists) "Same" else "Name used" },
+                                badge = conflict?.let { if (p.key in analysis.identicalPlaylists) stringResource(R.string.share_badge_same) else stringResource(R.string.share_badge_name_used) },
                             ) { listKeys = if (p.key in listKeys) listKeys - p.key else listKeys + p.key }
                             if (conflict != null && p.key in listKeys) {
-                                ChoiceRow(PlaylistChoice.entries, listChoices[p.key] ?: PlaylistChoice.ImportAsNew, { it.label }) {
+                                ChoiceRow(PlaylistChoice.entries, listChoices[p.key] ?: PlaylistChoice.ImportAsNew, { stringResource(it.labelRes) }) {
                                     listChoices = listChoices + (p.key to it)
                                 }
                             }
@@ -595,20 +625,19 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
             if (existsCount > 0 || differentCount > 0) {
                 item {
                     HorizontalDivider(Modifier.padding(vertical = 12.dp), color = scheme.outlineVariant)
-                    Text("Duplicates", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
+                    Text(stringResource(R.string.share_duplicates), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 20.dp))
                     if (existsCount > 0) {
-                        DuplicateGroup("Already exists ($existsCount)", "The same file is on this phone.", existsChoice) { existsChoice = it }
+                        DuplicateGroup(stringResource(R.string.share_already_exists_n, existsCount), stringResource(R.string.share_same_file_here), existsChoice) { existsChoice = it }
                     }
                     if (differentCount > 0) {
                         DuplicateGroup(
-                            "Different version ($differentCount)",
-                            "A song with the same title and artist is on this phone, but the file differs.",
+                            stringResource(R.string.share_different_version_n, differentCount),
+                            stringResource(R.string.share_different_version_detail),
                             differentChoice,
                         ) { differentChoice = it }
                     }
                     Text(
-                        "Skip uses your copy. Replace uses the new file everywhere in OfflineBeats and hides the old one " +
-                            "(still on your phone). Nothing is deleted.",
+                        stringResource(R.string.share_duplicates_explain),
                         style = MaterialTheme.typography.bodySmall,
                         color = scheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
@@ -617,8 +646,8 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
             }
         }
         BottomAction(
-            summary = "${effective.size} songs · ${listKeys.size} playlists selected\n$newFiles new files · ${formatSize(bytes)}",
-            action = "Import",
+            summary = stringResource(R.string.share_import_summary, effective.size, listKeys.size, newFiles, formatSize(bytes)),
+            action = stringResource(R.string.share_import),
             enabled = effective.isNotEmpty() || listKeys.isNotEmpty(),
         ) {
             onImport(ImportRequest(songKeys, listKeys, existsChoice, differentChoice, listChoices))
@@ -628,7 +657,7 @@ private fun ImportPreview(ready: ImportState.Ready, onImport: (ImportRequest) ->
     previewing?.let { song ->
         AlertDialog(
             onDismissRequest = { previewing = null },
-            confirmButton = { TextButton(onClick = { previewing = null }) { Text("Close", color = scheme.primary) } },
+            confirmButton = { TextButton(onClick = { previewing = null }) { Text(stringResource(R.string.share_close), color = scheme.primary) } },
             title = { Text(song.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             text = { SongDetails(pack, song, analysis.songMatches[song.key], scrollable = true) },
         )
@@ -645,14 +674,15 @@ private fun DuplicateGroup(title: String, detail: String, choice: DuplicateChoic
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
         )
-        ChoiceRow(DuplicateChoice.entries, choice, { it.label }, startPadding = 20.dp, onSelect = onChoice)
+        ChoiceRow(DuplicateChoice.entries, choice, { stringResource(it.labelRes) }, startPadding = 20.dp, onSelect = onChoice)
     }
 }
 
-private fun StatusBadge(f: SongFilter): String = when (f) {
-    SongFilter.Exists -> "Exists"
-    SongFilter.Different -> "Different"
-    else -> "New"
+@StringRes
+private fun statusBadgeRes(f: SongFilter): Int = when (f) {
+    SongFilter.Exists -> R.string.share_filter_exists
+    SongFilter.Different -> R.string.share_filter_different
+    else -> R.string.share_filter_new
 }
 
 /** File name, export date, size, version, and counts — before anything is imported. */
@@ -673,7 +703,7 @@ private fun PackOverview(pack: SongPack, statusOf: Map<String, SongFilter>) {
                 Icon(Icons.Rounded.Verified, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    if (pack.isPlainAudio) "Audio file" else "Valid songpack · format v${pack.version}",
+                    if (pack.isPlainAudio) stringResource(R.string.share_audio_file) else stringResource(R.string.share_valid_pack, pack.version),
                     style = MaterialTheme.typography.labelMedium,
                     color = scheme.primary,
                 )
@@ -681,10 +711,10 @@ private fun PackOverview(pack: SongPack, statusOf: Map<String, SongFilter>) {
             Spacer(Modifier.height(8.dp))
             Text(
                 when {
-                    pack.type == PackType.Library -> "Complete backup"
+                    pack.type == PackType.Library -> stringResource(R.string.share_complete_backup)
                     pack.type == PackType.Playlist && pack.playlists.size == 1 -> pack.playlists.first().name
                     pack.isPlainAudio -> pack.songs.first().title
-                    else -> pack.type.label
+                    else -> stringResource(pack.type.labelRes)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 2,
@@ -695,7 +725,7 @@ private fun PackOverview(pack: SongPack, statusOf: Map<String, SongFilter>) {
             }
             Text(
                 listOfNotNull(
-                    pack.createdAt.takeIf { it > 0 && !pack.isPlainAudio }?.let { "Exported ${DateFormat.getDateInstance(DateFormat.LONG).format(Date(it))}" },
+                    pack.createdAt.takeIf { it > 0 && !pack.isPlainAudio }?.let { stringResource(R.string.share_exported_on, DateFormat.getDateInstance(DateFormat.LONG).format(Date(it))) },
                     formatSize(pack.sizeBytes),
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
@@ -703,10 +733,10 @@ private fun PackOverview(pack: SongPack, statusOf: Map<String, SongFilter>) {
             )
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile("${pack.songs.size}", "Songs", Modifier.weight(1f))
-                StatTile("${pack.playlists.size}", "Playlists", Modifier.weight(1f))
-                StatTile("$newCount", "New", Modifier.weight(1f))
-                StatTile("$dupCount", "Duplicates", Modifier.weight(1f))
+                StatTile("${pack.songs.size}", stringResource(R.string.share_songs), Modifier.weight(1f))
+                StatTile("${pack.playlists.size}", stringResource(R.string.share_playlists), Modifier.weight(1f))
+                StatTile("$newCount", stringResource(R.string.share_stat_new), Modifier.weight(1f))
+                StatTile("$dupCount", stringResource(R.string.share_duplicates), Modifier.weight(1f))
             }
         }
     }
@@ -757,22 +787,22 @@ private fun SongDetails(pack: SongPack, song: PackSong, match: SongMatch?, scrol
     }
     val body: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
-            SummaryLine("Status", when (match) {
-                is SongMatch.Exact -> "Already exists"
-                is SongMatch.Similar -> "Different version"
-                else -> "New song"
+            SummaryLine(stringResource(R.string.share_status), when (match) {
+                is SongMatch.Exact -> stringResource(R.string.share_status_exists)
+                is SongMatch.Similar -> stringResource(R.string.share_status_different)
+                else -> stringResource(R.string.share_status_new)
             }, scheme.primary)
-            if (song.album.isNotBlank()) SummaryLine("Album", song.album)
-            if (song.genre.isNotBlank()) SummaryLine("Genre", song.genre)
-            if (song.durationMs > 0) SummaryLine("Length", formatDuration(song.durationMs))
-            SummaryLine("Size", formatSize(song.sizeBytes))
-            SummaryLine("Format", song.displayName.substringAfterLast('.', "").uppercase().ifBlank { song.mimeType })
-            match.existing?.let { SummaryLine("Yours", "${formatSize(it.sizeBytes)} · ${formatDuration(it.durationMs)}") }
+            if (song.album.isNotBlank()) SummaryLine(stringResource(R.string.share_album), song.album)
+            if (song.genre.isNotBlank()) SummaryLine(stringResource(R.string.share_genre), song.genre)
+            if (song.durationMs > 0) SummaryLine(stringResource(R.string.share_length), formatDuration(song.durationMs))
+            SummaryLine(stringResource(R.string.share_size), formatSize(song.sizeBytes))
+            SummaryLine(stringResource(R.string.share_format), song.displayName.substringAfterLast('.', "").uppercase().ifBlank { song.mimeType })
+            match.existing?.let { SummaryLine(stringResource(R.string.share_yours), "${formatSize(it.sizeBytes)} · ${formatDuration(it.durationMs)}") }
             Spacer(Modifier.height(10.dp))
-            Text("Lyrics", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.share_lyrics), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
             Text(
-                lyrics ?: "No lyrics in this file.",
+                lyrics ?: stringResource(R.string.share_no_lyrics),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (lyrics == null) scheme.onSurfaceVariant else scheme.onSurface,
             )
@@ -782,7 +812,7 @@ private fun SongDetails(pack: SongPack, song: PackSong, match: SongMatch?, scrol
 }
 
 @Composable
-private fun ImportDone(summary: ImportSummary, onLibrary: () -> Unit, onDone: () -> Unit, onUndo: () -> Unit) {
+private fun ImportDone(summary: ImportSummary, onLibrary: () -> Unit, onDone: () -> Unit, onUndo: () -> Unit, onDeleteReceived: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     var confirmUndo by remember { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -795,26 +825,27 @@ private fun ImportDone(summary: ImportSummary, onLibrary: () -> Unit, onDone: ()
                 modifier = Modifier.size(64.dp),
             )
             Spacer(Modifier.height(12.dp))
-            Text(if (ok) "Import complete" else "Imported with some problems", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text(if (ok) stringResource(R.string.share_import_complete) else stringResource(R.string.share_import_with_problems), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             Spacer(Modifier.height(20.dp))
         }
         item {
             Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp)) {
-                    SummaryLine("Songs imported", "${summary.importedSongs}")
-                    SummaryLine("Songs updated (replaced)", "${summary.updatedSongs}")
-                    SummaryLine("Duplicates skipped", "${summary.reusedSongs}")
-                    SummaryLine("Playlists imported", "${summary.playlistsCreated}")
-                    if (summary.playlistsReplaced > 0) SummaryLine("Playlists replaced", "${summary.playlistsReplaced}")
-                    if (summary.playlistsSkipped > 0) SummaryLine("Playlists skipped", "${summary.playlistsSkipped}")
-                    SummaryLine("Failed", "${summary.failed.size}", if (summary.failed.isEmpty()) scheme.onSurface else scheme.error)
+                    SummaryLine(stringResource(R.string.share_songs_imported), "${summary.importedSongs}")
+                    SummaryLine(stringResource(R.string.share_songs_updated), "${summary.updatedSongs}")
+                    SummaryLine(stringResource(R.string.share_duplicates_skipped), "${summary.reusedSongs}")
+                    SummaryLine(stringResource(R.string.share_playlists_imported), "${summary.playlistsCreated}")
+                    if (summary.playlistsReplaced > 0) SummaryLine(stringResource(R.string.share_playlists_replaced), "${summary.playlistsReplaced}")
+                    if (summary.playlistsSkipped > 0) SummaryLine(stringResource(R.string.share_playlists_skipped), "${summary.playlistsSkipped}")
+                    SummaryLine(stringResource(R.string.share_failed), "${summary.failed.size}", if (summary.failed.isEmpty()) scheme.onSurface else scheme.error)
                 }
             }
         }
+        summary.received?.let { status -> item { ReceivedCleanupNote(status, onDeleteReceived) } }
         if (summary.failed.isNotEmpty()) {
             item {
                 Spacer(Modifier.height(16.dp))
-                Text("Not imported", style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.share_not_imported), style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
             }
             items(summary.failed) { (title, reason) ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
@@ -827,23 +858,23 @@ private fun ImportDone(summary: ImportSummary, onLibrary: () -> Unit, onDone: ()
             Spacer(Modifier.height(24.dp))
             if (summary.importedSongs + summary.updatedSongs > 0) {
                 Text(
-                    "New songs are in Music/OfflineBeats on this phone.",
+                    stringResource(R.string.share_new_songs_location),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(16.dp))
             }
-            TealButton("Open Library", onLibrary, Modifier.fillMaxWidth())
+            TealButton(stringResource(R.string.share_open_library), onLibrary, Modifier.fillMaxWidth())
             if (summary.canUndo) {
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = { confirmUndo = true },
                     border = BorderStroke(1.dp, scheme.primary),
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Undo this import", color = scheme.primary) }
+                ) { Text(stringResource(R.string.share_undo_this_import), color = scheme.primary) }
             }
-            TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Done", color = scheme.primary) }
+            TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.share_done), color = scheme.primary) }
         }
     }
     if (confirmUndo) UndoImportDialog(onConfirm = { confirmUndo = false; onUndo() }, onDismiss = { confirmUndo = false })
@@ -854,15 +885,12 @@ private fun ImportDone(summary: ImportSummary, onLibrary: () -> Unit, onDone: ()
 fun UndoImportDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Undo last import?") },
+        title = { Text(stringResource(R.string.share_undo_title)) },
         text = {
-            Text(
-                "This permanently deletes the song files that import added, removes its playlists, and restores " +
-                    "playlists, likes and hidden songs it changed. Your other songs are not touched."
-            )
+            Text(stringResource(R.string.share_undo_message))
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Undo import", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.share_undo_import), color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.share_cancel)) } },
     )
 }
 
@@ -924,7 +952,7 @@ private fun CheckRow(
                 checked -> Icons.Rounded.CheckBox
                 else -> Icons.Rounded.CheckBoxOutlineBlank
             },
-            contentDescription = if (checked) "Selected" else "Not selected",
+            contentDescription = if (checked) stringResource(R.string.share_cd_selected) else stringResource(R.string.share_cd_not_selected),
             tint = if (checked) scheme.primary else scheme.onSurfaceVariant,
             modifier = Modifier.size(22.dp),
         )
@@ -950,14 +978,14 @@ private fun CheckRow(
             )
         }
         if (onInfo != null) {
-            IconButton(onClick = onInfo) { Icon(Icons.Rounded.Info, contentDescription = "Details and lyrics", tint = scheme.onSurfaceVariant) }
+            IconButton(onClick = onInfo) { Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.share_cd_details_lyrics), tint = scheme.onSurfaceVariant) }
         }
     }
 }
 
 @Composable
 private fun SelectAllRow(label: String, checked: Boolean, onToggle: () -> Unit) {
-    CheckRow(checked = checked, title = label, subtitle = if (checked) "Tap to deselect" else "Tap to select", onToggle = onToggle)
+    CheckRow(checked = checked, title = label, subtitle = if (checked) stringResource(R.string.share_tap_to_deselect) else stringResource(R.string.share_tap_to_select), onToggle = onToggle)
 }
 
 @Composable
@@ -971,7 +999,7 @@ private fun SectionHeader(title: String, count: String, onToggleAll: () -> Unit)
         Text(title, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.width(8.dp))
         Text(count, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-        TextButton(onClick = onToggleAll) { Text("Select all / none", color = MaterialTheme.colorScheme.primary) }
+        TextButton(onClick = onToggleAll) { Text(stringResource(R.string.share_select_all_none), color = MaterialTheme.colorScheme.primary) }
     }
 }
 
@@ -979,7 +1007,7 @@ private fun SectionHeader(title: String, count: String, onToggleAll: () -> Unit)
 private fun <T> ChoiceRow(
     options: List<T>,
     selected: T,
-    label: (T) -> String,
+    label: @Composable (T) -> String,
     startPadding: androidx.compose.ui.unit.Dp = 52.dp,
     onSelect: (T) -> Unit,
 ) {
@@ -1010,7 +1038,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        placeholder = { Text("Search songs, artists or albums") },
+        placeholder = { Text(stringResource(R.string.share_search_hint)) },
         leadingIcon = { Icon(Icons.Rounded.Search, null) },
         singleLine = true,
         shape = RoundedCornerShape(12.dp),

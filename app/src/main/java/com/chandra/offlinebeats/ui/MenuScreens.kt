@@ -1,6 +1,9 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.ui.res.stringResource
+import com.chandra.offlinebeats.R
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Inventory2
@@ -109,7 +112,7 @@ fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId:
 
     if (song == null) {
         Surface(Modifier.fillMaxSize(), color = scheme.background) {
-            CenterMessage { Text("This song is no longer on the device.") }
+            CenterMessage { Text(stringResource(R.string.player_song_missing)) }
         }
         return
     }
@@ -119,17 +122,17 @@ fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId:
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState())) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = nav::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                IconButton(onClick = nav::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.player_cd_back)) }
                 IconButton(onClick = { vm.toggleLike(song) }) {
                     Icon(
                         if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                        contentDescription = if (isLiked) "Unlike" else "Like",
+                        contentDescription = stringResource(if (isLiked) R.string.player_cd_unlike else R.string.player_cd_like),
                         tint = scheme.primary,
                     )
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { nav.push(Route.AddToPlaylist(listOf(song.id))) }) {
-                    Icon(Icons.Rounded.Add, "Add to playlist")
+                    Icon(Icons.Rounded.Add, stringResource(R.string.player_add_to_playlist))
                 }
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -144,29 +147,29 @@ fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId:
             }
             Spacer(Modifier.height(20.dp))
 
-            MenuItem(Icons.AutoMirrored.Rounded.PlaylistAdd, "Add to playlist") { nav.push(Route.AddToPlaylist(listOf(song.id))) }
-            MenuItem(Icons.AutoMirrored.Rounded.QueueMusic, "Add to queue") { vm.addToQueue(listOf(song)); toast = "Added to queue" }
-            MenuItem(Icons.AutoMirrored.Rounded.PlaylistPlay, "Play next") { vm.playNext(listOf(song)); toast = "Plays next" }
+            MenuItem(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.player_add_to_playlist)) { nav.push(Route.AddToPlaylist(listOf(song.id))) }
+            MenuItem(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(R.string.player_add_to_queue)) { vm.addToQueue(listOf(song)); toast = context.getString(R.string.player_added_to_queue) }
+            MenuItem(Icons.AutoMirrored.Rounded.PlaylistPlay, stringResource(R.string.player_play_next)) { vm.playNext(listOf(song)); toast = context.getString(R.string.player_plays_next) }
             if (playlist != null && song.id in playlist.songIds) {
-                MenuItem(Icons.Rounded.RemoveCircleOutline, "Remove from playlist") {
+                MenuItem(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.player_remove_from_playlist)) {
                     vm.removeFromPlaylist(playlist.id, song.id)
-                    toast = "Removed from “${playlist.name}”"
+                    toast = context.getString(R.string.player_removed_from, playlist.name)
                 }
             }
-            MenuItem(Icons.Rounded.Lyrics, "Add or edit lyrics") { nav.push(Route.EditLyrics(song.id)) }
-            MenuItem(Icons.Rounded.Image, "Share lyrics as image") { nav.push(Route.LyricImage(song.id)) }
-            MenuItem(Icons.Rounded.Info, "Show credits & file info") { nav.push(Route.SongInfo(song.id)) }
-            MenuItem(Icons.Rounded.Person, "View Artist") {
+            MenuItem(Icons.Rounded.Lyrics, stringResource(R.string.player_add_edit_lyrics)) { nav.push(Route.EditLyrics(song.id)) }
+            MenuItem(Icons.Rounded.Image, stringResource(R.string.player_share_lyrics_image)) { nav.push(Route.LyricImage(song.id)) }
+            MenuItem(Icons.Rounded.Info, stringResource(R.string.player_show_credits)) { nav.push(Route.SongInfo(song.id)) }
+            MenuItem(Icons.Rounded.Person, stringResource(R.string.player_view_artist)) {
                 artists.firstOrNull { it.key == "artist:${song.artist}" }?.let { nav.openInShell(Route.Group(it)) }
             }
-            MenuItem(Icons.Rounded.Album, "View Album") {
+            MenuItem(Icons.Rounded.Album, stringResource(R.string.player_view_album)) {
                 albums.firstOrNull { it.key == "album:${song.albumId}" }?.let { nav.openInShell(Route.Group(it)) }
             }
-            MenuItem(Icons.Rounded.Share, "Share file") { shareSong(context, song) }
-            MenuItem(Icons.Rounded.Inventory2, "Export as songpack") { nav.push(Route.Export(songIds = listOf(song.id))) }
-            MenuItem(Icons.Rounded.QrCode2, "Share as QR code") { nav.push(Route.QrShare(songId = song.id)) }
-            MenuItem(Icons.Rounded.Bedtime, "Sleep Timer") { nav.push(Route.SleepTimer) }
-            MenuItem(Icons.Rounded.VisibilityOff, "Hide song") {
+            MenuItem(Icons.Rounded.Share, stringResource(R.string.player_share_file)) { shareSong(context, song) }
+            MenuItem(Icons.Rounded.Inventory2, stringResource(R.string.player_export_songpack)) { nav.push(Route.Export(songIds = listOf(song.id))) }
+            MenuItem(Icons.Rounded.QrCode2, stringResource(R.string.player_share_qr)) { nav.push(Route.QrShare(songId = song.id)) }
+            MenuItem(Icons.Rounded.Bedtime, stringResource(R.string.player_sleep_timer)) { nav.push(Route.SleepTimer) }
+            MenuItem(Icons.Rounded.VisibilityOff, stringResource(R.string.player_hide_song)) {
                 vm.hideSong(song)
                 nav.back()
             }
@@ -190,17 +193,17 @@ private fun MenuItem(icon: ImageVector, text: String, onClick: () -> Unit) {
     }
 }
 
-private data class SleepOption(val label: String, val seconds: Int?)
+private data class SleepOption(@StringRes val label: Int, val seconds: Int?)
 
 private val sleepOptions = listOf(
-    SleepOption("End of Track", null),
-    SleepOption("60 seconds", 60),
-    SleepOption("5 minutes", 5 * 60),
-    SleepOption("10 minutes", 10 * 60),
-    SleepOption("15 minutes", 15 * 60),
-    SleepOption("30 minutes", 30 * 60),
-    SleepOption("45 minutes", 45 * 60),
-    SleepOption("1 hour", 60 * 60),
+    SleepOption(R.string.player_sleep_end_of_track, null),
+    SleepOption(R.string.player_sleep_60_seconds, 60),
+    SleepOption(R.string.player_sleep_5_minutes, 5 * 60),
+    SleepOption(R.string.player_sleep_10_minutes, 10 * 60),
+    SleepOption(R.string.player_sleep_15_minutes, 15 * 60),
+    SleepOption(R.string.player_sleep_30_minutes, 30 * 60),
+    SleepOption(R.string.player_sleep_45_minutes, 45 * 60),
+    SleepOption(R.string.player_sleep_1_hour, 60 * 60),
 )
 
 /** Musium "Sleep timer": "Stop audio in" list, with the running timer shown as a ring. */
@@ -215,7 +218,7 @@ fun SleepTimerScreen(vm: MusicViewModel, nav: Navigator) {
             .background(Brush.verticalGradient(Brand.colors.stageGradient))
     ) {
         Column(Modifier.safeDrawingPadding().fillMaxSize()) {
-            IconButton(onClick = nav::back, modifier = Modifier.padding(4.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            IconButton(onClick = nav::back, modifier = Modifier.padding(4.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.player_cd_back)) }
             Column(
                 Modifier
                     .weight(1f)
@@ -230,7 +233,7 @@ fun SleepTimerScreen(vm: MusicViewModel, nav: Navigator) {
                     Icon(Icons.Rounded.Bedtime, null, tint = scheme.primary, modifier = Modifier.size(40.dp))
                     Spacer(Modifier.height(12.dp))
                 }
-                Text("Stop audio in", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.player_stop_audio_in), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(16.dp))
                 sleepOptions.forEach { option ->
                     val chosen = if (option.seconds == null) state.sleepAtEndOfTrack
@@ -249,12 +252,12 @@ fun SleepTimerScreen(vm: MusicViewModel, nav: Navigator) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            option.label,
+                            stringResource(option.label),
                             style = MaterialTheme.typography.titleMedium,
                             color = if (chosen) scheme.primary else scheme.onBackground,
                             modifier = Modifier.weight(1f),
                         )
-                        if (chosen) Icon(Icons.Rounded.Check, "Selected", tint = scheme.primary, modifier = Modifier.size(20.dp))
+                        if (chosen) Icon(Icons.Rounded.Check, stringResource(R.string.player_cd_selected), tint = scheme.primary, modifier = Modifier.size(20.dp))
                     }
                 }
                 if (active) {
@@ -262,7 +265,7 @@ fun SleepTimerScreen(vm: MusicViewModel, nav: Navigator) {
                     OutlinedButton(
                         onClick = { vm.setSleepTimer(null); nav.back() },
                         border = BorderStroke(1.dp, scheme.primary),
-                    ) { Text("Turn off timer", color = scheme.primary) }
+                    ) { Text(stringResource(R.string.player_turn_off_timer), color = scheme.primary) }
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -298,12 +301,12 @@ private fun SleepRing(state: PlayerUiState) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                if (remainingMs != null) formatDuration(remainingMs) else "End",
+                if (remainingMs != null) formatDuration(remainingMs) else stringResource(R.string.player_ring_end),
                 style = MaterialTheme.typography.headlineMedium,
                 color = teal,
             )
             Text(
-                if (remainingMs != null) "left" else "of this track",
+                stringResource(if (remainingMs != null) R.string.player_ring_left else R.string.player_ring_of_this_track),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -322,9 +325,9 @@ fun SongInfoScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Credits & file info", onBack = nav::back)
+            TopBar(stringResource(R.string.player_credits_title), onBack = nav::back)
             if (song == null) {
-                CenterMessage { Text("This song is no longer on the device.") }
+                CenterMessage { Text(stringResource(R.string.player_song_missing)) }
                 return@Column
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
@@ -336,25 +339,27 @@ fun SongInfoScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
                         Text(song.artist, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                val unknown = stringResource(R.string.player_info_unknown)
+                // Labels are string resources; the map keys from readTechnicalInfo stay internal.
                 val rows = buildList {
-                    add("Title" to song.title)
-                    add("Artist" to song.artist)
-                    add("Album" to song.album)
-                    tech["Composer"]?.let { add("Composer" to it) }
-                    tech["Writer"]?.let { add("Writer" to it) }
-                    tech["Year"]?.let { add("Year" to it) }
-                    if (song.genre.isNotBlank()) add("Genre" to song.genre)
-                    add("Duration" to formatDuration(song.durationMs))
-                    add("Format" to song.mimeType.ifBlank { "Unknown" })
-                    tech["Bitrate"]?.let { add("Bitrate" to it) }
-                    tech["Sample rate"]?.let { add("Sample rate" to it) }
-                    add("Size" to formatSize(song.sizeBytes))
-                    add("Folder" to song.folder)
-                    if (song.dateAdded > 0) add("Added" to DateFormat.getDateInstance().format(Date(song.dateAdded * 1000)))
+                    add(R.string.player_info_title to song.title)
+                    add(R.string.player_info_artist to song.artist)
+                    add(R.string.player_info_album to song.album)
+                    tech["Composer"]?.let { add(R.string.player_info_composer to it) }
+                    tech["Writer"]?.let { add(R.string.player_info_writer to it) }
+                    tech["Year"]?.let { add(R.string.player_info_year to it) }
+                    if (song.genre.isNotBlank()) add(R.string.player_info_genre to song.genre)
+                    add(R.string.player_info_duration to formatDuration(song.durationMs))
+                    add(R.string.player_info_format to song.mimeType.ifBlank { unknown })
+                    tech["Bitrate"]?.let { add(R.string.player_info_bitrate to it) }
+                    tech["Sample rate"]?.let { add(R.string.player_info_sample_rate to it) }
+                    add(R.string.player_info_size to formatSize(song.sizeBytes))
+                    add(R.string.player_info_folder to song.folder)
+                    if (song.dateAdded > 0) add(R.string.player_info_added to DateFormat.getDateInstance().format(Date(song.dateAdded * 1000)))
                 }
                 rows.forEach { (k, v) ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Text(k, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(110.dp))
+                        Text(stringResource(k), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(110.dp))
                         Text(v, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -399,17 +404,17 @@ fun QueueScreen(vm: MusicViewModel, nav: Navigator) {
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = nav::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+                IconButton(onClick = nav::back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.player_cd_back)) }
                 Column {
-                    Text("PLAYING FROM ${state.playingFromKind.uppercase()}", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.player_playing_from, state.playingFromKind.uppercase()), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                     Text(state.playingFromTitle, style = MaterialTheme.typography.labelLarge, color = scheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
-                item { QueueHeader("now playing :") }
+                item { QueueHeader(stringResource(R.string.player_now_playing_header)) }
                 item {
                     val now = queue.nowPlaying
-                    if (now == null) Hint("Nothing is playing.")
+                    if (now == null) Hint(stringResource(R.string.player_nothing_playing))
                     else ListRow(
                         title = now.title,
                         subtitle = now.artist,
@@ -420,22 +425,22 @@ fun QueueScreen(vm: MusicViewModel, nav: Navigator) {
 
                 item {
                     Row(Modifier.fillMaxWidth().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { QueueHeader("next in queue :") }
+                        Box(Modifier.weight(1f)) { QueueHeader(stringResource(R.string.player_next_in_queue)) }
                         if (queue.queued.isNotEmpty()) {
                             OutlinedButton(
                                 onClick = vm::clearQueue,
                                 border = BorderStroke(1.dp, scheme.primary),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                                 modifier = Modifier.height(30.dp),
-                            ) { Text("CLEAR QUEUE", style = MaterialTheme.typography.labelSmall, color = scheme.primary) }
+                            ) { Text(stringResource(R.string.player_clear_queue), style = MaterialTheme.typography.labelSmall, color = scheme.primary) }
                         }
                     }
                 }
-                if (queue.queued.isEmpty()) item { Hint("Use “Add to queue” in a song's menu to line songs up here.") }
+                if (queue.queued.isEmpty()) item { Hint(stringResource(R.string.player_queue_empty_hint)) }
                 queueSection(queue.queued, selected, onToggle = { selected = selected.toggle(it) }, onMove = vm::moveQueueItem)
 
-                item { QueueHeader("next in ‘${state.playingFromTitle}’ :") }
-                if (queue.upNext.isEmpty()) item { Hint("That's the end of the list.") }
+                item { QueueHeader(stringResource(R.string.player_next_in, state.playingFromTitle)) }
+                if (queue.upNext.isEmpty()) item { Hint(stringResource(R.string.player_end_of_list)) }
                 queueSection(queue.upNext, selected, onToggle = { selected = selected.toggle(it) }, onMove = vm::moveQueueItem)
             }
 
@@ -448,13 +453,13 @@ fun QueueScreen(vm: MusicViewModel, nav: Navigator) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     TextButton(onClick = { vm.removeFromQueue(selected); selected = emptySet() }) {
-                        Text("REMOVE", color = scheme.primary, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.player_remove_caps), color = scheme.primary, fontWeight = FontWeight.Bold)
                     }
                     TextButton(onClick = {
                         vm.promoteToQueue(queue.upNext.filter { it.index in selected })
                         selected = emptySet()
                     }) {
-                        Text("ADD TO QUEUE", color = scheme.primary, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.player_add_to_queue_caps), color = scheme.primary, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -496,7 +501,7 @@ private fun LazyListScope.queueSection(
         ) {
             Icon(
                 if (isSelected) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked,
-                contentDescription = if (isSelected) "Selected" else "Not selected",
+                contentDescription = stringResource(if (isSelected) R.string.player_cd_selected else R.string.player_cd_not_selected),
                 tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
@@ -524,7 +529,7 @@ private fun LazyListScope.queueSection(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.DragHandle, contentDescription = "Drag to reorder", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Rounded.DragHandle, contentDescription = stringResource(R.string.player_cd_drag_reorder), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

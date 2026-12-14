@@ -57,6 +57,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.res.stringResource
+import com.chandra.offlinebeats.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -139,15 +141,23 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
                     .padding(horizontal = 28.dp, vertical = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                // The highlighted words sit at %1$s, %2$s and %3$s, wherever each language puts them.
+                val template = stringResource(R.string.core_tagline)
+                val highlights = listOf(
+                    stringResource(R.string.core_tagline_latest),
+                    stringResource(R.string.core_tagline_greatest),
+                    "offlinebeats",
+                )
                 Text(
                     buildAnnotatedString {
-                        append("From your ")
-                        withStyle(SpanStyle(color = scheme.primary)) { append("latest") }
-                        append(" downloads to your ")
-                        withStyle(SpanStyle(color = scheme.primary)) { append("greatest") }
-                        append(" hits, play every track on ")
-                        withStyle(SpanStyle(color = scheme.primary)) { append("offlinebeats") }
-                        append(" — no internet needed!")
+                        var last = 0
+                        Regex("%(\\d)\\\$s").findAll(template).forEach { m ->
+                            append(template.substring(last, m.range.first))
+                            val word = highlights.getOrNull(m.groupValues[1].toInt() - 1).orEmpty()
+                            withStyle(SpanStyle(color = scheme.primary)) { append(word) }
+                            last = m.range.last + 1
+                        }
+                        append(template.substring(last))
                     },
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
@@ -158,7 +168,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
                     Box(Modifier.size(width = 28.dp, height = 5.dp).clip(RoundedCornerShape(50)).background(Color.White))
                 }
                 Spacer(Modifier.height(28.dp))
-                TealButton("Get Started", onGetStarted)
+                TealButton(stringResource(R.string.core_get_started), onGetStarted)
             }
         }
     }
@@ -174,7 +184,7 @@ fun GetInScreen(onBack: () -> Unit, onGuest: () -> Unit, onCreateProfile: () -> 
     val scheme = MaterialTheme.colorScheme
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding().padding(horizontal = 24.dp)) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.core_back)) }
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -185,15 +195,15 @@ fun GetInScreen(onBack: () -> Unit, onGuest: () -> Unit, onCreateProfile: () -> 
                 contentAlignment = Alignment.Center,
             ) { LogoMark(Modifier.size(120.dp)) }
             Spacer(Modifier.height(28.dp))
-            Text("Let's get you in", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text(stringResource(R.string.core_lets_get_you_in), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(28.dp))
-            OptionRow(Icons.Rounded.Person, "Create a local profile", onCreateProfile)
+            OptionRow(Icons.Rounded.Person, stringResource(R.string.core_create_local_profile), onCreateProfile)
             Spacer(Modifier.height(12.dp))
-            OptionRow(Icons.Rounded.Headphones, "Continue as guest", onGuest)
+            OptionRow(Icons.Rounded.Headphones, stringResource(R.string.core_continue_guest), onGuest)
             Spacer(Modifier.height(20.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f).height(1.dp).background(scheme.outline))
-                Text("  no account needed  ", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                Text("  ${stringResource(R.string.core_no_account_needed)}  ", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                 Box(Modifier.weight(1f).height(1.dp).background(scheme.outline))
             }
             Spacer(Modifier.height(20.dp))
@@ -201,7 +211,7 @@ fun GetInScreen(onBack: () -> Unit, onGuest: () -> Unit, onCreateProfile: () -> 
                 Icon(Icons.Rounded.OfflinePin, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "Everything stays on this device.",
+                    stringResource(R.string.core_stays_on_device),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                 )
@@ -232,17 +242,17 @@ fun ProfileSetupScreen(onBack: () -> Unit, onDone: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding().padding(horizontal = 24.dp)) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.core_back)) }
             Spacer(Modifier.height(8.dp))
             LogoMark(Modifier.size(110.dp).align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(20.dp))
-            Text("Create your profile", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text(stringResource(R.string.core_create_profile), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(28.dp))
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(40) },
                 leadingIcon = { Icon(Icons.Rounded.Person, null) },
-                placeholder = { Text("Your name") },
+                placeholder = { Text(stringResource(R.string.core_your_name)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { onDone(name) }),
@@ -250,10 +260,10 @@ fun ProfileSetupScreen(onBack: () -> Unit, onDone: (String) -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(24.dp))
-            TealButton("Continue", { onDone(name) })
+            TealButton(stringResource(R.string.core_continue), { onDone(name) })
             Spacer(Modifier.height(16.dp))
             Text(
-                "No email or password. Your name is only used to greet you, and never leaves this device.",
+                stringResource(R.string.core_profile_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

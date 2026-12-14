@@ -1,5 +1,7 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.foundation.clickable
@@ -50,7 +52,10 @@ import com.chandra.offlinebeats.data.GroupKind
 import com.chandra.offlinebeats.data.SongGroup
 import com.chandra.offlinebeats.data.formatDuration
 
-private val chips = listOf("Songs", "Folders", "Playlists", "Artists", "Albums", "Podcasts & Shows")
+private val chips = listOf(
+    R.string.browse_chip_songs, R.string.browse_folders, R.string.browse_chip_playlists,
+    R.string.browse_chip_artists, R.string.browse_chip_albums, R.string.browse_chip_podcasts_shows,
+)
 
 @Composable
 fun LibraryScreen(
@@ -72,23 +77,27 @@ fun LibraryScreen(
     var creatingFolder by remember { mutableStateOf(false) }
 
     val openGroup: (SongGroup) -> Unit = { nav.push(Route.Group(it)) }
+    val yourLiked = stringResource(R.string.browse_your_liked_songs)
+    val addNewPlaylist = stringResource(R.string.browse_add_new_playlist)
+    val allSongsTitle = stringResource(R.string.browse_all_songs)
+    val allSongsCount = stringResource(R.string.browse_song_count, songs.size)
 
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.padding(start = 20.dp, end = 8.dp, top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BrandTitle("Your Library", Modifier.weight(1f))
-            IconButton(onClick = { nav.push(Route.Search) }) { Icon(Icons.Rounded.Search, contentDescription = "Search") }
-            IconButton(onClick = { nav.push(Route.QrScan) }) { Icon(Icons.Rounded.QrCodeScanner, contentDescription = "Scan QR code") }
-            IconButton(onClick = { nav.push(Route.Export()) }) { Icon(Icons.Rounded.Inventory2, contentDescription = "Export & import") }
-            IconButton(onClick = { creatingPlaylist = true }) { Icon(Icons.Rounded.Add, contentDescription = "New playlist") }
+            BrandTitle(stringResource(R.string.browse_your_library), Modifier.weight(1f))
+            IconButton(onClick = { nav.push(Route.Search) }) { Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.browse_search)) }
+            IconButton(onClick = { nav.push(Route.QrScan) }) { Icon(Icons.Rounded.QrCodeScanner, contentDescription = stringResource(R.string.browse_cd_scan_qr)) }
+            IconButton(onClick = { nav.push(Route.Export()) }) { Icon(Icons.Rounded.Inventory2, contentDescription = stringResource(R.string.browse_cd_export_import)) }
+            IconButton(onClick = { creatingPlaylist = true }) { Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.browse_cd_new_playlist)) }
         }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
         ) {
-            itemsIndexed(chips) { i, label -> Pill(label, chip == i) { chip = i } }
+            itemsIndexed(chips) { i, label -> Pill(stringResource(label), chip == i) { chip = i } }
         }
 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -96,11 +105,11 @@ fun LibraryScreen(
                 // Songs
                 0 -> {
                     val sorted = if (newestFirst) songs.sortedByDescending { it.dateAdded } else songs
-                    val all = SongGroup("all", "All songs", "${songs.size} songs", sorted, GroupKind.Library)
-                    likedRow(liked.subtitle) { openGroup(liked) }
+                    val all = SongGroup("all", allSongsTitle, allSongsCount, sorted, GroupKind.Library)
+                    likedRow(liked.subtitle, title = yourLiked) { openGroup(liked) }
                     item {
                         SortRow(
-                            label = if (newestFirst) "Recently added" else "A – Z",
+                            label = if (newestFirst) stringResource(R.string.browse_recently_added) else stringResource(R.string.browse_sort_a_z),
                             onToggle = { newestFirst = !newestFirst },
                             onPlay = { vm.playGroup(all) },
                             onShuffle = { vm.shuffle(sorted, all) },
@@ -115,25 +124,25 @@ fun LibraryScreen(
 
                 // Folders (of playlists)
                 1 -> {
-                    addRow("Add New Playlist") { creatingPlaylist = true }
-                    likedRow("Your Liked Songs", title = "Your Liked Songs") { openGroup(liked) }
+                    addRow(addNewPlaylist) { creatingPlaylist = true }
+                    likedRow(yourLiked, title = yourLiked) { openGroup(liked) }
                     item {
                         ListRow(
-                            title = "New Folder",
-                            subtitle = "Group playlists into folders",
+                            title = stringResource(R.string.browse_new_folder),
+                            subtitle = stringResource(R.string.browse_new_folder_subtitle),
                             onClick = { creatingFolder = true },
                             leading = { TealCircleIcon(Icons.Rounded.CreateNewFolder) },
                         )
                     }
-                    item { SortLabel("Recently played") }
+                    item { SortLabel(stringResource(R.string.browse_recently_played)) }
                     if (data.folders.isEmpty()) {
-                        item { Hint("No folders yet. Create one to group playlists like “moods” or “favs”.") }
+                        item { Hint(stringResource(R.string.browse_no_folders)) }
                     }
                     items(data.folders.sortedByDescending { it.createdAt }, key = { "f${it.id}" }) { folder ->
                         val count = data.playlists.count { it.folderId == folder.id }
                         ListRow(
                             title = folder.name,
-                            subtitle = "$count playlist${if (count == 1) "" else "s"}",
+                            subtitle = stringResource(if (count == 1) R.string.browse_playlist_count_one else R.string.browse_playlist_count_other, count),
                             onClick = { nav.push(Route.FolderDetail(folder.id)) },
                             leading = { FolderTile() },
                         )
@@ -142,11 +151,11 @@ fun LibraryScreen(
 
                 // Playlists
                 2 -> {
-                    addRow("Add New Playlist") { creatingPlaylist = true }
-                    likedRow("Your Liked Songs", title = "Your Liked Songs") { openGroup(liked) }
-                    item { SortLabel("Recently updated") }
+                    addRow(addNewPlaylist) { creatingPlaylist = true }
+                    likedRow(yourLiked, title = yourLiked) { openGroup(liked) }
+                    item { SortLabel(stringResource(R.string.browse_recently_updated)) }
                     if (data.playlists.isEmpty()) {
-                        item { Hint("No playlists yet. Tap “Add New Playlist”, or use “Add to playlist” in any song's menu.") }
+                        item { Hint(stringResource(R.string.browse_no_playlists)) }
                     }
                     items(data.playlists.sortedByDescending { it.updatedAt }, key = { "p${it.id}" }) { p ->
                         val group = vm.playlistGroup(p)
@@ -161,7 +170,7 @@ fun LibraryScreen(
 
                 // Artists
                 3 -> {
-                    item { SortLabel("Recently played") }
+                    item { SortLabel(stringResource(R.string.browse_recently_played)) }
                     val recentArtists = recent.map { it.artist }.distinct()
                     val sorted = artists.sortedBy { a -> recentArtists.indexOf(a.title).let { if (it < 0) Int.MAX_VALUE else it } }
                     items(sorted, key = { it.key }) { artist ->
@@ -176,8 +185,8 @@ fun LibraryScreen(
 
                 // Albums
                 4 -> {
-                    likedRow("Your Liked Songs", title = "Your Liked Songs") { openGroup(liked) }
-                    item { SortLabel("A – Z") }
+                    likedRow(yourLiked, title = yourLiked) { openGroup(liked) }
+                    item { SortLabel(stringResource(R.string.browse_sort_a_z)) }
                     items(albums, key = { it.key }) { album ->
                         ListRow(
                             title = album.title,
@@ -190,13 +199,10 @@ fun LibraryScreen(
 
                 // Podcasts & Shows
                 else -> {
-                    item { SortLabel("A – Z") }
+                    item { SortLabel(stringResource(R.string.browse_sort_a_z)) }
                     if (shows.isEmpty()) {
                         item {
-                            Hint(
-                                "No podcasts found. Downloaded episodes saved in your phone's Podcasts folder " +
-                                    "(or tagged as podcasts) show up here."
-                            )
+                            Hint(stringResource(R.string.browse_no_podcasts))
                         }
                     }
                     items(shows, key = { it.key }) { show ->
@@ -224,16 +230,16 @@ fun LibraryScreen(
     }
     if (creatingFolder) {
         NameDialog(
-            title = "New folder",
-            placeholder = "Folder name, e.g. moods",
-            confirm = "Create",
+            title = stringResource(R.string.browse_new_folder_dialog),
+            placeholder = stringResource(R.string.browse_folder_name_hint),
+            confirm = stringResource(R.string.browse_create),
             onConfirm = { creatingFolder = false; vm.createFolder(it) },
             onDismiss = { creatingFolder = false },
         )
     }
 }
 
-private fun LazyListScope.likedRow(subtitle: String, title: String = "Your Liked Songs", onClick: () -> Unit) {
+private fun LazyListScope.likedRow(subtitle: String, title: String, onClick: () -> Unit) {
     item {
         ListRow(
             title = title,
@@ -286,7 +292,7 @@ private fun SortRow(label: String, onToggle: () -> Unit, onPlay: () -> Unit, onS
             .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Sort by", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.browse_sort_by), style = MaterialTheme.typography.labelLarge)
         Spacer(Modifier.weight(1f))
         Row(
             Modifier
@@ -314,17 +320,17 @@ fun GroupDetailScreen(
     onPlay: (SongGroup, Int) -> Unit,
     onShuffle: (SongGroup) -> Unit,
     headerActions: @Composable () -> Unit = {},
-    emptyText: String = "Nothing here yet.",
+    emptyText: String = stringResource(R.string.browse_nothing_here),
     footer: (LazyListScope.() -> Unit)? = null,
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Box(Modifier.fillMaxWidth()) {
                 IconButton(onClick = nav::back, modifier = Modifier.padding(4.dp)) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.browse_cd_back))
                 }
                 Text(
-                    "FROM “${group.kind.label.uppercase()}”",
+                    stringResource(R.string.browse_from_kind, stringResource(group.kind.labelRes).uppercase()),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

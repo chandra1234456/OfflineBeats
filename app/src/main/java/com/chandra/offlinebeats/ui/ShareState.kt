@@ -8,7 +8,7 @@ import java.io.File
 sealed interface ExportState {
     data object Idle : ExportState
     data class Working(val done: Int, val total: Int) : ExportState
-    data class Ready(val file: File, val type: PackType, val songCount: Int, val playlistCount: Int) : ExportState
+    data class Ready(val file: File, val type: PackType, val songCount: Int, val playlistCount: Int, val includeAudio: Boolean = true) : ExportState
     data class Failed(val message: String) : ExportState
 }
 
@@ -23,7 +23,18 @@ data class ImportSummary(
     val playlistsReplaced: Int,
     val playlistsSkipped: Int,
     val canUndo: Boolean,
+    /** Set when the pack came from a phone-to-phone transfer: what happened to the received file. */
+    val received: ReceivedCleanup? = null,
 )
+
+enum class ReceivedCleanup {
+    /** Everything imported: the temporary package was deleted. */
+    Removed,
+    /** Everything imported, but the file couldn't be deleted (the import itself is fine). */
+    RemoveFailed,
+    /** Partial selection or some failures: kept so the user can import the rest or retry. */
+    Kept,
+}
 
 sealed interface ImportState {
     data object Idle : ImportState

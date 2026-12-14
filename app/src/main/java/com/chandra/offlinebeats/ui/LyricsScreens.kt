@@ -1,6 +1,8 @@
 package com.chandra.offlinebeats.ui
 
 import android.content.ClipData
+import androidx.compose.ui.res.stringResource
+import com.chandra.offlinebeats.R
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -88,7 +90,7 @@ fun EditLyricsScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Lyrics", onBack = nav::back) {
+            TopBar(stringResource(R.string.player_lyrics), onBack = nav::back) {
                 TextButton(
                     onClick = {
                         AppLanguage.entries.forEach { l ->
@@ -98,10 +100,10 @@ fun EditLyricsScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
                         nav.back()
                     },
                     enabled = changed,
-                ) { Text("Save", color = if (changed) scheme.primary else scheme.onSurfaceVariant) }
+                ) { Text(stringResource(R.string.player_save), color = if (changed) scheme.primary else scheme.onSurfaceVariant) }
             }
             if (song == null) {
-                CenterMessage { Text("This song is no longer on the device.") }
+                CenterMessage { Text(stringResource(R.string.player_song_missing)) }
                 return@Column
             }
             Text(
@@ -126,7 +128,7 @@ fun EditLyricsScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
             OutlinedTextField(
                 value = drafts[lang].orEmpty(),
                 onValueChange = { drafts[lang] = it },
-                placeholder = { Text("Type or paste the ${lang.englishName} lyrics here") },
+                placeholder = { Text(stringResource(R.string.player_lyrics_placeholder, lang.nativeName)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
@@ -141,15 +143,15 @@ fun EditLyricsScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 embedded?.let { text ->
-                    TextButton(onClick = { drafts[lang] = text }) { Text("Use lyrics from the file", color = scheme.primary) }
+                    TextButton(onClick = { drafts[lang] = text }) { Text(stringResource(R.string.player_use_file_lyrics), color = scheme.primary) }
                 }
                 Spacer(Modifier.weight(1f))
                 if (drafts[lang].orEmpty().isNotEmpty()) {
-                    TextButton(onClick = { drafts[lang] = "" }) { Text("Clear", color = scheme.error) }
+                    TextButton(onClick = { drafts[lang] = "" }) { Text(stringResource(R.string.player_clear), color = scheme.error) }
                 }
             }
             Text(
-                "Saved on this phone only. The audio file isn't changed. Lyrics travel with songpacks you export.",
+                stringResource(R.string.player_lyrics_saved_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
@@ -197,9 +199,9 @@ fun LyricImageScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
-            TopBar("Share lyrics", onBack = nav::back)
+            TopBar(stringResource(R.string.player_share_lyrics), onBack = nav::back)
             if (song == null) {
-                CenterMessage { Text("This song is no longer on the device.") }
+                CenterMessage { Text(stringResource(R.string.player_song_missing)) }
                 return@Column
             }
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -214,13 +216,13 @@ fun LyricImageScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
                         val bmp = image
                         if (bmp == null) {
                             Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
-                                if (chosen.isBlank()) Text("Pick some lines below", color = scheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                                if (chosen.isBlank()) Text(stringResource(R.string.player_pick_lines), color = scheme.onSurfaceVariant, textAlign = TextAlign.Center)
                                 else CircularProgressIndicator(color = scheme.primary)
                             }
                         } else {
                             Image(
                                 bmp.asImageBitmap(),
-                                contentDescription = "Lyric image preview",
+                                contentDescription = stringResource(R.string.player_cd_lyric_preview),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(14.dp))
@@ -229,17 +231,17 @@ fun LyricImageScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
                         }
                     }
                 }
-                item { OptionRow("Look", CardStyle.entries, style, { it.label }) { style = it } }
-                item { OptionRow("Size", CardShape.entries, shape, { it.label }) { shape = it } }
-                item { OptionRow("Font", CardFont.entries, font, { it.label }) { font = it } }
+                item { OptionRow(stringResource(R.string.player_look), CardStyle.entries, style, { stringResource(it.labelRes) }) { style = it } }
+                item { OptionRow(stringResource(R.string.player_info_size), CardShape.entries, shape, { stringResource(it.labelRes) }) { shape = it } }
+                item { OptionRow(stringResource(R.string.player_font), CardFont.entries, font, { stringResource(it.labelRes) }) { font = it } }
                 val versions = lyrics?.saved?.keys.orEmpty()
                 if (versions.size > 1) {
-                    item { OptionRow("Lyrics language", versions.toList(), versionKey ?: lyrics?.language ?: versions.first(), { it.nativeName }) { versionKey = it } }
+                    item { OptionRow(stringResource(R.string.player_lyrics_language), versions.toList(), versionKey ?: lyrics?.language ?: versions.first(), { it.nativeName }) { versionKey = it } }
                 }
                 if (lines.isEmpty()) {
                     item {
                         Text(
-                            "This song has no lyrics yet. Type a line to share, or add the full lyrics.",
+                            stringResource(R.string.player_no_lyrics_type),
                             style = MaterialTheme.typography.bodyMedium,
                             color = scheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
@@ -247,20 +249,20 @@ fun LyricImageScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
                         OutlinedTextField(
                             value = custom,
                             onValueChange = { custom = it.take(300) },
-                            placeholder = { Text("A line you love…") },
+                            placeholder = { Text(stringResource(R.string.player_line_placeholder)) },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp),
                             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = scheme.primary),
                         )
                         TextButton(onClick = { nav.push(Route.EditLyrics(songId)) }, modifier = Modifier.padding(start = 8.dp)) {
-                            Text("Add lyrics", color = scheme.primary)
+                            Text(stringResource(R.string.player_add_lyrics), color = scheme.primary)
                         }
                     }
                 } else {
                     item {
                         Text(
-                            "Tap lines to include (${picked.size} selected)",
+                            stringResource(R.string.player_tap_lines, picked.size),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp),
                         )
@@ -313,7 +315,7 @@ fun LyricImageScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
                 ) {
                     Icon(Icons.Rounded.Share, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Share", color = scheme.primary)
+                    Text(stringResource(R.string.player_share), color = scheme.primary)
                 }
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
                     OutlinedButton(
@@ -321,14 +323,14 @@ fun LyricImageScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
                             bmp?.let {
                                 scope.launch {
                                     val ok = withContext(Dispatchers.IO) { LyricImage.saveToGallery(context, it, name) }
-                                    notice = if (ok) "Saved to Pictures/OfflineBeats." else "Couldn't save the picture."
+                                    notice = context.getString(if (ok) R.string.player_saved_gallery else R.string.player_save_failed)
                                 }
                             }
                         },
                         enabled = bmp != null,
                         border = BorderStroke(1.dp, scheme.primary),
                         modifier = Modifier.height(52.dp),
-                    ) { Icon(Icons.Rounded.Save, contentDescription = "Save to gallery", tint = scheme.primary) }
+                    ) { Icon(Icons.Rounded.Save, contentDescription = stringResource(R.string.player_cd_save_gallery), tint = scheme.primary) }
                 }
             }
         }
@@ -336,7 +338,7 @@ fun LyricImageScreen(vm: MusicViewModel, nav: Navigator, songId: Long) {
 }
 
 @Composable
-private fun <T> OptionRow(title: String, options: List<T>, selected: T, label: (T) -> String, onPick: (T) -> Unit) {
+private fun <T> OptionRow(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onPick: (T) -> Unit) {
     Column(Modifier.padding(top = 10.dp)) {
         Text(
             title,
@@ -371,9 +373,9 @@ private suspend fun shareImage(context: Context, bitmap: Bitmap, name: String, t
         targetPackage?.let { setPackage(it) }
     }
     runCatching {
-        context.startActivity(if (targetPackage != null) send else Intent.createChooser(send, "Share lyrics"))
+        context.startActivity(if (targetPackage != null) send else Intent.createChooser(send, context.getString(R.string.player_share_lyrics)))
     }.onFailure {
         // WhatsApp missing or refused: fall back to the share sheet.
-        if (targetPackage != null) runCatching { context.startActivity(Intent.createChooser(send.setPackage(null), "Share lyrics")) }
+        if (targetPackage != null) runCatching { context.startActivity(Intent.createChooser(send.setPackage(null), context.getString(R.string.player_share_lyrics))) }
     }
 }

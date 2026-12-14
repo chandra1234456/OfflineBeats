@@ -1,5 +1,9 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import com.chandra.offlinebeats.ui.theme.Brand
 import android.Manifest
 import android.content.Intent
@@ -56,6 +60,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
+import com.chandra.offlinebeats.R
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,7 +88,7 @@ fun OfflineBeatsApp(vm: MusicViewModel = viewModel()) {
 
     when (stage) {
         Stage.Splash -> SplashScreen { stage = if (onboarded) Stage.Main else Stage.Welcome }
-        Stage.Welcome -> WelcomeScreen { stage = Stage.GetIn }
+        Stage.Welcome -> IntroScreen(vm) { stage = Stage.GetIn }
         Stage.GetIn -> {
             BackHandler { stage = Stage.Welcome }
             GetInScreen(
@@ -233,7 +239,7 @@ private fun MainScreen(vm: MusicViewModel) {
                     !hasScanned || (scanning && songs.isEmpty() && shows.isEmpty()) -> CenterMessage {
                         CircularProgressIndicator()
                         Spacer(Modifier.height(16.dp))
-                        Text("Scanning your device for music…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.core_scanning), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     songs.isEmpty() && shows.isEmpty() && shellRoute == null -> EmptyLibrary(onRescan = vm::scanLibrary)
@@ -253,12 +259,29 @@ private fun MainScreen(vm: MusicViewModel) {
             label = "overlay",
         ) { route ->
             if (route != null) {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                // The player paints its own background so the screen below shows while it's swiped down.
+                val bg = if (route == Route.NowPlaying) Modifier else Modifier.background(MaterialTheme.colorScheme.background)
+                Box(Modifier.fillMaxSize().then(bg)) {
                     Overlay(vm, nav, route, player, current, current != null && current.id in liked)
                 }
             }
         }
+        NoticeSnackbar(vm, Modifier.align(Alignment.BottomCenter).padding(bottom = 150.dp))
     }
+}
+
+/** Short messages such as "will be hidden after this song", with Undo. */
+@Composable
+private fun NoticeSnackbar(vm: MusicViewModel, modifier: Modifier) {
+    val notice by vm.notice.collectAsStateWithLifecycle()
+    val host = remember { SnackbarHostState() }
+    val undo = stringResource(R.string.player_undo)
+    LaunchedEffect(notice) {
+        val text = notice ?: return@LaunchedEffect
+        val result = host.showSnackbar(text, actionLabel = undo, duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) vm.cancelPendingHide() else vm.clearNotice()
+    }
+    SnackbarHost(host, modifier.safeDrawingPadding())
 }
 
 /** Screens shown inside the shell (bottom bar and mini player stay visible). */
@@ -274,7 +297,7 @@ private fun ShellRoute(vm: MusicViewModel, nav: Navigator, route: Route, player:
                 isPlaying = player.isPlaying,
                 onPlay = vm::playGroup,
                 onShuffle = { vm.shuffle(it.songs, it) },
-                emptyText = if (group.key == "liked") "Tap ♡ on any song to add it to your Liked Songs." else "Nothing here yet.",
+                emptyText = if (group.key == "liked") stringResource(R.string.core_liked_empty) else stringResource(R.string.core_nothing_here),
             )
         }
         is Route.PlaylistDetail -> PlaylistDetailScreen(vm, nav, route.id, player.currentSongId, player.isPlaying)
@@ -282,13 +305,13 @@ private fun ShellRoute(vm: MusicViewModel, nav: Navigator, route: Route, player:
         Route.Search -> SearchScreen(vm, nav, player.currentSongId, player.isPlaying)
         Route.DeviceFolders -> {
             val folders by vm.deviceFolders.collectAsStateWithLifecycle()
-            GroupListScreen("Device Folders", folders, folderStyle = true, nav = nav, empty = "No folders with music found.")
+            GroupListScreen(stringResource(R.string.core_device_folders), folders, folderStyle = true, nav = nav, empty = stringResource(R.string.core_no_folders))
         }
         Route.Podcasts -> {
             val shows by vm.shows.collectAsStateWithLifecycle()
             GroupListScreen(
-                "Podcasts & Shows", shows, folderStyle = false, nav = nav,
-                empty = "No podcasts found. Episodes saved in your phone's Podcasts folder show up here.",
+                stringResource(R.string.core_podcasts_shows), shows, folderStyle = false, nav = nav,
+                empty = stringResource(R.string.core_no_podcasts),
             )
         }
         else -> Unit
@@ -346,6 +369,9 @@ private fun Overlay(
         Route.Import -> ImportScreen(vm, nav)
         is Route.QrShare -> QrShareScreen(vm, nav, route.songId, route.playlistId)
         Route.QrScan -> QrScanScreen(vm, nav)
+        Route.NearbySend -> NearbySendScreen(vm, nav)
+        is Route.Legal -> LegalScreen(nav, route.doc)
+        is Route.NearbyReceive -> NearbyReceiveScreen(vm, nav, route.invite)
         is Route.EditLyrics -> EditLyricsScreen(vm, nav, route.songId)
         is Route.LyricImage -> LyricImageScreen(vm, nav, route.songId)
         Route.Language -> LanguageScreen(vm, nav)
@@ -359,15 +385,15 @@ private fun EmptyLibrary(onRescan: () -> Unit) {
     CenterMessage {
         Icon(Icons.Rounded.LibraryMusic, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(16.dp))
-        Text("No music on this device yet", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.core_no_music_title), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Copy MP3, FLAC, M4A or OGG files into your phone's Music or Download folder, then rescan.",
+            stringResource(R.string.core_no_music_body),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onRescan) { Text("Rescan device") }
+        Button(onClick = onRescan) { Text(stringResource(R.string.core_rescan)) }
     }
 }
 
@@ -389,24 +415,24 @@ private fun PermissionScreen(showSettings: Boolean, onGrant: () -> Unit, onOpenS
                 contentAlignment = Alignment.Center,
             ) { LogoMark(Modifier.size(110.dp)) }
             Spacer(Modifier.height(28.dp))
-            Text("Let's find your music", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.core_perm_title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             Text(
-                "OfflineBeats plays the songs already on your phone.\nNo account. No internet. No data used.",
+                stringResource(R.string.core_perm_body),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = scheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(36.dp))
             if (showSettings) {
-                TealButton("Open app settings", onOpenSettings)
-                TextButton(onClick = onGrant) { Text("Try again") }
+                TealButton(stringResource(R.string.core_open_settings), onOpenSettings)
+                TextButton(onClick = onGrant) { Text(stringResource(R.string.core_try_again)) }
             } else {
-                TealButton("Allow access to my music", onGrant)
+                TealButton(stringResource(R.string.core_allow_access), onGrant)
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Needed only to read audio files stored on this device.",
+                stringResource(R.string.core_perm_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

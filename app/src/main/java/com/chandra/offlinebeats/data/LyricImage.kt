@@ -20,23 +20,30 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.Size
+import androidx.annotation.StringRes
+import com.chandra.offlinebeats.R
 import java.io.File
 
 /** Look of a lyric card. [dark] decides white or dark text. */
-enum class CardStyle(val label: String, val dark: Boolean) {
-    AlbumArt("Album art", true),
-    Accent("Accent", true),
-    Sunset("Sunset", true),
-    Midnight("Midnight", true),
-    Paper("Paper", false),
+enum class CardStyle(val label: String, val dark: Boolean, @StringRes val labelRes: Int) {
+    AlbumArt("Album art", true, R.string.core_card_album_art),
+    Accent("Accent", true, R.string.core_card_accent),
+    Sunset("Sunset", true, R.string.core_card_sunset),
+    Midnight("Midnight", true, R.string.core_card_midnight),
+    Paper("Paper", false, R.string.core_card_paper),
 }
 
-enum class CardShape(val label: String, val width: Int, val height: Int) {
-    Square("Square", 1080, 1080),
-    Story("Status / Story", 1080, 1920),
+enum class CardShape(val label: String, val width: Int, val height: Int, @StringRes val labelRes: Int) {
+    Square("Square", 1080, 1080, R.string.core_card_square),
+    Story("Status / Story", 1080, 1920, R.string.core_card_story),
 }
 
-enum class CardFont(val label: String) { Modern("Modern"), Classic("Classic"), Condensed("Condensed"), Mono("Mono") }
+enum class CardFont(val label: String, @StringRes val labelRes: Int) {
+    Modern("Modern", R.string.core_font_modern),
+    Classic("Classic", R.string.core_font_classic),
+    Condensed("Condensed", R.string.core_font_condensed),
+    Mono("Mono", R.string.core_font_mono),
+}
 
 data class CardSpec(
     val lines: String,

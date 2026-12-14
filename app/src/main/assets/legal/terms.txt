@@ -1,0 +1,23 @@
+# Acceptance of terms
+By installing or using OfflineBeats you agree to these Terms & Conditions. If you do not agree, please do not use the app.
+
+# The service
+OfflineBeats plays audio files already stored on your device and lets you organise, export and share them. It works without the internet and provides no music of its own.
+
+# Your content
+You are responsible for the music and other files you play, import, export or share with OfflineBeats, and for having the right to use and share them. Do not use the app to share content you do not have permission to distribute.
+
+# Acceptable use
+Use OfflineBeats only on devices you own or are allowed to use, and in line with local laws. You may not decompile, reverse-engineer, modify or redistribute the app without permission.
+
+# No warranty
+OfflineBeats is provided "as is", without warranties of any kind. We do our best to keep your files safe, but please keep backups of music that matters to you.
+
+# Limitation of liability
+To the fullest extent the law allows, the developer is not liable for any indirect, incidental or consequential damages arising from use of, or inability to use, the app.
+
+# Changes to these terms
+These terms may change with an app update. Continuing to use the app after an update means you accept the revised terms.
+
+# Contact
+Questions about these terms: {email}
