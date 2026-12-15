@@ -62,7 +62,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** Musium "Create New": full-screen gradient, title field, privacy, Cancel / Create. */
+/** "Create New": full-screen gradient, title field, privacy, Cancel / Create. */
 @Composable
 fun CreatePlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
@@ -291,7 +291,7 @@ fun FolderDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long) {
     }
 }
 
-/** Musium "Add to Playlist": New Playlist button, search, list of playlists. */
+/** "Add to Playlist": New Playlist button, search, list of playlists. */
 @Composable
 fun AddToPlaylistScreen(vm: MusicViewModel, nav: Navigator, songIds: List<Long>) {
     val data by vm.playlistData.collectAsStateWithLifecycle()

@@ -8,7 +8,10 @@ OfflineBeats plays audio files already stored on your device and lets you organi
 You are responsible for the music and other files you play, import, export or share with OfflineBeats, and for having the right to use and share them. Do not use the app to share content you do not have permission to distribute.
 
 # Acceptable use
-Use OfflineBeats only on devices you own or are allowed to use, and in line with local laws. You may not decompile, reverse-engineer, modify or redistribute the app without permission.
+Use OfflineBeats only on devices you own or are allowed to use, and in line with local laws. You may not decompile, reverse-engineer, modify or redistribute the app without permission, except where an open-source licence listed in Settings › About › Open-source licences gives you that right for its component.
+
+# Audio Enhancer
+The Audio Enhancer creates new MP3 copies of songs you choose and can reduce steady background noise. Converting a song to 320 kbps cannot restore detail that was lost when it was saved at a lower quality. Enhanced copies are subject to the same rights as the originals, and the originals are never changed.
 
 # No warranty
 OfflineBeats is provided "as is", without warranties of any kind. We do our best to keep your files safe, but please keep backups of music that matters to you.

@@ -16,4 +16,7 @@
     <string name="about_english_only">यह दस्तावेज़ अभी केवल अंग्रेज़ी में है।</string>
     <string name="about_view_online">प्रकाशित संस्करण ऑनलाइन देखें</string>
     <string name="about_opens_browser">आपके ब्राउज़र में खुलेगा। OfflineBeats खुद कभी ऑनलाइन नहीं जाता।</string>
+    <string name="about_licences">ओपन-सोर्स लाइसेंस</string>
+    <string name="about_licences_desc">इस ऐप में इस्तेमाल लाइब्रेरी और फ़ॉन्ट</string>
+    <string name="about_licences_intro">OfflineBeats इन घटकों से बना है। लाइसेंस (अंग्रेज़ी में) पढ़ने के लिए किसी पर टैप करें।</string>
 </resources>

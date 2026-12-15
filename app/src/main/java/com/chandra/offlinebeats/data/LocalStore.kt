@@ -36,7 +36,7 @@ class LocalStore(context: Context) {
         get() = prefs.getBoolean(KEY_SKIP_SHORT, true)
         set(value) = prefs.edit { putBoolean(KEY_SKIP_SHORT, value) }
 
-    /** 0 = follow system, 1 = light, 2 = dark (default: dark, the Musium look). */
+    /** 0 = follow system, 1 = light, 2 = dark (default: dark). */
     var themeMode: Int
         get() = prefs.getInt(KEY_THEME, 2)
         set(value) = prefs.edit { putInt(KEY_THEME, value) }

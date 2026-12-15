@@ -16,4 +16,7 @@
     <string name="about_english_only"></string>
     <string name="about_view_online">View the published version online</string>
     <string name="about_opens_browser">Opens in your browser. OfflineBeats itself never goes online.</string>
+    <string name="about_licences">Open-source licences</string>
+    <string name="about_licences_desc">Libraries and fonts used in this app</string>
+    <string name="about_licences_intro">OfflineBeats is built with these components. Tap one to read its licence (in English).</string>
 </resources>

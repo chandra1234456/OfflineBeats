@@ -98,7 +98,7 @@ import java.text.DateFormat
 import java.util.Date
 import kotlin.math.roundToInt
 
-/** Musium "Menu": song actions in a full-screen sheet. */
+/** "Menu": song actions in a full-screen sheet. */
 @Composable
 fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId: Long?) {
     val song = vm.songById(songId)
@@ -206,7 +206,7 @@ private val sleepOptions = listOf(
     SleepOption(R.string.player_sleep_1_hour, 60 * 60),
 )
 
-/** Musium "Sleep timer": "Stop audio in" list, with the running timer shown as a ring. */
+/** "Sleep timer": "Stop audio in" list, with the running timer shown as a ring. */
 @Composable
 fun SleepTimerScreen(vm: MusicViewModel, nav: Navigator) {
     val state by vm.player.collectAsStateWithLifecycle()
@@ -389,7 +389,7 @@ private fun readTechnicalInfo(context: android.content.Context, song: Song): Map
     }
 }
 
-/** Musium "Queue": now playing, next in queue, next from the album / playlist; select, remove, reorder. */
+/** "Queue": now playing, next in queue, next from the album / playlist; select, remove, reorder. */
 @Composable
 fun QueueScreen(vm: MusicViewModel, nav: Navigator) {
     val queue by vm.queue.collectAsStateWithLifecycle()

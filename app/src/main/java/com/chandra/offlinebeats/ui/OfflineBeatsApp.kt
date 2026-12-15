@@ -379,6 +379,7 @@ private fun Overlay(
         Route.QrScan -> QrScanScreen(vm, nav)
         Route.NearbySend -> NearbySendScreen(vm, nav)
         is Route.Legal -> LegalScreen(nav, route.doc)
+        Route.Licences -> LicencesScreen(nav)
         Route.Enhancer -> EnhancerScreen(vm, nav)
         Route.EnhancerPick -> EnhancerPickScreen(vm, nav)
         is Route.EnhancerSong -> EnhancerSongScreen(vm, nav, route.songId)

@@ -91,7 +91,7 @@ fun EqualizerScreen(nav: Navigator) {
             }
 
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                // Output device (read-only label, like Musium's picker)
+                // Output device (read-only label)
                 Surface(
                     shape = RoundedCornerShape(6.dp),
                     color = scheme.surfaceContainerHigh,

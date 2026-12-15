@@ -5,13 +5,18 @@ OfflineBeats is a music player for songs that are already stored on your phone. 
 None. OfflineBeats has no accounts, no analytics, no advertising and no crash reporting. We do not collect, store or transmit any personal information.
 
 # Data stored on your phone
-To work, the app keeps the following only on your device: your profile name (optional), liked songs, playlists, hidden songs, listening history and stats, lyrics you add, and your appearance and language settings. It all stays in the app's private storage and is removed when you clear the app's storage or uninstall it.
+To work, the app keeps the following only on your device: your profile name (optional), liked songs, playlists, hidden songs, listening history and stats, lyrics you add, your appearance and language settings, and the Audio Enhancer's to-do list and settings. It all stays in the app's private storage and is removed when you clear the app's storage or uninstall it.
+
+Enhanced copies made with the Audio Enhancer are saved as new music files in Music/Processed, where other music apps can see them. They are not removed when you uninstall the app; delete them like any other song if you no longer want them. Your original files are never changed.
 
 # Permissions
 • Music and audio: to find and play songs on your phone.
-• Notifications: to show playback controls.
+• Notifications: to show playback controls, and the progress of the Audio Enhancer while it converts songs in the background.
 • Camera: only while you scan a QR code; no pictures are saved.
 • Nearby devices (Bluetooth, Wi-Fi, and location on older Android versions): only during a phone-to-phone transfer that you start, to connect directly to the other phone. No location is recorded.
+
+# Google Play services
+Phone-to-phone transfer uses the Nearby Connections service of Google Play services, which is already on your phone. It connects the two phones directly; OfflineBeats does not send your data to Google or anyone else. Google Play services itself is covered by Google's Privacy Policy: https://policies.google.com/privacy
 
 # Sharing
 Songs, playlists, songpacks and lyric images leave your phone only when you choose to share them, through Android's share sheet or a direct phone-to-phone transfer that both people approve.

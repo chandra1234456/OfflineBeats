@@ -16,4 +16,7 @@
     <string name="about_english_only">ಈ ದಾಖಲೆ ಸದ್ಯ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇದೆ.</string>
     <string name="about_view_online">ಪ್ರಕಟಿತ ಆವೃತ್ತಿಯನ್ನು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ನೋಡಿ</string>
     <string name="about_opens_browser">ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ. OfflineBeats ಎಂದಿಗೂ ಆನ್‌ಲೈನ್‌ಗೆ ಹೋಗುವುದಿಲ್ಲ.</string>
+    <string name="about_licences">ಓಪನ್-ಸೋರ್ಸ್ ಪರವಾನಗಿಗಳು</string>
+    <string name="about_licences_desc">ಈ ಆ್ಯಪ್‌ನಲ್ಲಿ ಬಳಸಿದ ಲೈಬ್ರರಿಗಳು ಮತ್ತು ಫಾಂಟ್‌ಗಳು</string>
+    <string name="about_licences_intro">OfflineBeats ಈ ಘಟಕಗಳಿಂದ ನಿರ್ಮಿತವಾಗಿದೆ. ಪರವಾನಗಿ (ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ) ಓದಲು ಒಂದನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
 </resources>

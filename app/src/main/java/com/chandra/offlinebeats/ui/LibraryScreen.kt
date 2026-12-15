@@ -310,7 +310,7 @@ private fun SortRow(label: String, onToggle: () -> Unit, onPlay: () -> Unit, onS
     }
 }
 
-/** Album / artist / folder / mix / genre / show page, like the Musium playlist screen. */
+/** Album / artist / folder / mix / genre / show page. */
 @Composable
 fun GroupDetailScreen(
     group: SongGroup,

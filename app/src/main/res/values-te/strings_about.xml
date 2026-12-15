@@ -16,4 +16,7 @@
     <string name="about_english_only">ఈ పత్రం ప్రస్తుతం ఇంగ్లీష్‌లో మాత్రమే ఉంది.</string>
     <string name="about_view_online">ప్రచురించిన వెర్షన్‌ను ఆన్‌లైన్‌లో చూడండి</string>
     <string name="about_opens_browser">మీ బ్రౌజర్‌లో తెరుచుకుంటుంది. OfflineBeats ఎప్పుడూ ఆన్‌లైన్‌కు వెళ్లదు.</string>
+    <string name="about_licences">ఓపెన్-సోర్స్ లైసెన్స్‌లు</string>
+    <string name="about_licences_desc">ఈ యాప్‌లో వాడిన లైబ్రరీలు, ఫాంట్‌లు</string>
+    <string name="about_licences_intro">OfflineBeats ఈ భాగాలతో తయారైంది. దాని లైసెన్స్ (ఇంగ్లీష్‌లో) చదవడానికి ఒకదాన్ని నొక్కండి.</string>
 </resources>

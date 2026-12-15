@@ -2,7 +2,7 @@ package com.chandra.offlinebeats.ui
 
 import com.chandra.offlinebeats.data.SongGroup
 
-/** Bottom navigation tabs, as in the Musium design. */
+/** Bottom navigation tabs. */
 enum class Tab { Home, Explore, Library }
 
 /**
@@ -40,6 +40,7 @@ sealed interface Route {
     data object QrScan : Route { override val fullScreen = true }
     data object NearbySend : Route { override val fullScreen = true }
     data class Legal(val doc: LegalDoc) : Route { override val fullScreen = true }
+    data object Licences : Route { override val fullScreen = true }
     data object Enhancer : Route { override val fullScreen = true }
     data object EnhancerPick : Route { override val fullScreen = true }
     data class EnhancerSong(val songId: Long) : Route { override val fullScreen = true }

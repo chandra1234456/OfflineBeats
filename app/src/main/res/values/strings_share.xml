@@ -149,4 +149,5 @@
     <string name="share_with_playlist">with playlist</string>
     <string name="share_writing_playlists">Writing playlists</string>
     <string name="share_yours">Yours</string>
+    <string name="share_rights_note">Share only music you own or have the right to share.</string>
 </resources>

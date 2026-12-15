@@ -16,4 +16,7 @@
     <string name="about_english_only">இந்த ஆவணம் தற்போது ஆங்கிலத்தில் மட்டுமே உள்ளது.</string>
     <string name="about_view_online">வெளியிடப்பட்ட பதிப்பை ஆன்லைனில் காண்க</string>
     <string name="about_opens_browser">உங்கள் பிரவுசரில் திறக்கும். OfflineBeats ஒருபோதும் ஆன்லைனுக்குச் செல்லாது.</string>
+    <string name="about_licences">திறந்த மூல உரிமங்கள்</string>
+    <string name="about_licences_desc">இந்த ஆப்பில் பயன்படுத்திய நூலகங்கள், எழுத்துருக்கள்</string>
+    <string name="about_licences_intro">OfflineBeats இந்தக் கூறுகளால் உருவானது. உரிமத்தை (ஆங்கிலத்தில்) படிக்க ஒன்றைத் தட்டவும்.</string>
 </resources>

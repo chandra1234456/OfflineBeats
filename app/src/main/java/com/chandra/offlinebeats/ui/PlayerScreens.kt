@@ -240,7 +240,7 @@ private fun rememberSwipeDownToClose(onClose: () -> Unit): SwipeDownState {
     return remember { SwipeDownState(scope) { latest() } }
 }
 
-/** Musium "Song" screen. */
+/** "Song" screen. */
 @Composable
 fun NowPlayingScreen(vm: MusicViewModel, nav: Navigator, song: Song, state: PlayerUiState, liked: Boolean) {
     val scheme = MaterialTheme.colorScheme

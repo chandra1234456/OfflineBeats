@@ -19,8 +19,6 @@ import com.chandra.offlinebeats.ui.MusicViewModel
 import com.chandra.offlinebeats.ui.OfflineBeatsApp
 import com.chandra.offlinebeats.ui.theme.OfflineBeatsTheme
 import java.util.Locale
-//Design
-//https://www.figma.com/community/file/1143115506742537849/musium-music-app-ui
 class MainActivity : ComponentActivity() {
 
     private val vm: MusicViewModel by viewModels()

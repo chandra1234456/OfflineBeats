@@ -280,7 +280,7 @@ fun NameDialog(
     )
 }
 
-/** Shuffle (outlined) + big round teal Play, as on the Musium playlist screen. */
+/** Shuffle (outlined) + big round teal Play. */
 @Composable
 fun PlayControls(onPlay: () -> Unit, onShuffle: () -> Unit, modifier: Modifier = Modifier) {
     Row(

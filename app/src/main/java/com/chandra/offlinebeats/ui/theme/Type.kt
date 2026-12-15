@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.sp
 /*
  * Type system — built only from the phone's own font (Roboto / the system sans),
  * so nothing is downloaded. Character comes from weight, size and tracking:
- *  • Display & headlines: heavy (ExtraBold/Bold) with tight, slightly negative tracking — punchy like Musium.
+ *  • Display & headlines: heavy (ExtraBold/Bold) with tight, slightly negative tracking — punchy.
  *  • Titles: SemiBold, neutral tracking — song names, section headers.
  *  • Body: Regular with generous line height for lists and lyrics.
  *  • Labels: Medium/SemiBold with open tracking — small caps-style captions ("PLAYING FROM").

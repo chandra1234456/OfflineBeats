@@ -91,7 +91,7 @@ fun SplashScreen(onDone: () -> Unit) {
     }
 }
 
-/** Teal gradient note inside a ring, after the Musium logo shape. */
+/** Teal gradient note inside a ring. */
 @Composable
 fun LogoMark(modifier: Modifier = Modifier) {
     val teal = MaterialTheme.colorScheme.primary
@@ -175,7 +175,7 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
 }
 
 /**
- * "Let's get you in". Musium signs in with Google / Facebook / Apple; OfflineBeats has no
+ * "Let's get you in". Many apps sign in with Google / Facebook / Apple; OfflineBeats has no
  * accounts (that would need the internet), so you either continue as a guest or set a profile
  * name that stays on the device.
  */
@@ -235,7 +235,7 @@ private fun OptionRow(icon: ImageVector, text: String, onClick: () -> Unit) {
     }
 }
 
-/** Musium's "Login to your account", as a local profile: just a name, saved on the device. */
+/** "Login to your account" as a local profile: just a name, saved on the device. */
 @Composable
 fun ProfileSetupScreen(onBack: () -> Unit, onDone: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }

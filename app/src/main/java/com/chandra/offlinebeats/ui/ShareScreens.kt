@@ -320,6 +320,8 @@ private fun ExportReview(
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(12.dp))
+            RightsNote()
             if (error != null) {
                 Spacer(Modifier.height(12.dp))
                 Text(error, color = scheme.error, style = MaterialTheme.typography.bodyMedium)

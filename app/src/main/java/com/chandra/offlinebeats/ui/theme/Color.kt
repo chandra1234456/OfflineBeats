@@ -9,7 +9,7 @@ val TealDeep = Color(0xFF00505B)
 val TealInk = Color(0xFF00727F)      // teal dark enough for text on light backgrounds
 val TealMist = Color(0xFFD5F3F5)     // pale teal wash for light-theme containers
 
-// ── Dark theme: the Musium look, teal on near-black ──────────────────
+// ── Dark theme: teal on near-black ──────────────────
 val Ink = Color(0xFF121212)        // app background
 val InkRaised = Color(0xFF1E1E1E)  // cards, rows
 val InkHigh = Color(0xFF2A2A2A)    // chips, sheets

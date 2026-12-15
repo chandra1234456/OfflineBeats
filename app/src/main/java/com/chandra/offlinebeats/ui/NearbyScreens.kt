@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.Copyright
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -165,6 +166,24 @@ fun NearbySendScreen(vm: MusicViewModel, nav: Navigator) {
     }
 }
 
+/** "Share only music you own…": shown wherever songs leave the phone (export, nearby send). */
+@Composable
+fun RightsNote(modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(scheme.surfaceVariant.copy(alpha = 0.5f))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Copyright, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.share_rights_note), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+    }
+}
+
 @Composable
 private fun WaitingForScan(invite: TransferInvite?) {
     val scheme = MaterialTheme.colorScheme
@@ -198,6 +217,8 @@ private fun WaitingForScan(invite: TransferInvite?) {
             style = MaterialTheme.typography.labelLarge,
             color = scheme.primary,
         )
+        Spacer(Modifier.height(16.dp))
+        RightsNote()
         Spacer(Modifier.height(20.dp))
         PackCard(invite.fileName, invite.songs, invite.playlists, invite.bytes, invite.withAudio, from = null)
     }

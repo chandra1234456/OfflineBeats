@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Gavel
@@ -310,6 +311,7 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                 SettingsRow(Icons.Rounded.Policy, stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_desc)) { nav.push(Route.Legal(LegalDoc.Privacy)) }
                 SettingsRow(Icons.Rounded.Gavel, stringResource(R.string.about_terms), stringResource(R.string.about_terms_desc)) { nav.push(Route.Legal(LegalDoc.Terms)) }
                 val aboutContext = LocalContext.current
+                SettingsRow(Icons.Rounded.Description, stringResource(R.string.about_licences), stringResource(R.string.about_licences_desc)) { nav.push(Route.Licences) }
                 SettingsRow(Icons.Rounded.Info, stringResource(R.string.about_version), remember { appVersion(aboutContext) }) {}
                 SettingsRow(Icons.Rounded.Person, stringResource(R.string.about_developer), com.chandra.offlinebeats.AppInfo.DEVELOPER_NAME) {}
                 SettingsRow(Icons.Rounded.Email, stringResource(R.string.about_contact), com.chandra.offlinebeats.AppInfo.DEVELOPER_EMAIL) { emailDeveloper(aboutContext) }
