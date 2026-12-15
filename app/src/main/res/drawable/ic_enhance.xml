@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon for the Audio Enhancer: a sparkle over sound bars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,10h2v8H3zM7,7h2v14H7zM11,11h2v6h-2zM15,8h2v12h-2zM19,12h2v4h-2zM18,1l0.9,2.1L21,4l-2.1,0.9L18,7l-0.9,-2.1L15,4l2.1,-0.9z" />
+</vector>

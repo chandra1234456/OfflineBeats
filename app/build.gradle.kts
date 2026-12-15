@@ -17,6 +17,19 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // LAME MP3 encoder for the Audio Enhancer (src/main/cpp).
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
+    }
+
+    ndkVersion = "29.0.14206865"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
 
     buildTypes {
@@ -56,6 +69,8 @@ dependencies {
     implementation(libs.zxing.core)
     // Phone-to-phone transfer over Bluetooth / Wi-Fi Direct (no internet).
     implementation(libs.play.services.nearby)
+    // Audio Enhancer: background processing that survives the app being closed.
+    implementation(libs.androidx.work.runtime.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

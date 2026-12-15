@@ -40,6 +40,10 @@ sealed interface Route {
     data object QrScan : Route { override val fullScreen = true }
     data object NearbySend : Route { override val fullScreen = true }
     data class Legal(val doc: LegalDoc) : Route { override val fullScreen = true }
+    data object Enhancer : Route { override val fullScreen = true }
+    data object EnhancerPick : Route { override val fullScreen = true }
+    data class EnhancerSong(val songId: Long) : Route { override val fullScreen = true }
+    data object EnhancerSettings : Route { override val fullScreen = true }
     data class NearbyReceive(val invite: String) : Route { override val fullScreen = true }
     data class EditLyrics(val songId: Long) : Route { override val fullScreen = true }
     data class LyricImage(val songId: Long) : Route { override val fullScreen = true }

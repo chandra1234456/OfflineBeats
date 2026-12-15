@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats
 
+import com.chandra.offlinebeats.enhancer.EnhanceWorker
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
             else -> null
         }
         if (uri != null) vm.openPack(uri)
+        if (intent?.getBooleanExtra(EnhanceWorker.EXTRA_OPEN, false) == true) vm.requestEnhancer(true)
     }
 
     companion object {

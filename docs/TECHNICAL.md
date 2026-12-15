@@ -142,6 +142,42 @@ send FILE payload                        ──────────►  prog
 
 ---
 
+## 4b. Deep dive: Audio Enhancer (MP3 320 kbps + noise reduction)
+
+Package `enhancer/`, screens in `ui/EnhancerScreens.kt`, native code in `app/src/main/cpp/`.
+
+```
+Song (MediaStore) ─► AudioProbe (MediaExtractor: codec, kbps, Hz, channels)
+                      │ already MP3 ≥ 310 kbps and "skip 320" on? → Skipped
+                      ▼
+PcmDecoder (MediaExtractor + MediaCodec) ──► small stereo float blocks
+                      ▼
+NoiseReducer (optional, Kotlin STFT spectral gating)
+                      ▼
+Mp3Encoder (JNI → LAME 3.100, 320 kbps CBR, joint stereo, quality 2)
+                      ▼
+cache/enhancer/sN.mp3.part  (ID3v2.3 tag first: title, artist, album, genre, year, track, cover, lyrics)
+                      ▼
+verify: is MP3, size ≥ 90 % of 320 kbps × length, duration within 2 %
+                      ▼
+MediaStore insert into Music/Processed (IS_PENDING), library rescans → playable in the normal player
+```
+
+| Piece | How |
+|---|---|
+| **Why LAME + NDK** | Android has no MP3 encoder; FFmpeg-Kit was retired. LAME is the reference MP3 encoder, small and LGPL. Its unmodified source is compiled by CMake into `libobmp3.so` (arm64, armv7, x86_64, 16 KB page aligned). A 60-line C file (`obmp3.c`) is the JNI bridge |
+| **Streaming** | Decoder output → noise reducer → encoder → buffered file, block by block. Memory stays flat even for a 100 MB FLAC |
+| **Noise reduction** | STFT 2048 / hop 512 / Hann. Left and right share **one** complex FFT (real/imag packing). Per bin, a noise floor is tracked by **minimum statistics** (follows the minimum, rises ≈3 dB/s), with a bias correction. Gain = Wiener-style `1 − α·noise/power`, smoothed over neighbouring bins and time, limited to −6…−18 dB so music isn't hollowed out. Unit test on synthetic audio: hiss −9 to −17 dB, a 440 Hz tone unchanged (0.00 dB), exact output length |
+| **Honesty** | The UI says plainly that 320 kbps can't restore detail lost at a lower bitrate, and skips MP3s already at 320 kbps |
+| **Background** | `EnhanceWorker` (CoroutineWorker) as a **foreground** job: `mediaProcessing` type on Android 15+, `dataSync` before. One song at a time. Notification with per-song progress |
+| **State** | `EnhancerQueue`: a `StateFlow` for live UI plus `files/enhancer/state.json` (atomic write, progress saved at most every 2 s). After a crash or restart a half-done song goes back to Pending; WorkManager restarts the worker |
+| **Controls** | Pause = flag + cancel work (the partial file is deleted, the song restarts on Resume). Cancel drops what's waiting. Retry failed resets Failed → Pending. `APPEND_OR_REPLACE` so songs added while a worker is finishing are not stranded |
+| **Errors** | Typed `EnhanceError` (Unsupported, Corrupted, NoSpace, EncoderMissing, SaveFailed, CheckFailed) → localized messages. Free space checked first (2 × output size + 20 MB). No space or no encoder stops the queue |
+| **Preview** | 15 s from a third of the way in: original via `MediaPlayer` on the file, enhanced encoded to a cache file with the current settings. The main player is paused first |
+| **Duplicates** | Copies in `Music/Processed` are hidden from the picker; songs already enhanced get a badge |
+
+**Not done on purpose:** a "pause halfway through a song" (would need resumable encoder state; restarting the song is simpler and safe), and a downmix for 5.1 files (front left/right are used).
+
 ## 5. Key design decisions (and why)
 
 | Decision | Reason |
@@ -182,6 +218,9 @@ A `NestedScrollConnection`: in `onPostScroll`, the unconsumed downward drag (the
 
 **Q: How is the transfer secured without a server?**
 A short-lived session with a random token in the QR code; the sender accepts only that token; both users confirm, with matching digits; the file is verified with SHA-256 before use; nothing is imported without review.
+
+**Q: How does the Audio Enhancer make MP3s without FFmpeg?**
+Decoding uses Android's own `MediaCodec`. Encoding uses LAME compiled with the NDK and called through JNI. Noise reduction is my own Kotlin STFT spectral gate. Everything streams in small blocks inside a foreground `WorkManager` job.
 
 **Q: What would you improve next?**
 Unit tests for `SongPackReader` and `SongPackImporter` and for the transfer state machine; resuming interrupted transfers; synced (timed) lyrics; Baseline Profiles for faster start-up; Room if data grows (play history).

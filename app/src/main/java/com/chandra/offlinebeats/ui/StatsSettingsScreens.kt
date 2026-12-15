@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Info
@@ -275,6 +276,7 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
 
                 SettingsHeader(stringResource(R.string.player_playback))
                 SettingsRow(Icons.Rounded.GraphicEq, stringResource(R.string.player_equalizer), stringResource(R.string.player_eq_desc)) { nav.push(Route.Equalizer) }
+                SettingsRow(Icons.Rounded.AutoAwesome, stringResource(R.string.enh_title), stringResource(R.string.enh_settings_row)) { nav.push(Route.Enhancer) }
                 SettingsRow(Icons.Rounded.Bedtime, stringResource(R.string.player_sleep_timer), stringResource(R.string.player_sleep_timer_desc)) { nav.push(Route.SleepTimer) }
 
                 SettingsHeader(stringResource(R.string.player_share_backup))

@@ -30,6 +30,7 @@ Built natively in **Kotlin + Jetpack Compose (Material 3)**, with **Media3 / Exo
 | **Songpack export/import** | Selective export to a `.songpack` (zip + JSON manifest), with or without audio. The import preview handles duplicates (Skip / Replace / Import as new), and the last import can be undone. |
 | **QR sharing** | Share song or playlist *details* as a QR code; the scanning phone rebuilds the playlist from songs it already has. |
 | **Phone-to-phone transfer** | QR pairing plus **Google Nearby Connections** (Bluetooth / Wi-Fi Direct). There's no server. The sender must approve the connection, the file is checked with SHA-256, the pack is offered for review on the receiving phone, and it is cleaned up after a successful import. |
+| **Audio Enhancer** | Makes **MP3 320 kbps CBR** copies (LAME) with optional **noise reduction** for steady hiss. Shows each song's real codec, bitrate, sample rate and channels, skips songs already at 320 kbps, offers a 15-second before/after preview, and runs in the background with a progress notification (pause, resume, cancel, retry). Copies go to `Music/Processed` with tags, cover and lyrics; originals are never changed. |
 | **Stats** | Top songs, artists and genres, with listening time by range. All of it stays on the phone. |
 | **Onboarding** | Animated intro pages, a language pick on the first page, and an optional local profile name. |
 
@@ -43,6 +44,7 @@ Built natively in **Kotlin + Jetpack Compose (Material 3)**, with **Media3 / Exo
 | Playback | AndroidX Media3 (ExoPlayer, `MediaSessionService`, `MediaController`) |
 | Camera / QR | CameraX + ZXing core |
 | Device-to-device | Google Play services Nearby Connections |
+| Audio processing | MediaCodec decoding, own Kotlin FFT noise reducer, LAME 3.100 via NDK/JNI, WorkManager |
 | Storage | MediaStore (audio), SharedPreferences, app-private JSON files (atomic writes) |
 | Build | AGP 9, Gradle version catalog, Gradle build cache |
 | Min / target SDK | 24 / 37 |
@@ -94,6 +96,8 @@ Phone-to-phone transfer needs **two real phones** with Google Play services; it 
 See **[docs/TECHNICAL.md](docs/TECHNICAL.md)** for the architecture, each module and screen, key design decisions and interview Q&A.
 
 ## Licences
+
+The Audio Enhancer includes the **LAME 3.100** MP3 encoder (GNU LGPL), unmodified, in `app/src/main/cpp/lame/` with its licence.
 
 The bundled fonts (Merriweather, Nunito Sans, Inter, Lato) are under the SIL Open Font License; the licence texts are in `app/src/main/assets/licenses/`.
 

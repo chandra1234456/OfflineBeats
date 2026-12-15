@@ -1,5 +1,10 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.enhancer.EnhanceSettings
+import com.chandra.offlinebeats.enhancer.EnhancerQueue
+import com.chandra.offlinebeats.enhancer.EnhancerState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import com.chandra.offlinebeats.data.NearbyTransfer
 import com.chandra.offlinebeats.data.ReceivedPack
 import com.chandra.offlinebeats.data.TransferInbox
@@ -821,6 +826,11 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        EnhancerQueue.init(app)
+        // Each finished enhanced copy appears in the library (Music/Processed) straight away.
+        viewModelScope.launch {
+            EnhancerQueue.state.map { s -> s.done.size }.distinctUntilChanged().drop(1).collect { scanLibrary() }
+        }
         // Received packs are found again on every start: the app may have been closed since.
         refreshInbox()
         viewModelScope.launch { transfer.state.collect { if (it is TransferState.Received) refreshInbox() } }
@@ -986,6 +996,32 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         val c = controller ?: return
         if (from == to || from !in 0 until c.mediaItemCount || to !in 0 until c.mediaItemCount) return
         c.moveMediaItem(from, to)
+    }
+
+    // ---- Audio Enhancer ----
+
+    val enhancer: StateFlow<EnhancerState> = EnhancerQueue.state
+
+    private val _openEnhancer = MutableStateFlow(false)
+    /** Set when the Enhancer notification is tapped; the shell opens the dashboard. */
+    val openEnhancer: StateFlow<Boolean> = _openEnhancer.asStateFlow()
+
+    fun requestEnhancer(open: Boolean) {
+        _openEnhancer.value = open
+    }
+
+    fun enhance(songs: List<Song>) = EnhancerQueue.add(app, songs)
+    fun enhancerResume() = EnhancerQueue.start(app)
+    fun enhancerPause() = EnhancerQueue.pause(app)
+    fun enhancerCancel() = EnhancerQueue.cancel(app)
+    fun enhancerRetry(songId: Long? = null) = EnhancerQueue.retryFailed(app, songId)
+    fun enhancerClearFinished() = EnhancerQueue.clearFinished()
+    fun enhancerRemove(songId: Long) = EnhancerQueue.remove(songId)
+    fun enhancerSettings(settings: EnhanceSettings) = EnhancerQueue.setSettings(settings)
+
+    /** Previews play outside the player; the song in the player pauses first. */
+    fun pausePlayback() {
+        controller?.takeIf { it.isPlaying }?.pause()
     }
 
     fun togglePlayPause() {

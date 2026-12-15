@@ -167,6 +167,14 @@ private fun MainScreen(vm: MusicViewModel) {
     LaunchedEffect(importOpening) {
         if (importOpening && stack.lastOrNull() != Route.Import) stack.add(Route.Import)
     }
+    // Tapping the Enhancer notification opens its dashboard.
+    val openEnhancer by vm.openEnhancer.collectAsStateWithLifecycle()
+    LaunchedEffect(openEnhancer) {
+        if (openEnhancer) {
+            if (stack.lastOrNull() != Route.Enhancer) stack.add(Route.Enhancer)
+            vm.requestEnhancer(false)
+        }
+    }
     val nav = remember {
         object : Navigator {
             override fun push(route: Route) {
@@ -371,6 +379,10 @@ private fun Overlay(
         Route.QrScan -> QrScanScreen(vm, nav)
         Route.NearbySend -> NearbySendScreen(vm, nav)
         is Route.Legal -> LegalScreen(nav, route.doc)
+        Route.Enhancer -> EnhancerScreen(vm, nav)
+        Route.EnhancerPick -> EnhancerPickScreen(vm, nav)
+        is Route.EnhancerSong -> EnhancerSongScreen(vm, nav, route.songId)
+        Route.EnhancerSettings -> EnhancerSettingsScreen(vm, nav)
         is Route.NearbyReceive -> NearbyReceiveScreen(vm, nav, route.invite)
         is Route.EditLyrics -> EditLyricsScreen(vm, nav, route.songId)
         is Route.LyricImage -> LyricImageScreen(vm, nav, route.songId)
