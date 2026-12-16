@@ -167,4 +167,8 @@
     <string name="core_accent_magenta">మెజెంటా</string>
     <string name="core_accent_slate">వెండి</string>
     <string name="core_err_audio_not_included">ఈ ప్యాక్‌లో పాట వివరాలు మాత్రమే ఉన్నాయి, ఆడియో లేదు, ఈ ఫోన్‌లో కూడా లేదు.</string>
+    <string name="core_empty_get_music">లేదా వేరొకరి నుండి పాటలు పొందండి</string>
+    <string name="core_empty_receive_desc">ఇంటర్నెట్ లేకుండా నేరుగా పాటలు పొందడానికి ఇంకో ఫోన్‌లోని QR కోడ్‌ను స్కాన్ చేయండి</string>
+    <string name="core_empty_import">సాంగ్‌ప్యాక్ దిగుమతి చేయండి</string>
+    <string name="core_empty_import_desc">WhatsApp, Bluetooth లేదా USB ద్వారా వచ్చిన .songpack ఫైల్ తెరవండి</string>
 </resources>

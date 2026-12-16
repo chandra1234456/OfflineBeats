@@ -167,4 +167,8 @@
     <string name="core_accent_magenta">மெஜந்தா</string>
     <string name="core_accent_slate">வெள்ளி</string>
     <string name="core_err_audio_not_included">இந்தப் பேக்கில் விவரங்கள் மட்டுமே உள்ளன, ஆடியோ இல்லை; இந்தப் போனிலும் இல்லை.</string>
+    <string name="core_empty_get_music">அல்லது வேறொருவரிடமிருந்து பாடல்களைப் பெறுங்கள்</string>
+    <string name="core_empty_receive_desc">இணையம் இல்லாமல் நேரடியாகப் பாடல்களைப் பெற மற்ற ஃபோனின் QR குறியீட்டை ஸ்கேன் செய்யவும்</string>
+    <string name="core_empty_import">சாங்பேக்கை இறக்குமதி செய்</string>
+    <string name="core_empty_import_desc">WhatsApp, Bluetooth அல்லது USB மூலம் கிடைத்த .songpack கோப்பைத் திறக்கவும்</string>
 </resources>

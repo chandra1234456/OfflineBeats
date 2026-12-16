@@ -1,5 +1,16 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.rounded.Settings as SettingsIcon
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.FileOpen
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -250,7 +261,7 @@ private fun MainScreen(vm: MusicViewModel) {
                         Text(stringResource(R.string.core_scanning), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
-                    songs.isEmpty() && shows.isEmpty() && shellRoute == null -> EmptyLibrary(onRescan = vm::scanLibrary)
+                    songs.isEmpty() && shows.isEmpty() && shellRoute == null -> EmptyLibrary(vm, nav)
 
                     shellRoute != null -> ShellRoute(vm, nav, shellRoute, player)
 
@@ -393,20 +404,72 @@ private fun Overlay(
     }
 }
 
+/**
+ * No songs yet. Besides copying files and rescanning, a new user can get music from someone else:
+ * receive from a nearby phone (scan their QR code) or open a Songpack file. Settings stay reachable.
+ */
 @Composable
-private fun EmptyLibrary(onRescan: () -> Unit) {
-    CenterMessage {
-        Icon(Icons.Rounded.LibraryMusic, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.core_no_music_title), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.core_no_music_body),
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onRescan) { Text(stringResource(R.string.core_rescan)) }
+private fun EmptyLibrary(vm: MusicViewModel, nav: Navigator) {
+    val scheme = MaterialTheme.colorScheme
+    val importState by vm.importState.collectAsStateWithLifecycle()
+    val pickPack = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) vm.openPack(uri) }
+    Box(Modifier.fillMaxSize()) {
+        IconButton(onClick = { nav.push(Route.Settings) }, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+            Icon(Icons.Rounded.SettingsIcon, stringResource(R.string.player_settings), tint = scheme.onSurfaceVariant)
+        }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 28.dp, vertical = 56.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            // A pack received earlier (e.g. the app was closed before importing) is offered here too.
+            ReceivedPacksBanner(vm)
+            Icon(Icons.Rounded.LibraryMusic, null, modifier = Modifier.size(64.dp), tint = scheme.primary)
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(R.string.core_no_music_title), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.core_no_music_body), textAlign = TextAlign.Center, color = scheme.onSurfaceVariant)
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = vm::scanLibrary) { Text(stringResource(R.string.core_rescan)) }
+
+            Spacer(Modifier.height(32.dp))
+            Text(
+                stringResource(R.string.core_empty_get_music), style = MaterialTheme.typography.labelLarge,
+                color = scheme.primary, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(12.dp))
+            EmptyAction(Icons.Rounded.QrCodeScanner, stringResource(R.string.nx_receive_qr), stringResource(R.string.core_empty_receive_desc)) {
+                nav.push(Route.QrScan)
+            }
+            Spacer(Modifier.height(10.dp))
+            EmptyAction(Icons.Rounded.FileOpen, stringResource(R.string.core_empty_import), stringResource(R.string.core_empty_import_desc)) {
+                if (importState is ImportState.Idle) pickPack.launch(arrayOf("*/*")) else nav.push(Route.Import)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyAction(icon: ImageVector, title: String, desc: String, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(scheme.surfaceVariant.copy(alpha = 0.6f))
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = scheme.primary, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        }
     }
 }
 

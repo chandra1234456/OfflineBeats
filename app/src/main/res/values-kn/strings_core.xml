@@ -167,4 +167,8 @@
     <string name="core_accent_magenta">ಮೆಜೆಂಟಾ</string>
     <string name="core_accent_slate">ಬೆಳ್ಳಿ</string>
     <string name="core_err_audio_not_included">ಈ ಪ್ಯಾಕ್‌ನಲ್ಲಿ ವಿವರಗಳು ಮಾತ್ರ ಇವೆ, ಆಡಿಯೋ ಇಲ್ಲ; ಈ ಫೋನ್‌ನಲ್ಲೂ ಇಲ್ಲ.</string>
+    <string name="core_empty_get_music">ಅಥವಾ ಬೇರೆಯವರಿಂದ ಹಾಡುಗಳನ್ನು ಪಡೆಯಿರಿ</string>
+    <string name="core_empty_receive_desc">ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ ನೇರವಾಗಿ ಹಾಡುಗಳನ್ನು ಪಡೆಯಲು ಇನ್ನೊಂದು ಫೋನ್‌ನ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
+    <string name="core_empty_import">ಸಾಂಗ್‌ಪ್ಯಾಕ್ ಆಮದು ಮಾಡಿ</string>
+    <string name="core_empty_import_desc">WhatsApp, Bluetooth ಅಥವಾ USB ಮೂಲಕ ಬಂದ .songpack ಫೈಲ್ ತೆರೆಯಿರಿ</string>
 </resources>

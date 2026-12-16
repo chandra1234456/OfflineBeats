@@ -23,8 +23,8 @@ android {
         applicationId = "com.chandra.offlinebeats"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -61,8 +61,13 @@ android {
             ndk {
                 debugSymbolLevel = "SYMBOL_TABLE"
             }
+            // R8: removes unused code (e.g. the thousands of unused Material icons) and resources,
+            // and shortens names. The mapping file goes into the bundle, so Play can decode crashes.
             optimization {
-                enable = false
+                enable = true
+                keepRules {
+                    files.add(file("proguard-rules.pro"))
+                }
             }
         }
     }

@@ -167,4 +167,8 @@
     <string name="core_accent_magenta">मैजेंटा</string>
     <string name="core_accent_slate">चांदी</string>
     <string name="core_err_audio_not_included">इस पैक में सिर्फ़ जानकारी है, ऑडियो नहीं, और यह गाना इस फ़ोन में भी नहीं है।</string>
+    <string name="core_empty_get_music">या किसी और से गाने पाएँ</string>
+    <string name="core_empty_receive_desc">बिना इंटरनेट सीधे गाने पाने के लिए दूसरे फ़ोन का QR कोड स्कैन करें</string>
+    <string name="core_empty_import">सॉन्गपैक इम्पोर्ट करें</string>
+    <string name="core_empty_import_desc">WhatsApp, Bluetooth या USB से मिली .songpack फ़ाइल खोलें</string>
 </resources>

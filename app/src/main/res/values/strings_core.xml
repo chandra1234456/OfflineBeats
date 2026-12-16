@@ -167,4 +167,8 @@
     <string name="core_accent_magenta">Magenta</string>
     <string name="core_accent_slate">Silver</string>
     <string name="core_err_audio_not_included">The pack has only its details, not the audio, and it isn\'t on this phone.</string>
+    <string name="core_empty_get_music">Or get songs from someone else</string>
+    <string name="core_empty_receive_desc">Scan the QR code on the other phone to receive songs directly, without internet</string>
+    <string name="core_empty_import">Import a Songpack</string>
+    <string name="core_empty_import_desc">Open a .songpack file you received on WhatsApp, Bluetooth or a USB copy</string>
 </resources>
