@@ -24,8 +24,12 @@ sealed interface Route {
     data class SongMenu(val songId: Long, val playlistId: Long? = null) : Route { override val fullScreen = true }
     data class SongInfo(val songId: Long) : Route { override val fullScreen = true }
     data object SleepTimer : Route { override val fullScreen = true }
+    data object PlaybackSpeed : Route { override val fullScreen = true }
+    data object CarMode : Route { override val fullScreen = true }
+    data class EditSongInfo(val songId: Long) : Route { override val fullScreen = true }
     data class AddToPlaylist(val songIds: List<Long>) : Route { override val fullScreen = true }
     data class PickSongs(val playlistId: Long) : Route { override val fullScreen = true }
+    data class ReorderPlaylist(val playlistId: Long) : Route { override val fullScreen = true }
     data object Stats : Route { override val fullScreen = true }
     data object Equalizer : Route { override val fullScreen = true }
     data object Settings : Route { override val fullScreen = true }

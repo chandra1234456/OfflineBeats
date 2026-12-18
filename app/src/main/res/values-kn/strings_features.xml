@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feat_speed">ಪ್ಲೇಬ್ಯಾಕ್ ವೇಗ</string>
+    <string name="feat_speed_desc">ಪಾಡ್‌ಕಾಸ್ಟ್, ಆಡಿಯೋಬುಕ್, ಅಭ್ಯಾಸಕ್ಕಾಗಿ. ನೀವು ಬದಲಿಸುವವರೆಗೆ ಎಲ್ಲಾ ಹಾಡುಗಳಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ.</string>
+    <string name="feat_speed_normal">ಸಾಮಾನ್ಯ (1×)</string>
+    <string name="feat_reorder">ಹಾಡುಗಳ ಕ್ರಮ ಬದಲಿಸಿ</string>
+    <string name="feat_move_up">ಮೇಲೆ ಸರಿಸಿ</string>
+    <string name="feat_move_down">ಕೆಳಗೆ ಸರಿಸಿ</string>
+    <string name="feat_stats_plays">ಪ್ಲೇಗಳು</string>
+    <string name="feat_stats_hours">%d ಗಂ</string>
+    <string name="feat_stats_minutes">%d ನಿಮಿ</string>
+    <string name="feat_stats_listened">ಆಲಿಸಿದ ಸಮಯ (ಸುಮಾರು)</string>
+    <string name="feat_car_mode">ಕಾರ್ ಮೋಡ್</string>
+    <string name="feat_car_mode_desc">ಚಾಲನೆಗೆ ದೊಡ್ಡ ಬಟನ್‌ಗಳು, ಸರಳ ಪರದೆ</string>
+    <string name="feat_car_nothing">ಏನೂ ಪ್ಲೇ ಆಗುತ್ತಿಲ್ಲ</string>
+    <string name="feat_previous">ಹಿಂದಿನದು</string>
+    <string name="feat_next">ಮುಂದಿನದು</string>
+    <string name="feat_play">ಪ್ಲೇ</string>
+    <string name="feat_pause">ವಿರಾಮ</string>
+    <string name="feat_edit_info">ಹಾಡಿನ ಮಾಹಿತಿ ತಿದ್ದಿ</string>
+    <string name="feat_field_title">ಶೀರ್ಷಿಕೆ</string>
+    <string name="feat_field_artist">ಕಲಾವಿದ</string>
+    <string name="feat_field_album">ಆಲ್ಬಮ್</string>
+    <string name="feat_edit_info_note">OfflineBeatsನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ. ಹಾಡಿನ ಫೈಲ್ ಬದಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="feat_edit_reset">ಫೈಲ್ ಮಾಹಿತಿಗೆ ಮರಳಿಸಿ</string>
+    <string name="feat_widget_desc">ಪ್ಲೇ ಆಗುತ್ತಿರುವ ಹಾಡು, ನಿಯಂತ್ರಣಗಳೊಂದಿಗೆ</string>
+    <string name="feat_widget_idle">ತೆರೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="feat_widget_small">OfflineBeats (ಚಿಕ್ಕದು)</string>
+    <string name="feat_widget_large">OfflineBeats (ದೊಡ್ಡದು)</string>
+</resources>

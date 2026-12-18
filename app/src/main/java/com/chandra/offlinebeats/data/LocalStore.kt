@@ -12,6 +12,21 @@ class LocalStore(context: Context) {
     fun likedIds(): Set<Long> = longSet(KEY_LIKED)
     fun saveLiked(ids: Set<Long>) = saveLongSet(KEY_LIKED, ids)
 
+    // Song info edited in the app (title / artist / album). The audio file itself is not changed.
+    fun songEdits(): Map<Long, SongEdit> = runCatching {
+        val o = org.json.JSONObject(prefs.getString("song_edits", "{}").orEmpty())
+        o.keys().asSequence().mapNotNull { k ->
+            val e = o.getJSONObject(k)
+            k.toLongOrNull()?.let { it to SongEdit(e.optString("t"), e.optString("a"), e.optString("l")) }
+        }.toMap()
+    }.getOrDefault(emptyMap())
+
+    fun saveSongEdits(edits: Map<Long, SongEdit>) {
+        val o = org.json.JSONObject()
+        edits.forEach { (id, e) -> o.put(id.toString(), org.json.JSONObject().put("t", e.title).put("a", e.artist).put("l", e.album)) }
+        prefs.edit { putString("song_edits", o.toString()) }
+    }
+
     // Hidden songs
     fun hiddenIds(): Set<Long> = longSet(KEY_HIDDEN)
     fun saveHidden(ids: Set<Long>) = saveLongSet(KEY_HIDDEN, ids)
@@ -35,6 +50,11 @@ class LocalStore(context: Context) {
     var skipShortClips: Boolean
         get() = prefs.getBoolean(KEY_SKIP_SHORT, true)
         set(value) = prefs.edit { putBoolean(KEY_SKIP_SHORT, value) }
+
+    /** Playback speed, 0.5–2.0 (1.0 = normal). Kept for the next session. */
+    var playbackSpeed: Float
+        get() = prefs.getFloat("playback_speed", 1f)
+        set(value) = prefs.edit { putFloat("playback_speed", value) }
 
     /** 0 = follow system, 1 = light, 2 = dark (default: dark). */
     var themeMode: Int
@@ -103,3 +123,6 @@ class LocalStore(context: Context) {
         const val KEY_THEME = "theme_mode"
     }
 }
+
+/** Title, artist and album the user typed for a song; shown instead of the file's tags. */
+data class SongEdit(val title: String, val artist: String, val album: String)

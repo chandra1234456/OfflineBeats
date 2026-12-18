@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.playback
 
+import androidx.media3.common.Player
 import android.app.PendingIntent
 import android.content.ContentUris
 import android.content.Intent
@@ -36,6 +37,8 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)    // local files only: no Wi-Fi lock needed
             .build()
 
+        player.addListener(widgetUpdater)
+
         // Equalizer / bass boost / 3D effect run on this player's audio session.
         AudioEffects.attach(this, player.audioSessionId)
 
@@ -52,6 +55,36 @@ class PlaybackService : MediaSessionService() {
             .build()
     }
 
+    private val artExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private var artFor: String? = null
+    private var art: android.graphics.Bitmap? = null
+
+    /** Keeps the home-screen widgets in step with the player (song, cover, play/pause). */
+    private val widgetUpdater = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (!events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_MEDIA_METADATA_CHANGED)) return
+            if (!NowPlayingWidget.hasWidgets(this@PlaybackService)) return
+            val item = player.currentMediaItem
+            val meta = player.mediaMetadata
+            val title = meta.title?.toString()
+            val artist = meta.artist?.toString()
+            val playing = player.isPlaying
+            val id = item?.mediaId
+            if (id == artFor) {
+                NowPlayingWidget.update(this@PlaybackService, NowPlayingWidget.Snapshot(title, artist, playing, art))
+                return
+            }
+            NowPlayingWidget.update(this@PlaybackService, NowPlayingWidget.Snapshot(title, artist, playing, null))
+            val uri = item?.localConfiguration?.uri
+            artExecutor.execute {
+                val bmp = NowPlayingWidget.loadArt(this@PlaybackService, uri)
+                artFor = id
+                art = bmp
+                NowPlayingWidget.update(this@PlaybackService, NowPlayingWidget.Snapshot(title, artist, player.isPlaying, bmp))
+            }
+        }
+    }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -62,6 +95,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        artExecutor.shutdown()
+        NowPlayingWidget.update(this, NowPlayingWidget.Snapshot(null, null, false, null))
         AudioEffects.release()
         session?.run {
             player.release()

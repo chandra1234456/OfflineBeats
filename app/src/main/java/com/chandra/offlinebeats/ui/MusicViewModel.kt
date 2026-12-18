@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.data.SongEdit
 import com.chandra.offlinebeats.enhancer.EnhanceSettings
 import com.chandra.offlinebeats.enhancer.EnhancerQueue
 import com.chandra.offlinebeats.enhancer.EnhancerState
@@ -91,6 +92,8 @@ data class PlayerUiState(
     val sleepAtEndOfTrack: Boolean = false,
     /** Length of the running timer, to mark the chosen option and draw progress. */
     val sleepTotalSeconds: Int? = null,
+    /** Playback speed (1.0 = normal). */
+    val speed: Float = 1f,
 )
 
 /** One entry of the play queue; [index] is its position in the player's playlist. */
@@ -386,6 +389,12 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun addToPlaylist(id: Long, songIds: List<Long>) = updatePlaylist(id) { p ->
         p.copy(songIds = (p.songIds + songIds.filterNot { it in p.songIds }))
+    }
+
+    /** Moves one song inside a playlist (Reorder screen). */
+    fun movePlaylistSong(id: Long, from: Int, to: Int) = updatePlaylist(id) { p ->
+        if (from !in p.songIds.indices || to !in p.songIds.indices || from == to) p
+        else p.copy(songIds = p.songIds.toMutableList().apply { add(to, removeAt(from)) })
     }
 
     fun removeFromPlaylist(id: Long, songId: Long) = updatePlaylist(id) { p -> p.copy(songIds = p.songIds - songId) }
@@ -783,7 +792,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         _isScanning.value = true
         val min = if (store.skipShortClips) 10_000L else 0L
         _allSongs.value = withContext(Dispatchers.IO) {
-            runCatching { repository.loadSongs(min) }.getOrDefault(_allSongs.value)
+            runCatching { withEdits(repository.loadSongs(min)) }.getOrDefault(_allSongs.value)
         }
         _isScanning.value = false
         _hasScanned.value = true
@@ -845,6 +854,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         controllerFuture.addListener({
             controller = runCatching { controllerFuture.get() }.getOrNull()?.also {
                 it.addListener(listener)
+                store.playbackSpeed.takeIf { s -> s != 1f }?.let { s -> it.setPlaybackSpeed(s) }
                 syncFromPlayer()
             }
         }, ContextCompat.getMainExecutor(app))
@@ -865,7 +875,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
             _isScanning.value = true
             val min = if (store.skipShortClips) 10_000L else 0L
             _allSongs.value = withContext(Dispatchers.IO) {
-                runCatching { repository.loadSongs(min) }.getOrDefault(emptyList())
+                runCatching { withEdits(repository.loadSongs(min)) }.getOrDefault(emptyList())
             }
             _isScanning.value = false
             _hasScanned.value = true
@@ -876,6 +886,41 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
     fun setQuery(value: String) {
         _query.value = value
     }
+
+    // ---- Song info edits (kept in the app; files are not rewritten) ----------------------------
+
+    private var songEdits: Map<Long, SongEdit> = emptyMap()
+
+    /** Tags as read from the file, for "Reset" on the edit screen. */
+    private val originals = java.util.concurrent.ConcurrentHashMap<Long, Song>()
+
+    private fun withEdits(scanned: List<Song>): List<Song> {
+        songEdits = store.songEdits()
+        scanned.forEach { originals[it.id] = it }
+        return scanned.map { s -> songEdits[s.id]?.let { e -> s.copy(title = e.title, artist = e.artist, album = e.album) } ?: s }
+    }
+
+    fun originalTags(id: Long): Song? = originals[id]
+
+    fun isSongEdited(id: Long): Boolean = id in songEdits
+
+    /** Saves new title / artist / album; null [edit] restores the file's own tags. */
+    fun editSongInfo(id: Long, edit: SongEdit?) {
+        val original = originals[id] ?: return
+        songEdits = if (edit == null) songEdits - id else songEdits + (id to edit)
+        val updated = if (edit == null) original else original.copy(
+            title = edit.title.trim().ifBlank { original.title },
+            artist = edit.artist.trim().ifBlank { original.artist },
+            album = edit.album.trim().ifBlank { original.album },
+        )
+        if (edit != null) songEdits = songEdits + (id to SongEdit(updated.title, updated.artist, updated.album))
+        _allSongs.value = _allSongs.value.map { if (it.id == id) updated else it }
+        val snapshot = songEdits
+        viewModelScope.launch(Dispatchers.IO) { store.saveSongEdits(snapshot) }
+    }
+
+    /** Every scanned song by id, hidden ones included (playlists may still list them). */
+    fun allSongsById(): Map<Long, Song> = _allSongs.value.associateBy { it.id }
 
     fun songById(id: Long?): Song? = id?.let { target -> _allSongs.value.firstOrNull { it.id == target } }
 
@@ -1076,6 +1121,13 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Speed for every song (podcasts, audiobooks, practice); pitch is kept natural by the player. */
+    fun setSpeed(speed: Float) {
+        store.playbackSpeed = speed
+        controller?.setPlaybackSpeed(speed)
+        _player.update { it.copy(speed = speed) }
+    }
+
     fun sleepAtEndOfTrack() {
         sleepJob?.cancel()
         sleepJob = null
@@ -1097,6 +1149,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
             it.copy(
                 currentSongId = id,
                 isPlaying = c.isPlaying,
+                speed = c.playbackParameters.speed,
                 positionMs = c.currentPosition.coerceAtLeast(0),
                 durationMs = c.duration.takeIf { d -> d > 0 } ?: songById(id)?.durationMs ?: 0L,
                 shuffle = c.shuffleModeEnabled,

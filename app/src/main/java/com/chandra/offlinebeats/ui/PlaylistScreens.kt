@@ -1,5 +1,10 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.SwapVert
 import com.chandra.offlinebeats.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.rounded.QrCode2
@@ -153,6 +158,9 @@ fun PlaylistDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long, currentSo
                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.browse_cd_playlist_options)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.browse_add_songs)) }, leadingIcon = { Icon(Icons.Rounded.Add, null) }, onClick = { menu = false; nav.push(Route.PickSongs(id)) })
+                    if (playlist.songIds.size > 1) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.feat_reorder)) }, leadingIcon = { Icon(Icons.Rounded.SwapVert, null) }, onClick = { menu = false; nav.push(Route.ReorderPlaylist(id)) })
+                    }
                     DropdownMenuItem(text = { Text(stringResource(R.string.browse_rename)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) }, onClick = { menu = false; rename = true })
                     DropdownMenuItem(text = { Text(stringResource(R.string.browse_export_playlist)) }, leadingIcon = { Icon(Icons.Rounded.Inventory2, null) }, onClick = { menu = false; nav.push(Route.Export(playlistIds = listOf(id))) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.browse_show_qr)) }, leadingIcon = { Icon(Icons.Rounded.QrCode2, null) }, onClick = { menu = false; nav.push(Route.QrShare(playlistId = id)) })
@@ -203,6 +211,41 @@ fun PlaylistDetailScreen(vm: MusicViewModel, nav: Navigator, id: Long, currentSo
             },
             dismissButton = { TextButton(onClick = { delete = false }) { Text(stringResource(R.string.browse_cancel)) } },
         )
+    }
+}
+
+/** "Reorder songs": each row moves up or down one place; changes are saved at once. */
+@Composable
+fun ReorderPlaylistScreen(vm: MusicViewModel, nav: Navigator, id: Long) {
+    val data by vm.playlistData.collectAsStateWithLifecycle()
+    val songs by vm.songs.collectAsStateWithLifecycle()
+    val playlist = data.playlists.firstOrNull { it.id == id }
+    val byId = remember(songs) { vm.allSongsById() }
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
+        TopBar(stringResource(R.string.feat_reorder), onBack = nav::back)
+        if (playlist == null) return@Column
+        LazyColumn(Modifier.weight(1f)) {
+            itemsIndexed(playlist.songIds, key = { i, sid -> "$i-$sid" }) { i, sid ->
+                val song = byId[sid]
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AlbumArt(song, Modifier.size(48.dp), corner = 6.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(song?.title ?: "—", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
+                        Text(song?.artist.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { vm.movePlaylistSong(id, i, i - 1) }, enabled = i > 0) {
+                        Icon(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.feat_move_up))
+                    }
+                    IconButton(onClick = { vm.movePlaylistSong(id, i, i + 1) }, enabled = i < playlist.songIds.lastIndex) {
+                        Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.feat_move_down))
+                    }
+                }
+            }
+        }
     }
 }
 

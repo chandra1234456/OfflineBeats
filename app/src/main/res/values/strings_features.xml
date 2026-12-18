@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feat_speed">Playback speed</string>
+    <string name="feat_speed_desc">For podcasts, audiobooks and practice. Applies to every song until you change it.</string>
+    <string name="feat_speed_normal">Normal (1×)</string>
+    <string name="feat_reorder">Reorder songs</string>
+    <string name="feat_move_up">Move up</string>
+    <string name="feat_move_down">Move down</string>
+    <string name="feat_stats_plays">Plays</string>
+    <string name="feat_stats_hours">%d h</string>
+    <string name="feat_stats_minutes">%d min</string>
+    <string name="feat_stats_listened">Listened (about)</string>
+    <string name="feat_car_mode">Car mode</string>
+    <string name="feat_car_mode_desc">Big buttons and a simple screen for driving</string>
+    <string name="feat_car_nothing">Nothing playing</string>
+    <string name="feat_previous">Previous</string>
+    <string name="feat_next">Next</string>
+    <string name="feat_play">Play</string>
+    <string name="feat_pause">Pause</string>
+    <string name="feat_edit_info">Edit song info</string>
+    <string name="feat_field_title">Title</string>
+    <string name="feat_field_artist">Artist</string>
+    <string name="feat_field_album">Album</string>
+    <string name="feat_edit_info_note">Saved in OfflineBeats only. The music file is not changed.</string>
+    <string name="feat_edit_reset">Reset to file\'s info</string>
+    <string name="feat_widget_desc">Now playing with controls</string>
+    <string name="feat_widget_idle">Tap to open</string>
+    <string name="feat_widget_small">OfflineBeats (small)</string>
+    <string name="feat_widget_large">OfflineBeats (large)</string>
+</resources>

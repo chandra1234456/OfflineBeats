@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feat_speed">चलाने की गति</string>
+    <string name="feat_speed_desc">पॉडकास्ट, ऑडियोबुक और अभ्यास के लिए। बदलने तक हर गाने पर लागू रहेगी।</string>
+    <string name="feat_speed_normal">सामान्य (1×)</string>
+    <string name="feat_reorder">गानों का क्रम बदलें</string>
+    <string name="feat_move_up">ऊपर ले जाएँ</string>
+    <string name="feat_move_down">नीचे ले जाएँ</string>
+    <string name="feat_stats_plays">बार चलाया</string>
+    <string name="feat_stats_hours">%d घंटे</string>
+    <string name="feat_stats_minutes">%d मिनट</string>
+    <string name="feat_stats_listened">सुना (लगभग)</string>
+    <string name="feat_car_mode">कार मोड</string>
+    <string name="feat_car_mode_desc">ड्राइविंग के लिए बड़े बटन और सरल स्क्रीन</string>
+    <string name="feat_car_nothing">कुछ नहीं चल रहा</string>
+    <string name="feat_previous">पिछला</string>
+    <string name="feat_next">अगला</string>
+    <string name="feat_play">चलाएँ</string>
+    <string name="feat_pause">रोकें</string>
+    <string name="feat_edit_info">गाने की जानकारी बदलें</string>
+    <string name="feat_field_title">शीर्षक</string>
+    <string name="feat_field_artist">कलाकार</string>
+    <string name="feat_field_album">एल्बम</string>
+    <string name="feat_edit_info_note">सिर्फ़ OfflineBeats में सेव होगा। गाने की फ़ाइल नहीं बदलेगी।</string>
+    <string name="feat_edit_reset">फ़ाइल की जानकारी पर लौटें</string>
+    <string name="feat_widget_desc">चल रहा गाना, कंट्रोल के साथ</string>
+    <string name="feat_widget_idle">खोलने के लिए टैप करें</string>
+    <string name="feat_widget_small">OfflineBeats (छोटा)</string>
+    <string name="feat_widget_large">OfflineBeats (बड़ा)</string>
+</resources>

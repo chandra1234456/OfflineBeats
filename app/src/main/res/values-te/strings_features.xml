@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feat_speed">ప్లేబ్యాక్ వేగం</string>
+    <string name="feat_speed_desc">పాడ్‌కాస్ట్‌లు, ఆడియోబుక్‌లు, సాధన కోసం. మీరు మార్చే వరకు అన్ని పాటలకు వర్తిస్తుంది.</string>
+    <string name="feat_speed_normal">సాధారణం (1×)</string>
+    <string name="feat_reorder">పాటల క్రమం మార్చండి</string>
+    <string name="feat_move_up">పైకి జరపండి</string>
+    <string name="feat_move_down">కిందకు జరపండి</string>
+    <string name="feat_stats_plays">ప్లేలు</string>
+    <string name="feat_stats_hours">%d గం</string>
+    <string name="feat_stats_minutes">%d నిమి</string>
+    <string name="feat_stats_listened">విన్న సమయం (సుమారు)</string>
+    <string name="feat_car_mode">కార్ మోడ్</string>
+    <string name="feat_car_mode_desc">డ్రైవింగ్ కోసం పెద్ద బటన్‌లు, సరళమైన స్క్రీన్</string>
+    <string name="feat_car_nothing">ఏదీ ప్లే కావడం లేదు</string>
+    <string name="feat_previous">మునుపటి</string>
+    <string name="feat_next">తదుపరి</string>
+    <string name="feat_play">ప్లే</string>
+    <string name="feat_pause">పాజ్</string>
+    <string name="feat_edit_info">పాట వివరాలు మార్చండి</string>
+    <string name="feat_field_title">శీర్షిక</string>
+    <string name="feat_field_artist">కళాకారుడు</string>
+    <string name="feat_field_album">ఆల్బమ్</string>
+    <string name="feat_edit_info_note">OfflineBeatsలో మాత్రమే సేవ్ అవుతుంది. పాట ఫైల్ మారదు.</string>
+    <string name="feat_edit_reset">ఫైల్ వివరాలకు మార్చండి</string>
+    <string name="feat_widget_desc">ప్లే అవుతున్న పాట, నియంత్రణలతో</string>
+    <string name="feat_widget_idle">తెరవడానికి నొక్కండి</string>
+    <string name="feat_widget_small">OfflineBeats (చిన్నది)</string>
+    <string name="feat_widget_large">OfflineBeats (పెద్దది)</string>
+</resources>

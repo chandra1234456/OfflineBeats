@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feat_speed">இயக்க வேகம்</string>
+    <string name="feat_speed_desc">பாட்காஸ்ட், ஆடியோபுக், பயிற்சிக்கு. நீங்கள் மாற்றும் வரை எல்லாப் பாடல்களுக்கும் பொருந்தும்.</string>
+    <string name="feat_speed_normal">இயல்பு (1×)</string>
+    <string name="feat_reorder">பாடல் வரிசையை மாற்று</string>
+    <string name="feat_move_up">மேலே நகர்த்து</string>
+    <string name="feat_move_down">கீழே நகர்த்து</string>
+    <string name="feat_stats_plays">இயக்கங்கள்</string>
+    <string name="feat_stats_hours">%d மணி</string>
+    <string name="feat_stats_minutes">%d நிமி</string>
+    <string name="feat_stats_listened">கேட்ட நேரம் (சுமார்)</string>
+    <string name="feat_car_mode">கார் பயன்முறை</string>
+    <string name="feat_car_mode_desc">ஓட்டும்போது பெரிய பொத்தான்கள், எளிய திரை</string>
+    <string name="feat_car_nothing">எதுவும் இயங்கவில்லை</string>
+    <string name="feat_previous">முந்தையது</string>
+    <string name="feat_next">அடுத்தது</string>
+    <string name="feat_play">இயக்கு</string>
+    <string name="feat_pause">இடைநிறுத்து</string>
+    <string name="feat_edit_info">பாடல் விவரங்களைத் திருத்து</string>
+    <string name="feat_field_title">தலைப்பு</string>
+    <string name="feat_field_artist">கலைஞர்</string>
+    <string name="feat_field_album">ஆல்பம்</string>
+    <string name="feat_edit_info_note">OfflineBeats-இல் மட்டும் சேமிக்கப்படும். பாடல் கோப்பு மாறாது.</string>
+    <string name="feat_edit_reset">கோப்பின் விவரங்களுக்குத் திரும்பு</string>
+    <string name="feat_widget_desc">இயங்கும் பாடல், கட்டுப்பாடுகளுடன்</string>
+    <string name="feat_widget_idle">திறக்கத் தட்டவும்</string>
+    <string name="feat_widget_small">OfflineBeats (சிறியது)</string>
+    <string name="feat_widget_large">OfflineBeats (பெரியது)</string>
+</resources>

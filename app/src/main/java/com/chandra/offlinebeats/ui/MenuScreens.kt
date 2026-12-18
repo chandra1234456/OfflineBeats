@@ -1,5 +1,8 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Speed
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.ui.res.stringResource
@@ -158,6 +161,7 @@ fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId:
             }
             MenuItem(Icons.Rounded.Lyrics, stringResource(R.string.player_add_edit_lyrics)) { nav.push(Route.EditLyrics(song.id)) }
             MenuItem(Icons.Rounded.Image, stringResource(R.string.player_share_lyrics_image)) { nav.push(Route.LyricImage(song.id)) }
+            MenuItem(Icons.Rounded.Edit, stringResource(R.string.feat_edit_info)) { nav.push(Route.EditSongInfo(song.id)) }
             MenuItem(Icons.Rounded.Info, stringResource(R.string.player_show_credits)) { nav.push(Route.SongInfo(song.id)) }
             MenuItem(Icons.Rounded.Person, stringResource(R.string.player_view_artist)) {
                 artists.firstOrNull { it.key == "artist:${song.artist}" }?.let { nav.openInShell(Route.Group(it)) }
@@ -169,6 +173,8 @@ fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId:
             MenuItem(Icons.Rounded.Inventory2, stringResource(R.string.player_export_songpack)) { nav.push(Route.Export(songIds = listOf(song.id))) }
             MenuItem(Icons.Rounded.QrCode2, stringResource(R.string.player_share_qr)) { nav.push(Route.QrShare(songId = song.id)) }
             MenuItem(Icons.Rounded.Bedtime, stringResource(R.string.player_sleep_timer)) { nav.push(Route.SleepTimer) }
+            MenuItem(Icons.Rounded.Speed, stringResource(R.string.feat_speed)) { nav.push(Route.PlaybackSpeed) }
+            MenuItem(Icons.Rounded.DirectionsCar, stringResource(R.string.feat_car_mode)) { nav.push(Route.CarMode) }
             MenuItem(Icons.Rounded.VisibilityOff, stringResource(R.string.player_hide_song)) {
                 vm.hideSong(song)
                 nav.back()
@@ -266,6 +272,58 @@ fun SleepTimerScreen(vm: MusicViewModel, nav: Navigator) {
                         onClick = { vm.setSleepTimer(null); nav.back() },
                         border = BorderStroke(1.dp, scheme.primary),
                     ) { Text(stringResource(R.string.player_turn_off_timer), color = scheme.primary) }
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+}
+
+private val speedOptions = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
+
+/** "Playback speed": one list, the current speed marked. Applies to every song until changed. */
+@Composable
+fun PlaybackSpeedScreen(vm: MusicViewModel, nav: Navigator) {
+    val state by vm.player.collectAsStateWithLifecycle()
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(Brand.colors.stageGradient))
+    ) {
+        Column(Modifier.safeDrawingPadding().fillMaxSize()) {
+            IconButton(onClick = nav::back, modifier = Modifier.padding(4.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.player_cd_back)) }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(Icons.Rounded.Speed, null, tint = scheme.primary, modifier = Modifier.size(40.dp))
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.feat_speed), style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.feat_speed_desc), color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 40.dp, vertical = 8.dp))
+                speedOptions.forEach { option ->
+                    val chosen = kotlin.math.abs(state.speed - option) < 0.01f
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (chosen) scheme.primary.copy(alpha = 0.14f) else Color.Transparent)
+                            .clickable { vm.setSpeed(option); nav.back() }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (option == 1f) stringResource(R.string.feat_speed_normal) else "${option}×",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (chosen) scheme.primary else scheme.onBackground,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (chosen) Icon(Icons.Rounded.Check, stringResource(R.string.player_cd_selected), tint = scheme.primary, modifier = Modifier.size(20.dp))
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
             }

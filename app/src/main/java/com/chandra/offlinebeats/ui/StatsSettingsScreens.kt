@@ -1,5 +1,6 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Policy
@@ -105,6 +106,14 @@ import com.chandra.offlinebeats.ui.theme.ThemeMode
 
 private val statsTabs = listOf(R.string.player_stats_tracks, R.string.player_stats_artists, R.string.player_stats_albums)
 
+@Composable
+private fun StatFigure(value: String, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 /** Stats: "Top" tracks / artists / albums for 30 days, 6 months, 1 year or lifetime. */
 @Composable
 fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
@@ -117,6 +126,13 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
         StatsCalculator.rank(plays, songs, range, tab) { n -> res.getQuantityString(R.plurals.core_songs_played, n, n) }
     }
     val scheme = MaterialTheme.colorScheme
+    // Plays and approximate listening time in the chosen range (each play counted as the song's length).
+    val summary = remember(plays, songs, range) {
+        val since = range.days?.let { System.currentTimeMillis() - it * 86_400_000L } ?: 0L
+        val byId = songs.associateBy { it.id }
+        val inRange = plays.filter { it.atMillis >= since }
+        inRange.size to inRange.sumOf { byId[it.songId]?.durationMs ?: 0L }
+    }
 
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
@@ -140,6 +156,24 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
                         text = { Text(stringResource(title), fontWeight = FontWeight.SemiBold) },
                         selectedContentColor = scheme.primary,
                         unselectedContentColor = scheme.onSurface,
+                    )
+                }
+            }
+            if (summary.first > 0) {
+                val minutes = summary.second / 60_000
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(scheme.primary.copy(alpha = 0.12f))
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    StatFigure(summary.first.toString(), stringResource(R.string.feat_stats_plays))
+                    StatFigure(
+                        if (minutes >= 120) stringResource(R.string.feat_stats_hours, minutes / 60) else stringResource(R.string.feat_stats_minutes, minutes),
+                        stringResource(R.string.feat_stats_listened),
                     )
                 }
             }
@@ -277,6 +311,7 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
 
                 SettingsHeader(stringResource(R.string.player_playback))
                 SettingsRow(Icons.Rounded.GraphicEq, stringResource(R.string.player_equalizer), stringResource(R.string.player_eq_desc)) { nav.push(Route.Equalizer) }
+                SettingsRow(Icons.Rounded.DirectionsCar, stringResource(R.string.feat_car_mode), stringResource(R.string.feat_car_mode_desc)) { nav.push(Route.CarMode) }
                 SettingsRow(Icons.Rounded.AutoAwesome, stringResource(R.string.enh_title), stringResource(R.string.enh_settings_row)) { nav.push(Route.Enhancer) }
                 SettingsRow(Icons.Rounded.Bedtime, stringResource(R.string.player_sleep_timer), stringResource(R.string.player_sleep_timer_desc)) { nav.push(Route.SleepTimer) }
 
