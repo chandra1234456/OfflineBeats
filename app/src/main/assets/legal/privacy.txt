@@ -1,5 +1,5 @@
 # Overview
-OfflineBeats is a music player for songs that are already stored on your phone. It works completely offline. The app does not have internet permission, so it cannot send anything anywhere.
+OfflineBeats is a music player for songs that are already stored on your phone. It works completely offline: it never connects to the internet, and it has no accounts, ads, analytics or online services. Android's network permission is used only for the optional "Fast transfer (beta)", which sends songs you choose directly to a nearby phone over a private Wi-Fi hotspot that your phone creates. That connection stays between the two phones and never reaches the internet.
 
 # Information we collect
 None. OfflineBeats has no accounts, no analytics, no advertising and no crash reporting. We do not collect, store or transmit any personal information.

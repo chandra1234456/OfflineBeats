@@ -1,5 +1,8 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.data.HotspotInvite
+import com.chandra.offlinebeats.data.HotspotState
+import com.chandra.offlinebeats.data.HotspotTransfer
 import com.chandra.offlinebeats.data.SongEdit
 import com.chandra.offlinebeats.enhancer.EnhanceSettings
 import com.chandra.offlinebeats.enhancer.EnhancerQueue
@@ -501,6 +504,21 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) { _received.value = inbox.list() }
     }
 
+    // ---- Fast transfer over a private Wi-Fi hotspot (beta) ----
+
+    val hotspot = HotspotTransfer(app, viewModelScope, inbox)
+    val hotspotState: StateFlow<HotspotState> get() = hotspot.state
+
+    /** Offers the export that's ready over this phone's private hotspot. */
+    fun startHotspotSending() {
+        val ready = _export.value as? ExportState.Ready ?: return
+        hotspot.startSending(ready.file, ready.songCount, ready.playlistCount, ready.includeAudio, deviceName())
+    }
+
+    fun startHotspotReceiving(invite: HotspotInvite) = hotspot.startReceiving(invite)
+
+    fun stopHotspot() = hotspot.stop()
+
     private fun deviceName(): String = _profileName.value.ifBlank { android.os.Build.MODEL ?: "Android" }
 
     /** Offers the export that's ready to a nearby phone through a QR code. */
@@ -843,6 +861,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
         // Received packs are found again on every start: the app may have been closed since.
         refreshInbox()
         viewModelScope.launch { transfer.state.collect { if (it is TransferState.Received) refreshInbox() } }
+        viewModelScope.launch { hotspot.state.collect { if (it is HotspotState.Received) refreshInbox() } }
         viewModelScope.launch(Dispatchers.IO) {
             _lastImport.value = journalStore.load()
             _playlistData.value = playlistStore.load()
@@ -1197,6 +1216,7 @@ class MusicViewModel(private val app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         transfer.stop()
+        hotspot.stop()
         controller?.removeListener(listener)
         MediaController.releaseFuture(controllerFuture)
         controller = null

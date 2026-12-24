@@ -215,7 +215,14 @@ fun QrScanScreen(vm: MusicViewModel, nav: Navigator) {
     val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasCamera = it }
     var leaving by remember { mutableStateOf(false) }
     val onText: (String) -> Unit = { text ->
-        if (text.startsWith(com.chandra.offlinebeats.data.TransferInvite.PREFIX)) {
+        if (text.startsWith(com.chandra.offlinebeats.data.HotspotTransfer.PREFIX)) {
+            // Beta fast transfer: join the sender's private Wi-Fi and download.
+            if (!leaving) {
+                leaving = true
+                nav.back()
+                nav.push(Route.HotspotReceive(text))
+            }
+        } else if (text.startsWith(com.chandra.offlinebeats.data.TransferInvite.PREFIX)) {
             // A transfer invitation from "Send to a nearby phone": go to the receive screen (once).
             if (!leaving) {
                 leaving = true

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hs_section">వేగవంతమైన బదిలీ (Wi-Fi హాట్‌స్పాట్) · బీటా</string>
+    <string name="hs_send_row">Wi-Fi హాట్‌స్పాట్ ద్వారా పంపండి</string>
+    <string name="hs_send_row_desc">మీ ఫోన్ ప్రైవేట్ Wi-Fi సృష్టిస్తుంది; స్నేహితుడు QR స్కాన్ చేసి డౌన్‌లోడ్ చేస్తారు. వేగంగా, బ్లూటూత్ అవసరం లేదు.</string>
+    <string name="hs_receive_row">Wi-Fi హాట్‌స్పాట్ ద్వారా పొందండి</string>
+    <string name="hs_receive_row_desc">పంపేవారి \"Wi-Fi హాట్‌స్పాట్ ద్వారా పంపండి\" స్క్రీన్‌లోని QR స్కాన్ చేయండి</string>
+    <string name="hs_send_title">Wi-Fi హాట్‌స్పాట్ ద్వారా పంపండి</string>
+    <string name="hs_receive_title">Wi-Fi హాట్‌స్పాట్ ద్వారా పొందండి</string>
+    <string name="hs_settings_title">కొనసాగడానికి ఇవి ఆన్ చేయండి</string>
+    <string name="hs_starting">ప్రైవేట్ Wi-Fi హాట్‌స్పాట్ ప్రారంభిస్తోంది…</string>
+    <string name="hs_scan_hint">వారి ఫోన్‌లో: OfflineBeats › Settings › QR కోడ్ స్కాన్ చేయండి. ఇంటర్నెట్ లేదా మొబైల్ డేటా వాడదు.</string>
+    <string name="hs_wifi_name">Wi-Fi పేరు</string>
+    <string name="hs_wifi_password">పాస్‌వర్డ్</string>
+    <string name="hs_step_1">ఈ స్క్రీన్ తెరిచి ఉంచండి. మీ సాధారణ Wi-Fi కాసేపు డిస్‌కనెక్ట్ కావచ్చు.</string>
+    <string name="hs_step_2">స్నేహితుడు: Wi-Fi ఆన్ చేసి, OfflineBeats › Settings › QR కోడ్ స్కాన్</string>
+    <string name="hs_step_3">ఈ Wi-Fiకి చేరమని అడిగినప్పుడు స్నేహితుడు Connect నొక్కాలి (ఇంటర్నెట్ లేదని చెబితే \"Stay connected\")</string>
+    <string name="hs_step_4">పూర్తయ్యాక \'Review &amp; import\' నొక్కుతారు</string>
+    <string name="hs_sent_body">పాటలు ఇంకో ఫోన్‌కు చేరాయి. ప్రైవేట్ హాట్‌స్పాట్ ఇప్పుడు ఆఫ్.</string>
+    <string name="hs_joining">Wi-Fi \"%1$s\"కి చేరుతోంది…</string>
+    <string name="hs_joining_hint">ఫోన్ అడిగితే Connect నొక్కండి. ఇంటర్నెట్ లేదని హెచ్చరిస్తే, కనెక్ట్‌గా ఉండటాన్ని ఎంచుకోండి.</string>
+    <string name="hs_connecting">ఇంకో ఫోన్‌కు కనెక్ట్ అవుతోంది…</string>
+    <string name="hs_err_too_old">ఈ విధంగా పంపడానికి Android 8.0 లేదా కొత్తది కావాలి. \"QR ద్వారా పాటలు పంపండి\" లేదా సాంగ్‌ప్యాక్ షేర్ వాడండి.</string>
+    <string name="hs_err_permission">అనుమతి లేదు. OfflineBeatsకు సమీప పరికరాలు / లొకేషన్ అనుమతి ఇచ్చి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="hs_err_tethering">మీ మొబైల్ హాట్‌స్పాట్ ఆన్‌లో ఉంది. దాన్ని ఆఫ్ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="hs_err_hotspot">ఈ ఫోన్ ప్రైవేట్ హాట్‌స్పాట్ ప్రారంభించలేకపోయింది. లొకేషన్ ఆన్ చేసి, మొబైల్ హాట్‌స్పాట్ ఆఫ్ చేసి, మళ్లీ ప్రయత్నించండి.</string>
+    <string name="hs_err_join">పంపేవారి Wi-Fiకి చేరలేకపోయింది. Wi-Fi ఆన్‌లో ఉంచి, అడిగినప్పుడు Connect నొక్కి, ఫోన్‌లు దగ్గరగా ఉంచండి.</string>
+    <string name="hs_err_connect">Wi-Fiకి చేరింది కానీ ఇంకో ఫోన్‌ను చేరలేకపోయింది. దాని స్క్రీన్ తెరిచి ఉంచి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="hs_err_bad_code">పంపేవారు ఈ కోడ్‌ను అంగీకరించలేదు. కొత్త QR కోడ్ అడగండి.</string>
+    <string name="hs_err_interrupted">కనెక్షన్ తెగిపోయింది. రెండు ఫోన్‌లను దగ్గరగా, స్క్రీన్‌లు తెరిచి ఉంచి మళ్లీ ప్రయత్నించండి.</string>
+</resources>

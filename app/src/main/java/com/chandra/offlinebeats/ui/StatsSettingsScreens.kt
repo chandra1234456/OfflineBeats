@@ -1,5 +1,7 @@
 package com.chandra.offlinebeats.ui
 
+import androidx.compose.material.icons.rounded.WifiFind
+import androidx.compose.material.icons.rounded.Wifi
 import com.chandra.offlinebeats.data.RankedItem
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -348,6 +350,12 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                 // (songs from a nearby phone, or a shared playlist list).
                 SettingsRow(Icons.Rounded.QrCode2, stringResource(R.string.feat_send_qr), stringResource(R.string.feat_send_qr_desc)) { nav.push(Route.Export(sendNearby = true)) }
                 SettingsRow(Icons.Rounded.QrCodeScanner, stringResource(R.string.feat_scan_qr), stringResource(R.string.feat_scan_qr_desc)) { nav.push(Route.QrScan) }
+
+                // Separate, experimental method: private Wi-Fi hotspot + direct download (no Bluetooth,
+                // no Google Play services). Receiving uses the same "Scan a QR code".
+                SettingsHeader(stringResource(R.string.hs_section))
+                SettingsRow(Icons.Rounded.Wifi, stringResource(R.string.hs_send_row), stringResource(R.string.hs_send_row_desc)) { nav.push(Route.Export(sendHotspot = true)) }
+                SettingsRow(Icons.Rounded.WifiFind, stringResource(R.string.hs_receive_row), stringResource(R.string.hs_receive_row_desc)) { nav.push(Route.QrScan) }
 
                 SettingsHeader(stringResource(R.string.player_privacy))
                 SettingsRow(Icons.Rounded.DeleteSweep, stringResource(R.string.player_clear_history), stringResource(R.string.player_clear_history_desc)) { confirmClear = true }

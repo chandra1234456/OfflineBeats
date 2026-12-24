@@ -112,7 +112,7 @@ import java.util.Locale
 
 /** Pick songs and/or playlists, review, then create a .songpack and share or save it. */
 @Composable
-fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePlaylists: List<Long>, sendNearby: Boolean = false) {
+fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePlaylists: List<Long>, sendNearby: Boolean = false, sendHotspot: Boolean = false) {
     val songs by vm.exportableSongs.collectAsStateWithLifecycle()
     val data by vm.playlistData.collectAsStateWithLifecycle()
     val export by vm.exportState.collectAsStateWithLifecycle()
@@ -128,9 +128,9 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
     // "Send via QR": as soon as the pack is ready, show the QR code for the friend to scan.
     var sentToNearby by remember { mutableStateOf(false) }
     LaunchedEffect(export) {
-        if (sendNearby && !sentToNearby && export is ExportState.Ready) {
+        if ((sendNearby || sendHotspot) && !sentToNearby && export is ExportState.Ready) {
             sentToNearby = true
-            nav.push(Route.NearbySend)
+            nav.push(if (sendHotspot) Route.HotspotSend else Route.NearbySend)
         }
     }
 
@@ -148,7 +148,7 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
         Column(Modifier.safeDrawingPadding()) {
             TopBar(
                 title = when {
-                    sendNearby && !reviewing -> stringResource(R.string.feat_send_qr_pick)
+                    (sendNearby || sendHotspot) && !reviewing -> stringResource(R.string.feat_send_qr_pick)
                     reviewing -> stringResource(R.string.share_review_export_title)
                     else -> stringResource(R.string.share_export_title)
                 },

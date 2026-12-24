@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hs_section">तेज़ ट्रांसफ़र (Wi-Fi हॉटस्पॉट) · बीटा</string>
+    <string name="hs_send_row">Wi-Fi हॉटस्पॉट से भेजें</string>
+    <string name="hs_send_row_desc">आपका फ़ोन निजी Wi-Fi बनाता है; दोस्त QR स्कैन करके डाउनलोड करता है। तेज़, ब्लूटूथ नहीं चाहिए।</string>
+    <string name="hs_receive_row">Wi-Fi हॉटस्पॉट से पाएँ</string>
+    <string name="hs_receive_row_desc">भेजने वाले की \"Wi-Fi हॉटस्पॉट से भेजें\" स्क्रीन का QR स्कैन करें</string>
+    <string name="hs_send_title">Wi-Fi हॉटस्पॉट से भेजें</string>
+    <string name="hs_receive_title">Wi-Fi हॉटस्पॉट से पाएँ</string>
+    <string name="hs_settings_title">आगे बढ़ने के लिए इन्हें चालू करें</string>
+    <string name="hs_starting">निजी Wi-Fi हॉटस्पॉट शुरू हो रहा है…</string>
+    <string name="hs_scan_hint">उनके फ़ोन पर: OfflineBeats › Settings › QR कोड स्कैन करें। इंटरनेट या मोबाइल डेटा इस्तेमाल नहीं होता।</string>
+    <string name="hs_wifi_name">Wi-Fi नाम</string>
+    <string name="hs_wifi_password">पासवर्ड</string>
+    <string name="hs_step_1">यह स्क्रीन खुली रखें। आपका सामान्य Wi-Fi कुछ देर के लिए कट सकता है।</string>
+    <string name="hs_step_2">दोस्त: Wi-Fi चालू करें, फिर OfflineBeats › Settings › QR कोड स्कैन करें</string>
+    <string name="hs_step_3">इस Wi-Fi से जुड़ने को कहे तो दोस्त Connect दबाए (इंटरनेट नहीं बताए तो \"Stay connected\")</string>
+    <string name="hs_step_4">पूरा होने पर वे \'Review &amp; import\' दबाएँ</string>
+    <string name="hs_sent_body">गाने दूसरे फ़ोन तक पहुँच गए। निजी हॉटस्पॉट अब बंद है।</string>
+    <string name="hs_joining">Wi-Fi \"%1$s\" से जुड़ रहा है…</string>
+    <string name="hs_joining_hint">फ़ोन पूछे तो Connect दबाएँ। इंटरनेट न होने की चेतावनी दे तो जुड़े रहना चुनें।</string>
+    <string name="hs_connecting">दूसरे फ़ोन से जुड़ रहा है…</string>
+    <string name="hs_err_too_old">इस तरह भेजने के लिए Android 8.0 या नया चाहिए। \"QR से गाने भेजें\" या सॉन्गपैक शेयर करें।</string>
+    <string name="hs_err_permission">एक अनुमति नहीं है। OfflineBeats को आस-पास के डिवाइस / लोकेशन की अनुमति दें और दोबारा कोशिश करें।</string>
+    <string name="hs_err_tethering">आपका मोबाइल हॉटस्पॉट चालू है। उसे बंद करके दोबारा कोशिश करें।</string>
+    <string name="hs_err_hotspot">यह फ़ोन निजी हॉटस्पॉट शुरू नहीं कर सका। लोकेशन चालू करें, मोबाइल हॉटस्पॉट बंद करें, फिर कोशिश करें।</string>
+    <string name="hs_err_join">भेजने वाले के Wi-Fi से नहीं जुड़ सका। Wi-Fi चालू रखें, पूछे जाने पर Connect दबाएँ और फ़ोन पास रखें।</string>
+    <string name="hs_err_connect">Wi-Fi से जुड़ गया पर दूसरे फ़ोन तक नहीं पहुँचा। उसकी स्क्रीन खुली रखें और दोबारा कोशिश करें।</string>
+    <string name="hs_err_bad_code">भेजने वाले ने यह कोड स्वीकार नहीं किया। नया QR कोड माँगें।</string>
+    <string name="hs_err_interrupted">कनेक्शन टूट गया। दोनों फ़ोन पास रखें, स्क्रीन खुली रखें और दोबारा कोशिश करें।</string>
+</resources>

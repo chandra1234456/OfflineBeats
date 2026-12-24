@@ -1,6 +1,6 @@
 # OfflineBeats
 
-**A 100% offline music player for Android.** It plays the songs already on your phone, with no internet permission, no accounts, no ads and no tracking. It also has lyrics in 5 languages, phone-to-phone sharing over QR + Nearby, `.songpack` backups, themes, an equalizer and listening stats.
+**A 100% offline music player for Android.** It plays the songs already on your phone, never connects to the internet, with no accounts, no ads and no tracking. It also has lyrics in 5 languages, phone-to-phone sharing over QR + Nearby, `.songpack` backups, themes, an equalizer and listening stats.
 
 Built natively in **Kotlin + Jetpack Compose (Material 3)**, with **Media3 / ExoPlayer** for playback.
 
@@ -18,7 +18,7 @@ Built natively in **Kotlin + Jetpack Compose (Material 3)**, with **Media3 / Exo
 
 | Area | What you get |
 |---|---|
-| **Offline by design** | No `INTERNET` permission (explicitly removed in the manifest, even if a library asks for it). "0 MB data used" badge. |
+| **Offline by design** | Never contacts the internet: no accounts, ads, analytics or servers. `INTERNET` is declared only for the beta Fast transfer (a socket between two phones on a private local-only hotspot). "0 MB data used" badge. |
 | **Library** | Songs, albums, artists, genres, folders and podcasts read from MediaStore. Search, sort, hide songs, liked songs, recently played and recently added. |
 | **Playback** | Background playback with a notification and lock-screen controls (Media3 session), a queue, shuffle, repeat, a sleep timer with a countdown ring, and swipe-down to close the player. |
 | **Sound** | A 5-band equalizer with presets, bass boost and a 3D effect, with the current audio output shown. |
@@ -29,6 +29,7 @@ Built natively in **Kotlin + Jetpack Compose (Material 3)**, with **Media3 / Exo
 | **Appearance** | Dark, light or system theme. **17 accent colours**, **9 fonts** (including bundled Merriweather, Nunito Sans, Inter and Lato) and 4 text sizes, all remembered. |
 | **Songpack export/import** | Selective export to a `.songpack` (zip + JSON manifest), with or without audio. The import preview handles duplicates (Skip / Replace / Import as new), and the last import can be undone. |
 | **QR sharing** | Share song or playlist *details* as a QR code; the scanning phone rebuilds the playlist from songs it already has. |
+| **Fast transfer (beta)** | The sender's phone creates a **private Wi-Fi hotspot** (local-only, no internet), and the receiver scans the QR code, joins it and downloads the pack directly. Needs no Bluetooth or Play services, and is fast (10–30 MB/s). Protected by a one-time key and SHA-256, and ends after one transfer or 10 min. See **[docs/FAST_TRANSFER.md](docs/FAST_TRANSFER.md)**. |
 | **Phone-to-phone transfer** | QR pairing plus **Google Nearby Connections** (Bluetooth / Wi-Fi Direct). There's no server. The sender must approve the connection, the file is checked with SHA-256, the pack is offered for review on the receiving phone, and it is cleaned up after a successful import. |
 | **Audio Enhancer** | Makes **MP3 320 kbps CBR** copies (LAME) with optional **noise reduction** for steady hiss. Shows each song's real codec, bitrate, sample rate and channels, skips songs already at 320 kbps, offers a 15-second before/after preview, and runs in the background with a progress notification (pause, resume, cancel, retry). Copies go to `Music/Processed` with tags, cover and lyrics; originals are never changed. |
 | **Stats** | Top songs, artists and genres, with listening time by range. All of it stays on the phone. |
@@ -89,11 +90,12 @@ Phone-to-phone transfer needs **two real phones** with Google Play services; it 
 | `MODIFY_AUDIO_SETTINGS` | Equalizer, bass boost, 3D effect |
 | `CAMERA` | Scanning QR codes (asked for only then) |
 | Bluetooth / `NEARBY_WIFI_DEVICES` / location (≤ 32) | Phone-to-phone transfer only, asked for when it starts |
-| ~~`INTERNET`~~ | **Removed**, using `tools:node="remove"` |
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE` | Fast transfer (beta) only: phone-to-phone socket over the sender's private hotspot; never the internet |
 
 ## Documentation
 
-See **[docs/TECHNICAL.md](docs/TECHNICAL.md)** for the architecture, each module and screen, key design decisions and interview Q&A.
+- **[docs/TECHNICAL.md](docs/TECHNICAL.md)**: architecture, each module and screen, key design decisions and interview Q&A.
+- **[docs/FAST_TRANSFER.md](docs/FAST_TRANSFER.md)**: Fast transfer (Wi-Fi hotspot, beta): steps for sender and receiver, fixes, safety and a test checklist.
 
 ## Licences
 

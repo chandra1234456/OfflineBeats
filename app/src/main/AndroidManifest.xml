@@ -3,8 +3,10 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        OfflineBeats is 100% offline: it deliberately does NOT request
-        android.permission.INTERNET. It only reads audio stored on the device.
+        OfflineBeats never connects to the internet. INTERNET is declared only because Android
+        requires it for any network socket: the beta "Fast transfer" sends a songpack between two
+        phones over the sender's private local-only Wi-Fi hotspot (no router, no internet, no
+        server). The app has no analytics, ads or online services.
     -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission
@@ -40,9 +42,10 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-feature android:name="android.hardware.wifi.direct" android:required="false" />
 
-    <!-- Keeps the app offline even if a library asks for internet access. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- Fast transfer (beta): phone-to-phone socket on a private hotspot; join that hotspot. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
 
     <!-- Lets "Share lyrics as image" offer WhatsApp directly when it's installed. -->
     <queries>

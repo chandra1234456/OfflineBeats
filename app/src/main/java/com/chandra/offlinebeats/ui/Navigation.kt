@@ -41,6 +41,8 @@ sealed interface Route {
         val songIds: List<Long> = emptyList(),
         val playlistIds: List<Long> = emptyList(),
         val sendNearby: Boolean = false,
+        /** Beta: send over this phone's private Wi-Fi hotspot instead. */
+        val sendHotspot: Boolean = false,
     ) : Route {
         override val fullScreen = true
     }
@@ -48,6 +50,8 @@ sealed interface Route {
     data class QrShare(val songId: Long? = null, val playlistId: Long? = null) : Route { override val fullScreen = true }
     data object QrScan : Route { override val fullScreen = true }
     data object NearbySend : Route { override val fullScreen = true }
+    data object HotspotSend : Route { override val fullScreen = true }
+    data class HotspotReceive(val code: String) : Route { override val fullScreen = true }
     data class Legal(val doc: LegalDoc) : Route { override val fullScreen = true }
     data object Licences : Route { override val fullScreen = true }
     data object Enhancer : Route { override val fullScreen = true }

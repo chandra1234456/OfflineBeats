@@ -107,18 +107,18 @@ fun nearbyPermissions(): Array<String> = when {
     else -> arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
 }
 
-private fun hasAll(context: Context, perms: Array<String>) =
+internal fun hasAll(context: Context, perms: Array<String>) =
     perms.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
 
 /** Which radios are on. Nearby needs Bluetooth; Location too on Android 12 and older; Wi-Fi makes it fast. */
-private data class Radios(val bluetooth: Boolean, val wifi: Boolean, val location: Boolean) {
+internal data class Radios(val bluetooth: Boolean, val wifi: Boolean, val location: Boolean) {
     val ready get() = bluetooth && location
 }
 
-private fun locationNeeded() = Build.VERSION.SDK_INT <= 32
+internal fun locationNeeded() = Build.VERSION.SDK_INT <= 32
 
 @android.annotation.SuppressLint("MissingPermission")
-private fun readRadios(context: Context): Radios {
+internal fun readRadios(context: Context): Radios {
     val bt = runCatching {
         (context.getSystemService(Context.BLUETOOTH_SERVICE) as android.bluetooth.BluetoothManager).adapter?.isEnabled == true
     }.getOrDefault(false)
@@ -206,7 +206,7 @@ private fun RadiosNeeded(r: Radios) {
 }
 
 @Composable
-private fun RadioRow(label: String, on: Boolean, required: Boolean, onTurnOn: () -> Unit) {
+internal fun RadioRow(label: String, on: Boolean, required: Boolean, onTurnOn: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
         Modifier
@@ -581,7 +581,7 @@ fun ReceivedCleanupNote(status: ReceivedCleanup, onDelete: () -> Unit) {
 // ═════════════════════════════════ Pieces ═════════════════════════════════
 
 @Composable
-private fun PackCard(name: String, songs: Int, playlists: Int, bytes: Long, withAudio: Boolean, from: String?) {
+internal fun PackCard(name: String, songs: Int, playlists: Int, bytes: Long, withAudio: Boolean, from: String?) {
     val scheme = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(16.dp), color = scheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp)) {
@@ -609,7 +609,7 @@ private fun SummaryRow(label: String, value: String) {
 }
 
 @Composable
-private fun Spinner(text: String) {
+internal fun Spinner(text: String) {
     Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         PulseLogo()
         Spacer(Modifier.height(20.dp))
@@ -639,7 +639,7 @@ private fun PulseLogo() {
 }
 
 @Composable
-private fun Progress(sent: Long, total: Long, sending: Boolean) {
+internal fun Progress(sent: Long, total: Long, sending: Boolean) {
     val fraction = if (total > 0) (sent.toFloat() / total).coerceIn(0f, 1f) else 0f
     Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(if (sending) R.string.nx_sending else R.string.nx_receiving), style = MaterialTheme.typography.titleLarge)
@@ -653,7 +653,7 @@ private fun Progress(sent: Long, total: Long, sending: Boolean) {
 }
 
 @Composable
-private fun Outcome(
+internal fun Outcome(
     ok: Boolean,
     title: String,
     body: String,
@@ -685,7 +685,7 @@ private fun Outcome(
 }
 
 @Composable
-private fun PermissionNeeded(ask: () -> Unit) {
+internal fun PermissionNeeded(ask: () -> Unit) {
     Outcome(
         ok = false,
         icon = Icons.Rounded.PhoneAndroid,

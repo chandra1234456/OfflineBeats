@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hs_section">Fast transfer (Wi-Fi hotspot) · beta</string>
+    <string name="hs_send_row">Send via Wi-Fi hotspot</string>
+    <string name="hs_send_row_desc">Your phone makes a private Wi-Fi; your friend scans the QR and downloads. Fast, no Bluetooth needed.</string>
+    <string name="hs_receive_row">Receive via Wi-Fi hotspot</string>
+    <string name="hs_receive_row_desc">Scan the QR code on the sender\'s \"Send via Wi-Fi hotspot\" screen</string>
+    <string name="hs_send_title">Send via Wi-Fi hotspot</string>
+    <string name="hs_receive_title">Receive via Wi-Fi hotspot</string>
+    <string name="hs_settings_title">Turn these on to continue</string>
+    <string name="hs_starting">Starting a private Wi-Fi hotspot…</string>
+    <string name="hs_scan_hint">On their phone: OfflineBeats › Settings › Scan a QR code. No internet or mobile data is used.</string>
+    <string name="hs_wifi_name">Wi-Fi name</string>
+    <string name="hs_wifi_password">Password</string>
+    <string name="hs_step_1">Keep this screen open. Your normal Wi-Fi may disconnect for a moment.</string>
+    <string name="hs_step_2">Friend: Wi-Fi on, then OfflineBeats › Settings › Scan a QR code</string>
+    <string name="hs_step_3">Friend taps Connect when the phone asks to join this Wi-Fi (and \"Stay connected\" if it says there is no internet)</string>
+    <string name="hs_step_4">When it finishes, they tap Review &amp; import</string>
+    <string name="hs_sent_body">The songs reached the other phone. The private hotspot is now off.</string>
+    <string name="hs_joining">Joining Wi-Fi \"%1$s\"…</string>
+    <string name="hs_joining_hint">Tap Connect if your phone asks. If it warns there is no internet, choose to stay connected.</string>
+    <string name="hs_connecting">Connecting to the other phone…</string>
+    <string name="hs_err_too_old">Sending this way needs Android 8.0 or newer. Use \"Send songs via QR\" or share the Songpack instead.</string>
+    <string name="hs_err_permission">A permission is missing. Allow Nearby devices / Location for OfflineBeats and try again.</string>
+    <string name="hs_err_tethering">Your mobile hotspot is on. Turn it off, then try again.</string>
+    <string name="hs_err_hotspot">This phone couldn\'t start a private hotspot. Turn on Location, turn off any mobile hotspot, and try again.</string>
+    <string name="hs_err_join">Couldn\'t join the sender\'s Wi-Fi. Make sure Wi-Fi is on, tap Connect when asked, and keep the phones close.</string>
+    <string name="hs_err_connect">Joined the Wi-Fi but couldn\'t reach the other phone. Keep its screen open and try again.</string>
+    <string name="hs_err_bad_code">The sender didn\'t accept this code. Ask them for a new QR code.</string>
+    <string name="hs_err_interrupted">The connection dropped. Keep both phones close with the screens open, and try again.</string>
+</resources>

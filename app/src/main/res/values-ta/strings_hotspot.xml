@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hs_section">வேகமான பரிமாற்றம் (Wi-Fi ஹாட்ஸ்பாட்) · பீட்டா</string>
+    <string name="hs_send_row">Wi-Fi ஹாட்ஸ்பாட் மூலம் அனுப்பு</string>
+    <string name="hs_send_row_desc">உங்கள் ஃபோன் தனிப்பட்ட Wi-Fi உருவாக்கும்; நண்பர் QR ஸ்கேன் செய்து பதிவிறக்குவார். வேகமானது, ப்ளூடூத் தேவையில்லை.</string>
+    <string name="hs_receive_row">Wi-Fi ஹாட்ஸ்பாட் மூலம் பெறு</string>
+    <string name="hs_receive_row_desc">அனுப்புநரின் \"Wi-Fi ஹாட்ஸ்பாட் மூலம் அனுப்பு\" திரையில் உள்ள QR-ஐ ஸ்கேன் செய்யவும்</string>
+    <string name="hs_send_title">Wi-Fi ஹாட்ஸ்பாட் மூலம் அனுப்பு</string>
+    <string name="hs_receive_title">Wi-Fi ஹாட்ஸ்பாட் மூலம் பெறு</string>
+    <string name="hs_settings_title">தொடர இவற்றை இயக்கவும்</string>
+    <string name="hs_starting">தனிப்பட்ட Wi-Fi ஹாட்ஸ்பாட் தொடங்குகிறது…</string>
+    <string name="hs_scan_hint">அவர்களின் ஃபோனில்: OfflineBeats › Settings › QR குறியீட்டை ஸ்கேன் செய். இணையம் அல்லது மொபைல் டேட்டா பயன்படாது.</string>
+    <string name="hs_wifi_name">Wi-Fi பெயர்</string>
+    <string name="hs_wifi_password">கடவுச்சொல்</string>
+    <string name="hs_step_1">இந்தத் திரையைத் திறந்தே வைக்கவும். உங்கள் வழக்கமான Wi-Fi சிறிது நேரம் துண்டிக்கப்படலாம்.</string>
+    <string name="hs_step_2">நண்பர்: Wi-Fi இயக்கி, OfflineBeats › Settings › QR குறியீட்டை ஸ்கேன் செய்</string>
+    <string name="hs_step_3">இந்த Wi-Fi-யில் சேரக் கேட்கும்போது நண்பர் Connect தட்டவும் (இணையம் இல்லை எனச் சொன்னால் \"Stay connected\")</string>
+    <string name="hs_step_4">முடிந்ததும் \'Review &amp; import\' தட்டுவார்கள்</string>
+    <string name="hs_sent_body">பாடல்கள் மற்ற ஃபோனை அடைந்தன. தனிப்பட்ட ஹாட்ஸ்பாட் இப்போது அணைந்தது.</string>
+    <string name="hs_joining">Wi-Fi \"%1$s\"-இல் சேர்கிறது…</string>
+    <string name="hs_joining_hint">ஃபோன் கேட்டால் Connect தட்டவும். இணையம் இல்லை என எச்சரித்தால் இணைந்தே இருப்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="hs_connecting">மற்ற ஃபோனுடன் இணைகிறது…</string>
+    <string name="hs_err_too_old">இவ்வாறு அனுப்ப Android 8.0 அல்லது புதியது தேவை. \"QR மூலம் பாடல்களை அனுப்பு\" அல்லது சாங்பேக் பகிர்வைப் பயன்படுத்தவும்.</string>
+    <string name="hs_err_permission">ஒரு அனுமதி இல்லை. OfflineBeats-க்கு அருகிலுள்ள சாதனங்கள் / இருப்பிட அனுமதி தந்து மீண்டும் முயலவும்.</string>
+    <string name="hs_err_tethering">உங்கள் மொபைல் ஹாட்ஸ்பாட் இயக்கத்தில் உள்ளது. அதை அணைத்து மீண்டும் முயலவும்.</string>
+    <string name="hs_err_hotspot">இந்த ஃபோனால் தனிப்பட்ட ஹாட்ஸ்பாட்டைத் தொடங்க முடியவில்லை. இருப்பிடத்தை இயக்கி, மொபைல் ஹாட்ஸ்பாட்டை அணைத்து மீண்டும் முயலவும்.</string>
+    <string name="hs_err_join">அனுப்புநரின் Wi-Fi-யில் சேர முடியவில்லை. Wi-Fi இயக்கத்தில் வைத்து, கேட்கும்போது Connect தட்டி, ஃபோன்களை அருகில் வைக்கவும்.</string>
+    <string name="hs_err_connect">Wi-Fi-யில் சேர்ந்தது ஆனால் மற்ற ஃபோனை அடைய முடியவில்லை. அதன் திரையைத் திறந்து வைத்து மீண்டும் முயலவும்.</string>
+    <string name="hs_err_bad_code">அனுப்புநர் இந்தக் குறியீட்டை ஏற்கவில்லை. புதிய QR குறியீட்டைக் கேளுங்கள்.</string>
+    <string name="hs_err_interrupted">இணைப்பு துண்டிக்கப்பட்டது. இரு ஃபோன்களையும் அருகில், திரைகள் திறந்த நிலையில் வைத்து மீண்டும் முயலவும்.</string>
+</resources>

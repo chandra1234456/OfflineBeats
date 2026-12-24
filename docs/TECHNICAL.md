@@ -25,7 +25,7 @@ This guide explains **what** each part of the app does, **how** it is built and 
 - **Pattern: MVVM with unidirectional data flow.** Screens never change data directly. They call a ViewModel function; the ViewModel updates a `MutableStateFlow`; Compose recomposes.
 - **Single Activity.** `MainActivity` hosts `OfflineBeatsApp()`. Navigation is a small custom stack (`Navigator` + sealed `Route`), not the Navigation library, so routes are type-safe data classes and full-screen overlays are easy to animate.
 - **No database.** Songs live in Android's **MediaStore** (the OS index). The app's own data is small, so it's stored as JSON in app-private files and in SharedPreferences, written atomically (write `.tmp`, then rename).
-- **Offline guarantee.** The manifest removes `INTERNET` and `ACCESS_NETWORK_STATE` with `tools:node="remove"`, so even a library cannot add them.
+- **Offline guarantee.** The app never contacts the internet. `INTERNET` is declared only for the beta Fast transfer (HotspotTransfer): the sender starts a local-only hotspot, serves one songpack on a raw socket guarded by a one-time key, and the receiver joins with `WifiNetworkSpecifier` (Android 10+) and downloads it; size and SHA-256 are checked before import.
 
 ---
 
@@ -140,6 +140,45 @@ send FILE payload                        ──────────►  prog
 
 **Why Nearby Connections?** It chooses Bluetooth, BLE or Wi-Fi Direct automatically, handles large file payloads with progress updates, and needs no internet. The trade-off is that both phones need Google Play services.
 
+### 4a. Fast transfer over a private hotspot (beta)
+
+A second transfer method, separate from Nearby, for phones where Nearby fails (old Play services,
+Bluetooth problems, an old phone with a new one). The user guide is [FAST_TRANSFER.md](FAST_TRANSFER.md).
+The code is in `data/HotspotTransfer.kt` and `ui/HotspotScreens.kt`.
+
+**Flow**
+1. **Export** builds the `.songpack` as usual (`Route.Export(sendHotspot = true)`), then opens `HotspotSendScreen`.
+2. **Sender:** `WifiManager.startLocalOnlyHotspot()` (API 26+) creates a private network. The SSID and passphrase
+   come from `SoftApConfiguration` (API 30+) or `WifiConfiguration` (26–29). A `ServerSocket(0)` listens, and the
+   hotspot's IPv4 addresses are read from `NetworkInterface` (ap / swlan / wlan names come first).
+3. **QR** = `OBHS1:` + Base64URL(JSON: ssid, password, hosts[], port, one-time key (128-bit), file name, size,
+   SHA-256, counts, sender, expiry). It's rendered with error-correction level H, so the logo can sit in the centre.
+4. **Receiver:** `QrScanScreen` sees the `OBHS1:` prefix and opens `HotspotReceiveScreen`.
+   - Android 10+: `WifiNetworkSpecifier` + `ConnectivityManager.requestNetwork()` (the user confirms; the app-scoped
+     network has no internet capability). Sockets are made with `network.socketFactory`, so the rest of the phone's
+     traffic is not rerouted.
+   - Android 8–9: `addNetwork` / `enableNetwork`, wait until connected, then the same socket path; the network is
+     removed afterwards.
+   - Hosts tried: the addresses from the QR, then the DHCP gateway from `LinkProperties`.
+5. **Protocol** (a raw socket, so no HTTP or cleartext configuration is needed):
+   `OBHS1 <key>\n` → `OK <size>\n` + bytes → the receiver replies `DONE\n`. A wrong key gets `NO`.
+   The key is compared in constant time, and the server stops after 20 wrong tries.
+6. **Store:** `TransferInbox.store()` writes a `.part` file, checks size + SHA-256, then renames it. The pack is offered
+   through the usual review/import flow.
+7. **Cleanup:** the server and hotspot reservation close after `DONE`, on failure, on leaving the screen, or after 10 minutes.
+   The receiver unregisters its network callback.
+
+**States:** `Starting → Waiting(invite) → Sending → Sent` (sender) and `Joining → Connecting → Receiving → Received` (receiver),
+with `Failed(error)` from any of them (TooOld, Permission, TetheringOn, HotspotFailed, JoinFailed, ConnectFailed, BadCode,
+Corrupt, Storage, Expired, Interrupted).
+
+**Permissions:** `INTERNET`, `ACCESS_NETWORK_STATE` and `CHANGE_NETWORK_STATE` are required by Android for sockets and network
+requests, even on a local-only link. Also `CHANGE_WIFI_STATE`, plus `NEARBY_WIFI_DEVICES` (33+) or fine location (≤32).
+Location services must be on for Android 12 and older. The app never contacts the internet.
+
+**Known limits:** the sender needs API 26+. There is one receiver at a time. Some Android 13+ phones run the local hotspot as
+WPA3-transition, and the WPA2 specifier is expected to work there, but this needs testing per brand.
+
 ---
 
 ## 4b. Deep dive: Audio Enhancer (MP3 320 kbps + noise reduction)
@@ -182,7 +221,7 @@ MediaStore insert into Music/Processed (IS_PENDING), library rescans → playabl
 
 | Decision | Reason |
 |---|---|
-| No `INTERNET` permission | The product promise. It also makes privacy easy to show (Play data-safety: no data collected) |
+| No internet use (socket only between two phones) | The product promise. Play data-safety stays "no data collected or shared" |
 | MediaStore instead of a copy of the song database | The OS already indexes audio; duplicating it risks getting out of sync. Imported songs are inserted into MediaStore so every app sees them |
 | JSON files instead of Room | The app's own data is small (playlists, likes, journal). Atomic file writes are simpler, with no migrations |
 | A custom navigation stack | Type-safe routes, easy full-screen overlays with shared animations, and no fragment back-stack complexity |
@@ -197,6 +236,17 @@ MediaStore insert into Music/Processed (IS_PENDING), library rescans → playabl
 ---
 
 ## 6. Interview Q&A cheat sheet
+
+**Q: Why a second transfer method (hotspot) when Nearby exists?**
+Nearby depends on Google Play services and Bluetooth discovery, which often fails between old and new phones. A local-only
+hotspot with a QR code needs no discovery (the QR code already carries the Wi-Fi details, address and key), works without Play
+services, and runs at full Wi-Fi speed. The cost is the `INTERNET` permission (Android requires it for any socket), which the app
+uses only between the two phones.
+
+**Q: How is the hotspot transfer secured?**
+The hotspot password is random each time. A 128-bit one-time key travels only inside the QR code and is checked in
+constant time. Only one file is served, the session ends after one transfer or 10 minutes, and the receiver checks
+size + SHA-256 before anything can be imported.
 
 **Q: How does background playback survive the app being closed?**
 `PlaybackService` extends `MediaSessionService`. The UI connects through a `MediaController`. Android keeps the service in the foreground with a media notification while it plays.

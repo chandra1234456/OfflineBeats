@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hs_section">ವೇಗದ ವರ್ಗಾವಣೆ (Wi-Fi ಹಾಟ್‌ಸ್ಪಾಟ್) · ಬೀಟಾ</string>
+    <string name="hs_send_row">Wi-Fi ಹಾಟ್‌ಸ್ಪಾಟ್ ಮೂಲಕ ಕಳುಹಿಸಿ</string>
+    <string name="hs_send_row_desc">ನಿಮ್ಮ ಫೋನ್ ಖಾಸಗಿ Wi-Fi ಮಾಡುತ್ತದೆ; ಸ್ನೇಹಿತ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡುತ್ತಾರೆ. ವೇಗ, ಬ್ಲೂಟೂತ್ ಬೇಡ.</string>
+    <string name="hs_receive_row">Wi-Fi ಹಾಟ್‌ಸ್ಪಾಟ್ ಮೂಲಕ ಪಡೆಯಿರಿ</string>
+    <string name="hs_receive_row_desc">ಕಳುಹಿಸುವವರ \"Wi-Fi ಹಾಟ್‌ಸ್ಪಾಟ್ ಮೂಲಕ ಕಳುಹಿಸಿ\" ಪರದೆಯ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
+    <string name="hs_send_title">Wi-Fi ಹಾಟ್‌ಸ್ಪಾಟ್ ಮೂಲಕ ಕಳುಹಿಸಿ</string>
+    <string name="hs_receive_title">Wi-Fi ಹಾಟ್‌ಸ್ಪಾಟ್ ಮೂಲಕ ಪಡೆಯಿರಿ</string>
+    <string name="hs_settings_title">ಮುಂದುವರಿಯಲು ಇವನ್ನು ಆನ್ ಮಾಡಿ</string>
+    <string name="hs_starting">ಖಾಸಗಿ Wi-Fi ಹಾಟ್‌ಸ್ಪಾಟ್ ಆರಂಭವಾಗುತ್ತಿದೆ…</string>
+    <string name="hs_scan_hint">ಅವರ ಫೋನ್‌ನಲ್ಲಿ: OfflineBeats › Settings › QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ಇಂಟರ್ನೆಟ್ ಅಥವಾ ಮೊಬೈಲ್ ಡೇಟಾ ಬಳಸುವುದಿಲ್ಲ.</string>
+    <string name="hs_wifi_name">Wi-Fi ಹೆಸರು</string>
+    <string name="hs_wifi_password">ಪಾಸ್‌ವರ್ಡ್</string>
+    <string name="hs_step_1">ಈ ಪರದೆ ತೆರೆದಿಡಿ. ನಿಮ್ಮ ಸಾಮಾನ್ಯ Wi-Fi ಸ್ವಲ್ಪ ಹೊತ್ತು ಕಡಿತವಾಗಬಹುದು.</string>
+    <string name="hs_step_2">ಸ್ನೇಹಿತ: Wi-Fi ಆನ್ ಮಾಡಿ, ನಂತರ OfflineBeats › Settings › QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್</string>
+    <string name="hs_step_3">ಈ Wi-Fi ಸೇರಲು ಕೇಳಿದಾಗ ಸ್ನೇಹಿತ Connect ಒತ್ತಲಿ (ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ ಎಂದರೆ \"Stay connected\")</string>
+    <string name="hs_step_4">ಮುಗಿದ ನಂತರ \'Review &amp; import\' ಒತ್ತುತ್ತಾರೆ</string>
+    <string name="hs_sent_body">ಹಾಡುಗಳು ಇನ್ನೊಂದು ಫೋನ್ ತಲುಪಿವೆ. ಖಾಸಗಿ ಹಾಟ್‌ಸ್ಪಾಟ್ ಈಗ ಆಫ್.</string>
+    <string name="hs_joining">Wi-Fi \"%1$s\"ಗೆ ಸೇರುತ್ತಿದೆ…</string>
+    <string name="hs_joining_hint">ಫೋನ್ ಕೇಳಿದರೆ Connect ಒತ್ತಿ. ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ ಎಂದು ಎಚ್ಚರಿಸಿದರೆ ಸಂಪರ್ಕದಲ್ಲಿರಲು ಆಯ್ಕೆಮಾಡಿ.</string>
+    <string name="hs_connecting">ಇನ್ನೊಂದು ಫೋನ್‌ಗೆ ಸಂಪರ್ಕಿಸುತ್ತಿದೆ…</string>
+    <string name="hs_err_too_old">ಈ ರೀತಿ ಕಳುಹಿಸಲು Android 8.0 ಅಥವಾ ಹೊಸದು ಬೇಕು. \"QR ಮೂಲಕ ಹಾಡು ಕಳುಹಿಸಿ\" ಅಥವಾ ಸಾಂಗ್‌ಪ್ಯಾಕ್ ಹಂಚಿಕೆ ಬಳಸಿ.</string>
+    <string name="hs_err_permission">ಒಂದು ಅನುಮತಿ ಇಲ್ಲ. OfflineBeatsಗೆ ಹತ್ತಿರದ ಸಾಧನಗಳು / ಲೊಕೇಶನ್ ಅನುಮತಿ ನೀಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="hs_err_tethering">ನಿಮ್ಮ ಮೊಬೈಲ್ ಹಾಟ್‌ಸ್ಪಾಟ್ ಆನ್ ಇದೆ. ಅದನ್ನು ಆಫ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="hs_err_hotspot">ಈ ಫೋನ್ ಖಾಸಗಿ ಹಾಟ್‌ಸ್ಪಾಟ್ ಆರಂಭಿಸಲಾಗಲಿಲ್ಲ. ಲೊಕೇಶನ್ ಆನ್ ಮಾಡಿ, ಮೊಬೈಲ್ ಹಾಟ್‌ಸ್ಪಾಟ್ ಆಫ್ ಮಾಡಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="hs_err_join">ಕಳುಹಿಸುವವರ Wi-Fiಗೆ ಸೇರಲಾಗಲಿಲ್ಲ. Wi-Fi ಆನ್ ಇಡಿ, ಕೇಳಿದಾಗ Connect ಒತ್ತಿ, ಫೋನ್‌ಗಳನ್ನು ಹತ್ತಿರ ಇಡಿ.</string>
+    <string name="hs_err_connect">Wi-Fiಗೆ ಸೇರಿತು ಆದರೆ ಇನ್ನೊಂದು ಫೋನ್ ತಲುಪಲಾಗಲಿಲ್ಲ. ಅದರ ಪರದೆ ತೆರೆದಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="hs_err_bad_code">ಕಳುಹಿಸುವವರು ಈ ಕೋಡ್ ಸ್ವೀಕರಿಸಲಿಲ್ಲ. ಹೊಸ QR ಕೋಡ್ ಕೇಳಿ.</string>
+    <string name="hs_err_interrupted">ಸಂಪರ್ಕ ಕಡಿತವಾಯಿತು. ಎರಡೂ ಫೋನ್‌ಗಳನ್ನು ಹತ್ತಿರ, ಪರದೆ ತೆರೆದಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+</resources>
