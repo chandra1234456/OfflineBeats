@@ -27,4 +27,10 @@
     <string name="feat_widget_idle">खोलने के लिए टैप करें</string>
     <string name="feat_widget_small">OfflineBeats (छोटा)</string>
     <string name="feat_widget_large">OfflineBeats (बड़ा)</string>
+    <string name="feat_send_qr">QR से गाने भेजें</string>
+    <string name="feat_send_qr_desc">गाने चुनें, QR कोड दिखाएँ, दोस्त स्कैन करके गाने पा लेगा। इंटरनेट नहीं चाहिए।</string>
+    <string name="feat_send_qr_pick">भेजने के लिए गाने चुनें</string>
+    <string name="feat_scan_qr">QR कोड स्कैन करें</string>
+    <string name="feat_scan_qr_desc">दोस्त के फ़ोन से गाने पाएँ, या शेयर की गई प्लेलिस्ट खोलें</string>
+    <string name="feat_reading_picture">तस्वीर पढ़ी जा रही है…</string>
 </resources>

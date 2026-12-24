@@ -1,5 +1,8 @@
 package com.chandra.offlinebeats.ui
 
+import android.util.Size
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -224,9 +227,17 @@ fun QrScanScreen(vm: MusicViewModel, nav: Navigator) {
             if (p != null && p.items.isNotEmpty()) payload = p else message = context.getString(R.string.share_qr_not_ours)
         }
     }
+    // While the photo picker is open (or a picture is being read) the camera stops analysing,
+    // so slower phones stay responsive.
+    var picking by remember { mutableStateOf(false) }
+    var reading by remember { mutableStateOf(false) }
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
+        if (uri == null) { picking = false; return@rememberLauncherForActivityResult }
+        reading = true
+        scope.launch {
             val text = withContext(Dispatchers.IO) { QrShare.decodeImage(context, uri) }
+            reading = false
+            picking = false
             if (text == null) message = context.getString(R.string.share_qr_none_in_image) else onText(text)
         }
     }
@@ -256,8 +267,10 @@ fun QrScanScreen(vm: MusicViewModel, nav: Navigator) {
                             .border(2.dp, scheme.primary, RoundedCornerShape(24.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (hasCamera) {
+                        if (hasCamera && !picking) {
                             CameraScanner(onText)
+                        } else if (hasCamera) {
+                            CircularProgressIndicator(color = scheme.primary)
                         } else {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                                 Icon(Icons.Rounded.QrCodeScanner, null, tint = Color.White, modifier = Modifier.size(48.dp))
@@ -275,12 +288,20 @@ fun QrScanScreen(vm: MusicViewModel, nav: Navigator) {
                     }
                     Spacer(Modifier.height(16.dp))
                     OutlinedButton(
-                        onClick = { message = null; pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        onClick = {
+                            if (!picking) {
+                                message = null
+                                picking = true
+                                pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            }
+                        },
+                        enabled = !reading,
                         border = BorderStroke(1.dp, scheme.primary),
                     ) {
-                        Icon(Icons.Rounded.Image, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
+                        if (reading) CircularProgressIndicator(Modifier.size(18.dp), color = scheme.primary, strokeWidth = 2.dp)
+                        else Icon(Icons.Rounded.Image, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.share_qr_scan_photo), color = scheme.primary)
+                        Text(stringResource(if (reading) R.string.feat_reading_picture else R.string.share_qr_scan_photo), color = scheme.primary)
                     }
                 }
             }
@@ -305,12 +326,22 @@ private fun CameraScanner(onText: (String) -> Unit) {
             provider = p
             val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
             val reader = MultiFormatReader().apply { setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE))) }
+            // Small frames (about 640×480) are plenty for a QR code and much cheaper to decode.
             val analysis = ImageAnalysis.Builder()
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .setResolutionSelector(
+                    ResolutionSelector.Builder()
+                        .setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+                        .build(),
+                )
                 .build()
+            var lastScan = 0L
             analysis.setAnalyzer(executor) { image ->
                 try {
-                    if (!found.get()) {
+                    // At most ~6 decodes a second: leaves the CPU free for taps and scrolling.
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (!found.get() && now - lastScan >= 160) {
+                        lastScan = now
                         val plane = image.planes[0]
                         val buffer = plane.buffer
                         val bytes = ByteArray(buffer.remaining()).also { buffer.get(it) }

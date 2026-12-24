@@ -189,6 +189,8 @@ fun SearchScreen(vm: MusicViewModel, nav: Navigator, currentSongId: Long?, isPla
     val query by vm.query.collectAsStateWithLifecycle()
     val results by vm.searchResults.collectAsStateWithLifecycle()
     val recent by vm.recent.collectAsStateWithLifecycle()
+    val library by vm.songs.collectAsStateWithLifecycle()
+    val allSongsTitle = stringResource(R.string.core_all_songs)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
@@ -245,7 +247,6 @@ fun SearchScreen(vm: MusicViewModel, nav: Navigator, currentSongId: Long?, isPla
                 }
             }
         } else {
-            val group = SongGroup("search", "“$query”", "", results, GroupKind.Library)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (results.isEmpty()) {
                     item {
@@ -261,7 +262,12 @@ fun SearchScreen(vm: MusicViewModel, nav: Navigator, currentSongId: Long?, isPla
                 }
                 itemsIndexed(results, key = { _, s -> s.id }) { index, song ->
                     SongRow(song, song.id == currentSongId, isPlaying, onMore = { nav.push(Route.SongMenu(song.id)) }) {
-                        vm.playGroup(group, index)
+                        // Play the chosen song, then carry on through the whole library after it,
+                        // instead of only the other search matches.
+                        val all = SongGroup("all", allSongsTitle, "", library, GroupKind.Library)
+                        val start = library.indexOfFirst { it.id == song.id }
+                        if (start >= 0) vm.playGroup(all, start)
+                        else vm.playGroup(SongGroup("search", "“$query”", "", listOf(song), GroupKind.Library), 0)
                     }
                 }
             }

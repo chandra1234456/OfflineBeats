@@ -171,7 +171,7 @@ fun SongMenuScreen(vm: MusicViewModel, nav: Navigator, songId: Long, playlistId:
             }
             MenuItem(Icons.Rounded.Share, stringResource(R.string.player_share_file)) { shareSong(context, song) }
             MenuItem(Icons.Rounded.Inventory2, stringResource(R.string.player_export_songpack)) { nav.push(Route.Export(songIds = listOf(song.id))) }
-            MenuItem(Icons.Rounded.QrCode2, stringResource(R.string.player_share_qr)) { nav.push(Route.QrShare(songId = song.id)) }
+            MenuItem(Icons.Rounded.QrCode2, stringResource(R.string.feat_send_qr)) { nav.push(Route.Export(songIds = listOf(song.id), sendNearby = true)) }
             MenuItem(Icons.Rounded.Bedtime, stringResource(R.string.player_sleep_timer)) { nav.push(Route.SleepTimer) }
             MenuItem(Icons.Rounded.Speed, stringResource(R.string.feat_speed)) { nav.push(Route.PlaybackSpeed) }
             MenuItem(Icons.Rounded.DirectionsCar, stringResource(R.string.feat_car_mode)) { nav.push(Route.CarMode) }

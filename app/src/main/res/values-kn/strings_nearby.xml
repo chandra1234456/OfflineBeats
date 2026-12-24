@@ -7,7 +7,7 @@
     <string name="nx_receive_qr_desc">ಕಳುಹಿಸುವವರ ಫೋನ್‌ನ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ಇಂಟರ್ನೆಟ್ ಬೇಕಿಲ್ಲ.</string>
     <string name="nx_starting">ಸಿದ್ಧವಾಗುತ್ತಿದೆ…</string>
     <string name="nx_scan_this">ಇನ್ನೊಂದು ಫೋನ್‌ನಿಂದ ಇದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
-    <string name="nx_scan_hint">ಅವರ ಫೋನ್‌ನಲ್ಲಿ: OfflineBeats › ಸೆಟ್ಟಿಂಗ್‌ಗಳು › QR ಕೋಡ್ ಮೂಲಕ ಪಡೆಯಿರಿ. ಎರಡೂ ಫೋನ್‌ಗಳನ್ನು ಹತ್ತಿರ ಇಡಿ.</string>
+    <string name="nx_scan_hint">ಅವರ ಫೋನ್‌ನಲ್ಲಿ: OfflineBeats › Settings › QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ಎರಡೂ ಫೋನ್‌ಗಳನ್ನು ಹತ್ತಿರ ಇಡಿ.</string>
     <string name="nx_qr_cd">ವರ್ಗಾವಣೆ QR ಕೋಡ್</string>
     <string name="nx_expires_in">ಕೋಡ್ %1$s ನಲ್ಲಿ ಅವಧಿ ಮುಗಿಯುತ್ತದೆ</string>
     <string name="nx_approve_title">%1$s ಗೆ ಕಳುಹಿಸಬೇಕೆ?</string>
@@ -67,4 +67,26 @@
     <string name="nx_include_audio">ಆಡಿಯೋ ಫೈಲ್‌ಗಳನ್ನು ಸೇರಿಸಿ</string>
     <string name="nx_include_audio_on">ಹಾಡುಗಳೂ ಪ್ಯಾಕ್‌ನಲ್ಲಿ ಹೋಗುತ್ತವೆ.</string>
     <string name="nx_include_audio_off">ಸಣ್ಣ ಪ್ಯಾಕ್: ವಿವರಗಳು ಮತ್ತು ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳು ಮಾತ್ರ; ಇನ್ನೊಂದು ಫೋನ್‌ನ ಹಾಡುಗಳೊಂದಿಗೆ ಹೊಂದಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="nx_steps_title">ಯಶಸ್ವಿ ವರ್ಗಾವಣೆಗೆ</string>
+    <string name="nx_steps_both">ಎರಡೂ ಫೋನ್‌ಗಳು</string>
+    <string name="nx_step_both_1">ಎರಡರಲ್ಲೂ OfflineBeats ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿರಲಿ</string>
+    <string name="nx_step_both_2">ಬ್ಲೂಟೂತ್, Wi-Fi ಆನ್ ಮಾಡಿ (ಇಂಟರ್ನೆಟ್ ಬೇಡ). Android 12 ಅಥವಾ ಹಳೆಯದರಲ್ಲಿ ಲೊಕೇಶನ್ ಕೂಡ ಆನ್.</string>
+    <string name="nx_step_both_3">ಫೋನ್‌ಗಳನ್ನು ಹತ್ತಿರ ಇಟ್ಟು, ಮುಗಿಯುವವರೆಗೆ ಈ ಪರದೆ ತೆರೆದಿಡಿ</string>
+    <string name="nx_steps_friend">ನಿಮ್ಮ ಸ್ನೇಹಿತ</string>
+    <string name="nx_step_friend_1">OfflineBeats › Settings › QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ತೆರೆಯಿರಿ</string>
+    <string name="nx_step_friend_2">ಈ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಕ್ಯಾಮೆರಾ ಮತ್ತು ಹತ್ತಿರದ ಸಾಧನಗಳ ಅನುಮತಿ ನೀಡಿ</string>
+    <string name="nx_step_friend_3">ಮುಗಿದ ನಂತರ \'Review &amp; import\' ಒತ್ತಿ</string>
+    <string name="nx_steps_you">ನೀವು</string>
+    <string name="nx_step_you_1">ಈ QR ಕೋಡ್ ಪರದೆಯ ಮೇಲೆ ಇರಲಿ</string>
+    <string name="nx_step_you_2">ಎರಡೂ ಫೋನ್‌ಗಳಲ್ಲಿ ಅಂಕೆಗಳು ಒಂದೇ ಎಂದು ನೋಡಿ, Allow ಒತ್ತಿ</string>
+    <string name="nx_radios_title">ಹಂಚಲು ಬ್ಲೂಟೂತ್ ಆನ್ ಮಾಡಿ</string>
+    <string name="nx_radios_body">ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ, ಆದರೆ ಎರಡೂ ಫೋನ್‌ಗಳಲ್ಲಿ ಈ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಆನ್ ಇರಬೇಕು.</string>
+    <string name="nx_radio_bluetooth">ಬ್ಲೂಟೂತ್</string>
+    <string name="nx_radio_location">ಲೊಕೇಶನ್</string>
+    <string name="nx_radio_wifi">Wi-Fi</string>
+    <string name="nx_radio_on">ಆನ್</string>
+    <string name="nx_radio_needed">ಅಗತ್ಯ – ಈಗ ಆಫ್</string>
+    <string name="nx_radio_faster">ಆಫ್ – ವೇಗವಾಗಿ ಕಳುಹಿಸಲು ಆನ್ ಮಾಡಿ (ಇಂಟರ್ನೆಟ್ ಬಳಸುವುದಿಲ್ಲ)</string>
+    <string name="nx_radio_turn_on">ಆನ್ ಮಾಡಿ</string>
+    <string name="nx_radios_auto">ಆನ್ ಆದ ತಕ್ಷಣ ತಾನಾಗಿಯೇ ಮುಂದುವರಿಯುತ್ತದೆ.</string>
 </resources>

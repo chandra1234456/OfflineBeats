@@ -7,7 +7,7 @@
     <string name="nx_receive_qr_desc">Scan the code on the sender\'s phone. Works without internet.</string>
     <string name="nx_starting">Getting ready…</string>
     <string name="nx_scan_this">Scan this with the other phone</string>
-    <string name="nx_scan_hint">On their phone: OfflineBeats › Settings › Receive via QR code. Keep both phones close.</string>
+    <string name="nx_scan_hint">On their phone: OfflineBeats › Settings › Scan a QR code. Keep both phones close.</string>
     <string name="nx_qr_cd">Transfer QR code</string>
     <string name="nx_expires_in">Code expires in %1$s</string>
     <string name="nx_approve_title">Send to %1$s?</string>
@@ -67,4 +67,26 @@
     <string name="nx_include_audio">Include audio files</string>
     <string name="nx_include_audio_on">The songs themselves travel in the pack.</string>
     <string name="nx_include_audio_off">Small pack: details and playlists only, matched to songs already on the other phone.</string>
+    <string name="nx_steps_title">For a successful transfer</string>
+    <string name="nx_steps_both">Both phones</string>
+    <string name="nx_step_both_1">OfflineBeats installed on both</string>
+    <string name="nx_step_both_2">Bluetooth and Wi-Fi switched on (no internet needed). On Android 12 and older, Location on too.</string>
+    <string name="nx_step_both_3">Keep the phones close and this screen open until it finishes</string>
+    <string name="nx_steps_friend">Your friend</string>
+    <string name="nx_step_friend_1">Opens OfflineBeats › Settings › Scan a QR code</string>
+    <string name="nx_step_friend_2">Scans this code and allows camera and nearby-devices access</string>
+    <string name="nx_step_friend_3">When it finishes, taps Review &amp; import</string>
+    <string name="nx_steps_you">You</string>
+    <string name="nx_step_you_1">Keep this QR code on screen</string>
+    <string name="nx_step_you_2">Check the digits match on both phones, then tap Allow</string>
+    <string name="nx_radios_title">Turn on Bluetooth to share</string>
+    <string name="nx_radios_body">Phone-to-phone sharing works without internet, but needs these settings on both phones.</string>
+    <string name="nx_radio_bluetooth">Bluetooth</string>
+    <string name="nx_radio_location">Location</string>
+    <string name="nx_radio_wifi">Wi-Fi</string>
+    <string name="nx_radio_on">On</string>
+    <string name="nx_radio_needed">Needed – currently off</string>
+    <string name="nx_radio_faster">Off – turn on for much faster transfer (no internet used)</string>
+    <string name="nx_radio_turn_on">Turn on</string>
+    <string name="nx_radios_auto">It continues by itself as soon as they are on.</string>
 </resources>

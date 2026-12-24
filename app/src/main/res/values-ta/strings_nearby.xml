@@ -7,7 +7,7 @@
     <string name="nx_receive_qr_desc">அனுப்புபவரின் போனில் உள்ள கோடை ஸ்கேன் செய்யுங்கள். இணையம் தேவையில்லை.</string>
     <string name="nx_starting">தயாராகிறது…</string>
     <string name="nx_scan_this">மற்ற போனால் இதை ஸ்கேன் செய்யுங்கள்</string>
-    <string name="nx_scan_hint">அவர்களின் போனில்: OfflineBeats › அமைப்புகள் › QR கோட் மூலம் பெறு. இரண்டு போன்களையும் அருகில் வையுங்கள்.</string>
+    <string name="nx_scan_hint">அவர்களின் ஃபோனில்: OfflineBeats › Settings › QR குறியீட்டை ஸ்கேன் செய். இரு ஃபோன்களையும் அருகில் வைக்கவும்.</string>
     <string name="nx_qr_cd">பரிமாற்ற QR கோட்</string>
     <string name="nx_expires_in">கோட் %1$s-ல் காலாவதியாகும்</string>
     <string name="nx_approve_title">%1$s-க்கு அனுப்பவா?</string>
@@ -67,4 +67,26 @@
     <string name="nx_include_audio">ஆடியோ கோப்புகளைச் சேர்</string>
     <string name="nx_include_audio_on">பாடல்களும் பேக்குடன் செல்லும்.</string>
     <string name="nx_include_audio_off">சிறிய பேக்: விவரங்களும் பிளேலிஸ்ட்களும் மட்டும்; மற்ற போனில் உள்ள பாடல்களுடன் பொருத்தப்படும்.</string>
+    <string name="nx_steps_title">வெற்றிகரமாக அனுப்ப</string>
+    <string name="nx_steps_both">இரு ஃபோன்களும்</string>
+    <string name="nx_step_both_1">இரண்டிலும் OfflineBeats நிறுவப்பட்டிருக்க வேண்டும்</string>
+    <string name="nx_step_both_2">ப்ளூடூத், Wi-Fi இயக்கவும் (இணையம் தேவையில்லை). Android 12 அல்லது பழையதில் இருப்பிடமும் இயக்கவும்.</string>
+    <string name="nx_step_both_3">ஃபோன்களை அருகில் வைத்து, முடியும் வரை இந்தத் திரையைத் திறந்தே வைக்கவும்</string>
+    <string name="nx_steps_friend">உங்கள் நண்பர்</string>
+    <string name="nx_step_friend_1">OfflineBeats › Settings › QR குறியீட்டை ஸ்கேன் செய் திறக்கவும்</string>
+    <string name="nx_step_friend_2">இந்தக் குறியீட்டை ஸ்கேன் செய்து, கேமரா மற்றும் அருகிலுள்ள சாதன அனுமதி தரவும்</string>
+    <string name="nx_step_friend_3">முடிந்ததும் \'Review &amp; import\' தட்டவும்</string>
+    <string name="nx_steps_you">நீங்கள்</string>
+    <string name="nx_step_you_1">இந்த QR குறியீட்டைத் திரையில் வைத்திருங்கள்</string>
+    <string name="nx_step_you_2">இரு ஃபோன்களிலும் எண்கள் ஒன்றா எனப் பார்த்து, Allow தட்டவும்</string>
+    <string name="nx_radios_title">பகிர ப்ளூடூத்தை இயக்கவும்</string>
+    <string name="nx_radios_body">இணையம் இல்லாமல் வேலை செய்யும், ஆனால் இரு ஃபோன்களிலும் இந்த அமைப்புகள் இயக்கத்தில் இருக்க வேண்டும்.</string>
+    <string name="nx_radio_bluetooth">ப்ளூடூத்</string>
+    <string name="nx_radio_location">இருப்பிடம்</string>
+    <string name="nx_radio_wifi">Wi-Fi</string>
+    <string name="nx_radio_on">இயக்கத்தில்</string>
+    <string name="nx_radio_needed">தேவை – இப்போது அணைந்துள்ளது</string>
+    <string name="nx_radio_faster">அணைந்துள்ளது – வேகமாக அனுப்ப இயக்கவும் (இணையம் பயன்படாது)</string>
+    <string name="nx_radio_turn_on">இயக்கு</string>
+    <string name="nx_radios_auto">இயக்கியதும் தானாகவே தொடரும்.</string>
 </resources>

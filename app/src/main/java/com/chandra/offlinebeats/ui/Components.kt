@@ -316,3 +316,15 @@ fun CenterMessage(modifier: Modifier = Modifier, content: @Composable () -> Unit
         Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }
     }
 }
+
+/**
+ * Share sheet that leaves OfflineBeats itself out. The app accepts songs and songpacks shared from
+ * other apps, so without this it would offer "share to yourself" (which only re-imports the file).
+ */
+fun shareChooser(context: android.content.Context, send: android.content.Intent, title: String): android.content.Intent =
+    android.content.Intent.createChooser(send, title).apply {
+        putExtra(
+            android.content.Intent.EXTRA_EXCLUDE_COMPONENTS,
+            arrayOf(android.content.ComponentName(context, com.chandra.offlinebeats.MainActivity::class.java)),
+        )
+    }

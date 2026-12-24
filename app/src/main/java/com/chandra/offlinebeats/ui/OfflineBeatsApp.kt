@@ -188,7 +188,13 @@ private fun MainScreen(vm: MusicViewModel) {
     }
     val nav = remember {
         object : Navigator {
+            private var lastPush = 0L
+
             override fun push(route: Route) {
+                // A second tap on a slow phone must not open the same screen twice.
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (stack.lastOrNull() == route && now - lastPush < 800) return
+                lastPush = now
                 stack.add(route)
             }
 
@@ -388,7 +394,7 @@ private fun Overlay(
         Route.Stats -> StatsScreen(vm, nav)
         Route.Equalizer -> EqualizerScreen(nav)
         Route.Settings -> SettingsScreen(vm, nav)
-        is Route.Export -> ExportScreen(vm, nav, route.songIds, route.playlistIds)
+        is Route.Export -> ExportScreen(vm, nav, route.songIds, route.playlistIds, route.sendNearby)
         Route.Import -> ImportScreen(vm, nav)
         is Route.QrShare -> QrShareScreen(vm, nav, route.songId, route.playlistId)
         Route.QrScan -> QrScanScreen(vm, nav)

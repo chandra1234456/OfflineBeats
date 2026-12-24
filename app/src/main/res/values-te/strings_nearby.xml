@@ -7,7 +7,7 @@
     <string name="nx_receive_qr_desc">పంపేవారి ఫోన్‌లోని కోడ్‌ను స్కాన్ చేయండి. ఇంటర్నెట్ అవసరం లేదు.</string>
     <string name="nx_starting">సిద్ధమవుతోంది…</string>
     <string name="nx_scan_this">మరో ఫోన్‌తో దీన్ని స్కాన్ చేయండి</string>
-    <string name="nx_scan_hint">వారి ఫోన్‌లో: OfflineBeats › సెట్టింగ్‌లు › QR కోడ్‌తో స్వీకరించండి. రెండు ఫోన్‌లు దగ్గరగా ఉంచండి.</string>
+    <string name="nx_scan_hint">వారి ఫోన్‌లో: OfflineBeats › Settings › QR కోడ్ స్కాన్ చేయండి. రెండు ఫోన్‌లను దగ్గరగా ఉంచండి.</string>
     <string name="nx_qr_cd">బదిలీ QR కోడ్</string>
     <string name="nx_expires_in">కోడ్ గడువు %1$sలో ముగుస్తుంది</string>
     <string name="nx_approve_title">%1$sకు పంపాలా?</string>
@@ -67,4 +67,26 @@
     <string name="nx_include_audio">ఆడియో ఫైళ్లు చేర్చండి</string>
     <string name="nx_include_audio_on">పాటలు కూడా ప్యాక్‌తో వెళ్తాయి.</string>
     <string name="nx_include_audio_off">చిన్న ప్యాక్: వివరాలు, ప్లేలిస్ట్‌లు మాత్రమే; మరో ఫోన్‌లో ఉన్న పాటలతో జతచేస్తుంది.</string>
+    <string name="nx_steps_title">విజయవంతంగా పంపడానికి</string>
+    <string name="nx_steps_both">రెండు ఫోన్‌లు</string>
+    <string name="nx_step_both_1">రెండింటిలోనూ OfflineBeats ఉండాలి</string>
+    <string name="nx_step_both_2">బ్లూటూత్, Wi-Fi ఆన్ చేయండి (ఇంటర్నెట్ అవసరం లేదు). Android 12 లేదా పాతదైతే లొకేషన్ కూడా ఆన్.</string>
+    <string name="nx_step_both_3">ఫోన్‌లు దగ్గరగా ఉంచి, పూర్తయ్యే వరకు ఈ స్క్రీన్ తెరిచి ఉంచండి</string>
+    <string name="nx_steps_friend">మీ స్నేహితుడు</string>
+    <string name="nx_step_friend_1">OfflineBeats › Settings › QR కోడ్ స్కాన్ తెరుస్తారు</string>
+    <string name="nx_step_friend_2">ఈ కోడ్ స్కాన్ చేసి, కెమెరా, సమీప పరికరాల అనుమతి ఇస్తారు</string>
+    <string name="nx_step_friend_3">పూర్తయ్యాక \'Review &amp; import\' నొక్కుతారు</string>
+    <string name="nx_steps_you">మీరు</string>
+    <string name="nx_step_you_1">ఈ QR కోడ్‌ను స్క్రీన్‌పై ఉంచండి</string>
+    <string name="nx_step_you_2">రెండు ఫోన్‌లలో అంకెలు ఒకటేనా చూసి, Allow నొక్కండి</string>
+    <string name="nx_radios_title">షేర్ చేయడానికి బ్లూటూత్ ఆన్ చేయండి</string>
+    <string name="nx_radios_body">ఇంటర్నెట్ లేకుండానే పనిచేస్తుంది, కానీ రెండు ఫోన్‌లలో ఈ సెట్టింగ్‌లు ఆన్‌లో ఉండాలి.</string>
+    <string name="nx_radio_bluetooth">బ్లూటూత్</string>
+    <string name="nx_radio_location">లొకేషన్</string>
+    <string name="nx_radio_wifi">Wi-Fi</string>
+    <string name="nx_radio_on">ఆన్</string>
+    <string name="nx_radio_needed">అవసరం – ప్రస్తుతం ఆఫ్</string>
+    <string name="nx_radio_faster">ఆఫ్ – వేగంగా పంపడానికి ఆన్ చేయండి (ఇంటర్నెట్ వాడదు)</string>
+    <string name="nx_radio_turn_on">ఆన్ చేయండి</string>
+    <string name="nx_radios_auto">ఆన్ అయిన వెంటనే తనంతట తానే కొనసాగుతుంది.</string>
 </resources>

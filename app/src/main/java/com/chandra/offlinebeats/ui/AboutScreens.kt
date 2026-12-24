@@ -1,5 +1,9 @@
 package com.chandra.offlinebeats.ui
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -50,7 +54,7 @@ private class LegalSection(val title: String, val body: String)
 fun LegalScreen(nav: Navigator, doc: LegalDoc) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    val sections = remember(doc) { readLegal(context, doc) }
+    val sections by produceState(emptyList<LegalSection>(), doc) { value = withContext(Dispatchers.IO) { readLegal(context, doc) } }
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
             TopBar(stringResource(if (doc == LegalDoc.Privacy) R.string.about_privacy else R.string.about_terms), onBack = nav::back)

@@ -1,5 +1,10 @@
 package com.chandra.offlinebeats.ui
 
+import com.chandra.offlinebeats.data.RankedItem
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.produceState
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -122,8 +127,11 @@ fun StatsScreen(vm: MusicViewModel, nav: Navigator) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var range by rememberSaveable { mutableStateOf(StatsRange.Days30) }
     val res = LocalContext.current.resources
-    val ranked = remember(plays, songs, range, tab, res) {
-        StatsCalculator.rank(plays, songs, range, tab) { n -> res.getQuantityString(R.plurals.core_songs_played, n, n) }
+    // Ranking a long play history can take a moment: done off the main thread.
+    val ranked by produceState(emptyList<RankedItem>(), plays, songs, range, tab, res) {
+        value = withContext(Dispatchers.Default) {
+            StatsCalculator.rank(plays, songs, range, tab) { n -> res.getQuantityString(R.plurals.core_songs_played, n, n) }
+        }
     }
     val scheme = MaterialTheme.colorScheme
     // Plays and approximate listening time in the chosen range (each play counted as the song's length).
@@ -336,8 +344,10 @@ fun SettingsScreen(vm: MusicViewModel, nav: Navigator) {
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     )
                 }
-                SettingsRow(Icons.Rounded.QrCodeScanner, stringResource(R.string.player_scan_qr), stringResource(R.string.player_scan_qr_desc)) { nav.push(Route.QrScan) }
-                SettingsRow(Icons.Rounded.QrCodeScanner, stringResource(R.string.nx_receive_qr), stringResource(R.string.nx_receive_qr_desc)) { nav.push(Route.QrScan) }
+                // Send: pick songs → QR code. Receive: one scanner reads both kinds of code
+                // (songs from a nearby phone, or a shared playlist list).
+                SettingsRow(Icons.Rounded.QrCode2, stringResource(R.string.feat_send_qr), stringResource(R.string.feat_send_qr_desc)) { nav.push(Route.Export(sendNearby = true)) }
+                SettingsRow(Icons.Rounded.QrCodeScanner, stringResource(R.string.feat_scan_qr), stringResource(R.string.feat_scan_qr_desc)) { nav.push(Route.QrScan) }
 
                 SettingsHeader(stringResource(R.string.player_privacy))
                 SettingsRow(Icons.Rounded.DeleteSweep, stringResource(R.string.player_clear_history), stringResource(R.string.player_clear_history_desc)) { confirmClear = true }

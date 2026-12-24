@@ -114,7 +114,7 @@ fun shareSong(context: Context, song: Song) {
         putExtra(Intent.EXTRA_TITLE, song.title)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.player_share_song_chooser, song.title))) }
+    runCatching { context.startActivity(shareChooser(context, send, context.getString(R.string.player_share_song_chooser, song.title))) }
 }
 
 /** Floating card above the bottom navigation. */

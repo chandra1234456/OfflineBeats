@@ -36,7 +36,12 @@ sealed interface Route {
     data object HiddenSongs : Route { override val fullScreen = true }
 
     /** Songpack export; preselected songs/playlists open straight on the review step. */
-    data class Export(val songIds: List<Long> = emptyList(), val playlistIds: List<Long> = emptyList()) : Route {
+    /** [sendNearby]: go straight to the "send to a nearby phone" QR once the pack is made. */
+    data class Export(
+        val songIds: List<Long> = emptyList(),
+        val playlistIds: List<Long> = emptyList(),
+        val sendNearby: Boolean = false,
+    ) : Route {
         override val fullScreen = true
     }
     data object Import : Route { override val fullScreen = true }

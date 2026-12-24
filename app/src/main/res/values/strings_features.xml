@@ -27,4 +27,10 @@
     <string name="feat_widget_idle">Tap to open</string>
     <string name="feat_widget_small">OfflineBeats (small)</string>
     <string name="feat_widget_large">OfflineBeats (large)</string>
+    <string name="feat_send_qr">Send songs via QR</string>
+    <string name="feat_send_qr_desc">Pick songs, show a QR code, and your friend scans it to get them. No internet.</string>
+    <string name="feat_send_qr_pick">Choose songs to send</string>
+    <string name="feat_scan_qr">Scan a QR code</string>
+    <string name="feat_scan_qr_desc">Receive songs from a friend\'s phone, or open a shared playlist</string>
+    <string name="feat_reading_picture">Reading the picture…</string>
 </resources>

@@ -112,7 +112,7 @@ import java.util.Locale
 
 /** Pick songs and/or playlists, review, then create a .songpack and share or save it. */
 @Composable
-fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePlaylists: List<Long>) {
+fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePlaylists: List<Long>, sendNearby: Boolean = false) {
     val songs by vm.exportableSongs.collectAsStateWithLifecycle()
     val data by vm.playlistData.collectAsStateWithLifecycle()
     val export by vm.exportState.collectAsStateWithLifecycle()
@@ -125,6 +125,14 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
     var query by remember { mutableStateOf("") }
 
     DisposableEffect(Unit) { onDispose { vm.resetExport() } }
+    // "Send via QR": as soon as the pack is ready, show the QR code for the friend to scan.
+    var sentToNearby by remember { mutableStateOf(false) }
+    LaunchedEffect(export) {
+        if (sendNearby && !sentToNearby && export is ExportState.Ready) {
+            sentToNearby = true
+            nav.push(Route.NearbySend)
+        }
+    }
 
     val songIds = remember(songs) { songs.map { it.id }.toSet() }
     val chosenLists = data.playlists.filter { it.id in selectedLists }
@@ -139,7 +147,11 @@ fun ExportScreen(vm: MusicViewModel, nav: Navigator, preSongs: List<Long>, prePl
     Surface(Modifier.fillMaxSize(), color = scheme.background) {
         Column(Modifier.safeDrawingPadding()) {
             TopBar(
-                title = if (reviewing) stringResource(R.string.share_review_export_title) else stringResource(R.string.share_export_title),
+                title = when {
+                    sendNearby && !reviewing -> stringResource(R.string.feat_send_qr_pick)
+                    reviewing -> stringResource(R.string.share_review_export_title)
+                    else -> stringResource(R.string.share_export_title)
+                },
                 onBack = { if (reviewing && export !is ExportState.Ready) reviewing = false else nav.back() },
             )
 
@@ -405,7 +417,7 @@ private fun sharePack(context: Context, file: File) {
         clipData = ClipData.newRawUri(file.name, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.share_chooser_title))) }
+    runCatching { context.startActivity(shareChooser(context, send, context.getString(R.string.share_chooser_title))) }
 }
 
 // ═════════════════════════════════ Import ═════════════════════════════════

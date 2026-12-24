@@ -1,5 +1,20 @@
 package com.chandra.offlinebeats.ui
 
+import android.content.Intent
+import androidx.compose.ui.draw.scale
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.rounded.Copyright
 import android.Manifest
 import android.content.Context
@@ -95,18 +110,128 @@ fun nearbyPermissions(): Array<String> = when {
 private fun hasAll(context: Context, perms: Array<String>) =
     perms.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
 
-/** Asks for the Nearby permissions once, then runs [onReady]; shows why when refused. */
+/** Which radios are on. Nearby needs Bluetooth; Location too on Android 12 and older; Wi-Fi makes it fast. */
+private data class Radios(val bluetooth: Boolean, val wifi: Boolean, val location: Boolean) {
+    val ready get() = bluetooth && location
+}
+
+private fun locationNeeded() = Build.VERSION.SDK_INT <= 32
+
+@android.annotation.SuppressLint("MissingPermission")
+private fun readRadios(context: Context): Radios {
+    val bt = runCatching {
+        (context.getSystemService(Context.BLUETOOTH_SERVICE) as android.bluetooth.BluetoothManager).adapter?.isEnabled == true
+    }.getOrDefault(false)
+    val wifi = runCatching {
+        (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager).isWifiEnabled
+    }.getOrDefault(false)
+    val loc = !locationNeeded() || runCatching {
+        androidx.core.location.LocationManagerCompat.isLocationEnabled(
+            context.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager,
+        )
+    }.getOrDefault(true)
+    return Radios(bt, wifi, loc)
+}
+
+/**
+ * Asks for the Nearby permissions, then makes sure Bluetooth (and Location on older Android) are on
+ * before starting, with a button for each one that is off. Runs [onReady] once everything is ready.
+ */
 @Composable
 private fun NearbyPermissionGate(onReady: () -> Unit, content: @Composable (granted: Boolean, ask: () -> Unit) -> Unit) {
     val context = LocalContext.current
     val perms = remember { nearbyPermissions() }
     var granted by remember { mutableStateOf(hasAll(context, perms)) }
+    var radios by remember { mutableStateOf(readRadios(context)) }
+    var started by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         granted = result.values.all { it }
-        if (granted) onReady()
     }
-    LaunchedEffect(Unit) { if (granted) onReady() else launcher.launch(perms) }
+    LaunchedEffect(Unit) { if (!granted) launcher.launch(perms) }
+    // Settings change outside the app: look again every second while this screen is open.
+    LaunchedEffect(Unit) {
+        while (true) {
+            radios = readRadios(context)
+            delay(1000)
+        }
+    }
+    LaunchedEffect(granted, radios.ready) {
+        if (granted && radios.ready && !started) {
+            started = true
+            onReady()
+        }
+    }
+    if (granted && !radios.ready) {
+        // Turned off (before or during a transfer): ask again, then start over automatically.
+        started = false
+        RadiosNeeded(radios)
+        return
+    }
     content(granted) { launcher.launch(perms) }
+}
+
+/** "Turn these on": one row per setting that is off, each with a button that opens it. */
+@Composable
+private fun RadiosNeeded(r: Radios) {
+    val context = LocalContext.current
+    val scheme = MaterialTheme.colorScheme
+    val openBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+    Column(
+        Modifier.fillMaxWidth().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(Icons.Rounded.PhoneAndroid, null, tint = scheme.primary, modifier = Modifier.size(56.dp))
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.nx_radios_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.nx_radios_body), color = scheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(20.dp))
+        RadioRow(stringResource(R.string.nx_radio_bluetooth), r.bluetooth, required = true) {
+            runCatching { openBluetooth.launch(Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
+                .onFailure { runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) } }
+        }
+        if (locationNeeded()) {
+            RadioRow(stringResource(R.string.nx_radio_location), r.location, required = true) {
+                runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+            }
+        }
+        RadioRow(stringResource(R.string.nx_radio_wifi), r.wifi, required = false) {
+            val panel = if (Build.VERSION.SDK_INT >= 29) Intent(android.provider.Settings.Panel.ACTION_WIFI)
+            else Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)
+            runCatching { context.startActivity(panel) }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.nx_radios_auto), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun RadioRow(label: String, on: Boolean, required: Boolean, onTurnOn: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 5.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(scheme.surfaceVariant.copy(alpha = 0.5f))
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            if (on) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline, null,
+            tint = if (on) scheme.primary else if (required) scheme.error else scheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(if (on) R.string.nx_radio_on else if (required) R.string.nx_radio_needed else R.string.nx_radio_faster),
+                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+            )
+        }
+        if (!on) TextButton(onClick = onTurnOn) { Text(stringResource(R.string.nx_radio_turn_on), color = scheme.primary) }
+    }
 }
 
 // ═════════════════════════════════ Send ═════════════════════════════════
@@ -188,7 +313,7 @@ fun RightsNote(modifier: Modifier = Modifier) {
 private fun WaitingForScan(invite: TransferInvite?) {
     val scheme = MaterialTheme.colorScheme
     val qr by produceState<Bitmap?>(null, invite) {
-        value = invite?.let { withContext(Dispatchers.Default) { QrShare.render(it.encode(), 720) } }
+        value = invite?.let { withContext(Dispatchers.Default) { QrShare.render(it.encode(), 720, forLogo = true) } }
     }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(invite) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
@@ -206,8 +331,23 @@ private fun WaitingForScan(invite: TransferInvite?) {
         contentAlignment = Alignment.Center,
     ) {
         val b = qr
-        if (b != null) Image(b.asImageBitmap(), stringResource(R.string.nx_qr_cd), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-        else CircularProgressIndicator(color = scheme.primary)
+        AnimatedVisibility(b != null, enter = fadeIn(tween(400)) + scaleIn(tween(400), initialScale = 0.85f)) {
+            if (b != null) Box(contentAlignment = Alignment.Center) {
+                Image(b.asImageBitmap(), stringResource(R.string.nx_qr_cd), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                // App logo in the middle (the code uses high error correction, so it still scans).
+                Box(
+                    Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.White)
+                        .padding(3.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFF151515)),
+                    contentAlignment = Alignment.Center,
+                ) { LogoMark(Modifier.size(40.dp)) }
+            }
+        }
+        if (b == null) CircularProgressIndicator(color = scheme.primary)
     }
     if (invite != null) {
         Spacer(Modifier.height(14.dp))
@@ -221,6 +361,36 @@ private fun WaitingForScan(invite: TransferInvite?) {
         RightsNote()
         Spacer(Modifier.height(20.dp))
         PackCard(invite.fileName, invite.songs, invite.playlists, invite.bytes, invite.withAudio, from = null)
+        Spacer(Modifier.height(20.dp))
+        TransferChecklist()
+    }
+}
+
+/** What both people need for a successful transfer, shown under the QR code. */
+@Composable
+fun TransferChecklist(modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    @Composable
+    fun Section(title: String, lines: List<Int>) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = scheme.primary, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+        lines.forEachIndexed { i, res ->
+            Row(Modifier.padding(vertical = 3.dp)) {
+                Text("${i + 1}.", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, modifier = Modifier.width(22.dp))
+                Text(stringResource(res), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(scheme.surfaceVariant.copy(alpha = 0.5f))
+            .padding(16.dp),
+    ) {
+        Text(stringResource(R.string.nx_steps_title), style = MaterialTheme.typography.titleMedium)
+        Section(stringResource(R.string.nx_steps_both), listOf(R.string.nx_step_both_1, R.string.nx_step_both_2, R.string.nx_step_both_3))
+        Section(stringResource(R.string.nx_steps_friend), listOf(R.string.nx_step_friend_1, R.string.nx_step_friend_2, R.string.nx_step_friend_3))
+        Section(stringResource(R.string.nx_steps_you), listOf(R.string.nx_step_you_1, R.string.nx_step_you_2))
     }
 }
 
@@ -440,10 +610,31 @@ private fun SummaryRow(label: String, value: String) {
 
 @Composable
 private fun Spinner(text: String) {
-    Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(16.dp))
+    Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        PulseLogo()
+        Spacer(Modifier.height(20.dp))
         Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    }
+}
+
+/** App logo with rings spreading out like a radio signal: "looking for the other phone". */
+@Composable
+private fun PulseLogo() {
+    val accent = MaterialTheme.colorScheme.primary
+    val t = rememberInfiniteTransition(label = "pulse")
+    val phase by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "phase")
+    Box(Modifier.size(160.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val maxR = size.minDimension / 2
+            repeat(3) { k ->
+                val p = (phase + k / 3f) % 1f
+                drawCircle(accent.copy(alpha = (1f - p) * 0.45f), radius = maxR * (0.35f + 0.65f * p), style = Stroke(width = 3.dp.toPx()))
+            }
+        }
+        Box(
+            Modifier.size(64.dp).clip(CircleShape).background(accent.copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center,
+        ) { LogoMark(Modifier.size(52.dp)) }
     }
 }
 
@@ -474,7 +665,10 @@ private fun Outcome(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, tint = if (ok) scheme.primary else scheme.error, modifier = Modifier.size(64.dp))
+        // Pops in with a small bounce.
+        val pop = remember { Animatable(0.4f) }
+        LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f)) }
+        Icon(icon, null, tint = if (ok) scheme.primary else scheme.error, modifier = Modifier.size(64.dp).scale(pop.value))
         Spacer(Modifier.height(14.dp))
         Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))

@@ -27,4 +27,10 @@
     <string name="feat_widget_idle">ತೆರೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="feat_widget_small">OfflineBeats (ಚಿಕ್ಕದು)</string>
     <string name="feat_widget_large">OfflineBeats (ದೊಡ್ಡದು)</string>
+    <string name="feat_send_qr">QR ಮೂಲಕ ಹಾಡುಗಳನ್ನು ಕಳುಹಿಸಿ</string>
+    <string name="feat_send_qr_desc">ಹಾಡುಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ, QR ಕೋಡ್ ತೋರಿಸಿ, ನಿಮ್ಮ ಸ್ನೇಹಿತ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಪಡೆಯುತ್ತಾರೆ. ಇಂಟರ್ನೆಟ್ ಬೇಡ.</string>
+    <string name="feat_send_qr_pick">ಕಳುಹಿಸಲು ಹಾಡುಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="feat_scan_qr">QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
+    <string name="feat_scan_qr_desc">ಸ್ನೇಹಿತನ ಫೋನ್‌ನಿಂದ ಹಾಡುಗಳನ್ನು ಪಡೆಯಿರಿ, ಅಥವಾ ಹಂಚಿದ ಪ್ಲೇಲಿಸ್ಟ್ ತೆರೆಯಿರಿ</string>
+    <string name="feat_reading_picture">ಚಿತ್ರ ಓದಲಾಗುತ್ತಿದೆ…</string>
 </resources>
